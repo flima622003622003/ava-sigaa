@@ -18,10 +18,4 @@ return [
     // Login: "demo" (escolha de perfil, só para desenvolvimento) ou "ldap".
     'auth_driver' => env('AUTH_DRIVER', 'demo'),
 
-    // Critérios do painel do docente para marcar um aluno como "precisa de atenção".
-    'atencao' => [
-        'frequencia_minima' => 80,
-        'entregas_atrasadas' => 2,
-    ],
-
 ];

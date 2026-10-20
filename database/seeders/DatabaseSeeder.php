@@ -2,24 +2,122 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\AcaoMelhoria;
+use App\Models\CicloAvaliacao;
+use App\Models\EquipeVinculo;
+use App\Models\MensagemEquipe;
+use App\Models\LinkApoio;
 use Illuminate\Database\Seeder;
 
+/**
+ * Dados de demonstração do painel: links de apoio, ciclos de avaliação com
+ * respostas fictícias e ações de melhoria. Nenhum dado de pessoa real.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        mt_srand(2026);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // TODO: trocar pelos endereços reais de cada setor (pelo painel, em Apoio ao estudante).
+        foreach ([
+            [null, 'Núcleo de acessibilidade', 'pi pi-heart'],
+            [null, 'Monitoria das disciplinas', 'pi pi-users'],
+            [null, 'Apoio psicopedagógico', 'pi pi-comment'],
+            [null, 'Nivelamento: matemática básica', 'pi pi-book'],
+            ['LC-EAD', 'Coordenação do polo', 'pi pi-map-marker'],
+        ] as $i => [$curso, $rotulo, $icone]) {
+            LinkApoio::create(['curso_codigo' => $curso, 'rotulo' => $rotulo, 'icone' => $icone, 'url' => 'https://www.ufma.br', 'ordem' => $i]);
+        }
+
+        $discentes = config('ava.questionarios.discentes');
+        $equipe = config('ava.questionarios.equipe');
+
+        $anterior = CicloAvaliacao::create([
+            'titulo' => 'Avaliação do AVA e da tutoria 2026.1', 'publico' => 'discentes', 'curso_codigo' => null,
+            'abre_em' => today()->subMonths(4), 'fecha_em' => today()->subMonths(4)->addDays(14),
+            'escala' => $discentes['escala'], 'perguntas' => $discentes['perguntas'], 'criado_por' => 'equipe.sted',
         ]);
+        $this->respostas($anterior, 14, 5.4);
+
+        AcaoMelhoria::create([
+            'ciclo_id' => $anterior->id, 'indicador' => '1.17', 'status' => 'concluida', 'criado_por' => 'equipe.sted',
+            'constatacao' => '41% dos alunos não encontravam os prazos das disciplinas (pergunta "Encontro com facilidade...").',
+            'acao' => 'O Início passou a reunir os prazos da semana de todas as disciplinas.',
+            'responsavel' => 'Equipe STED', 'prazo' => today()->subMonths(2), 'resultado' => 'Entrou no ar em agosto; acompanhar na avaliação 2026.2.',
+        ]);
+        AcaoMelhoria::create([
+            'ciclo_id' => $anterior->id, 'indicador' => '1.14', 'status' => 'concluida', 'criado_por' => 'equipe.sted',
+            'constatacao' => 'Comentários apontaram demora nas respostas do fórum.',
+            'acao' => 'Dúvidas sem resposta agora aparecem em uma fila única para professor e mediação, com meta de prazo por curso.',
+            'responsavel' => 'Equipe STED', 'prazo' => today()->subMonths(2), 'resultado' => 'Fila disponível no painel da turma.',
+        ]);
+        AcaoMelhoria::create([
+            'ciclo_id' => $anterior->id, 'indicador' => '1.15', 'status' => 'em_andamento', 'criado_por' => 'equipe.sted',
+            'constatacao' => 'Mediadores pediram formação sobre avaliação formativa.',
+            'acao' => 'Oficina de 8 h sobre comentários formativos nas notas.',
+            'responsavel' => 'Coordenação pedagógica STED', 'prazo' => today()->addDays(20),
+        ]);
+
+        $atual = CicloAvaliacao::create([
+            'titulo' => 'Avaliação do AVA e da tutoria 2026.2', 'publico' => 'discentes', 'curso_codigo' => null,
+            'abre_em' => today()->subDays(5), 'fecha_em' => today()->addDays(10),
+            'escala' => $discentes['escala'], 'perguntas' => $discentes['perguntas'], 'criado_por' => 'equipe.sted',
+        ]);
+        $this->respostas($atual, 9, 7.0);
+
+        $daEquipe = CicloAvaliacao::create([
+            'titulo' => 'Avaliação da equipe 2026.2', 'publico' => 'equipe', 'curso_codigo' => null,
+            'abre_em' => today()->subDays(5), 'fecha_em' => today()->addDays(10),
+            'escala' => $equipe['escala'], 'perguntas' => $equipe['perguntas'], 'criado_por' => 'equipe.sted',
+        ]);
+        $this->respostas($daEquipe, 3, 7.4);
+
+        // Cargos que o SIGAA não registra, vinculados no painel.
+        EquipeVinculo::create(['login' => 'helena.moura', 'nome' => 'Helena Moura', 'cargo' => 'coordenador_tutoria', 'curso_codigo' => 'LC-EAD', 'criado_por' => 'equipe.sted']);
+        EquipeVinculo::create(['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'cargo' => 'interprete', 'curso_codigo' => 'CC', 'turma_id' => 'comp301-01', 'criado_por' => 'equipe.sted']);
+
+        // Conversa da equipe (fora da vista dos alunos).
+        $m = MensagemEquipe::create(['turma_id' => 'comp301-01', 'autor_login' => 'marina.costa', 'autor_nome' => 'Marina Costa', 'autor_papel' => 'Mediador pedagógico',
+            'texto' => 'Pedro e Carla não entregaram o questionário 1. Posso abrir a reposição para os dois?', 'created_at' => now()->subDays(2)]);
+        MensagemEquipe::create(['turma_id' => 'comp301-01', 'resposta_a' => $m->id, 'autor_login' => 'davi.viana', 'autor_nome' => 'Davi Viana', 'autor_papel' => 'Professor regente',
+            'texto' => 'Pode, até sexta. Eu lanço a nota depois.', 'created_at' => now()->subDays(2)->addHours(3)]);
+        MensagemEquipe::create(['turma_id' => 'lc110-01', 'autor_login' => 'helena.moura', 'autor_nome' => 'Helena Moura', 'autor_papel' => 'Coordenação de tutoria',
+            'texto' => 'Lembrete: presença da aula on-line 1 precisa ser registrada até amanhã, por polo.', 'created_at' => now()->subDay()]);
+    }
+
+    /** Respostas fictícias em torno de uma média, incluindo professor e mediação da turma COMP-301. */
+    private function respostas(CicloAvaliacao $ciclo, int $quantas, float $media): void
+    {
+        $comentarios = ['Gostaria de receber aviso antes do prazo acabar.', 'O vídeo às vezes não carrega no celular.', 'A fila de dúvidas ajudou muito.', 'Mais encontros síncronos à noite.'];
+        $nota = fn () => max(1, min($ciclo->escala, (int) round($media + (mt_rand(-250, 250) / 100))));
+        // Mesma chave que Avaliacoes::avaliados() gera para a turma, a pessoa e o bloco.
+        $pessoa = fn ($turma, $login, $bloco) => substr(sha1("$turma|$login|$bloco"), 0, 12);
+        $ids = fn ($bloco) => collect($ciclo->perguntas)->where('bloco', $bloco)->pluck('id')->all();
+
+        for ($i = 1; $i <= $quantas; $i++) {
+            $geral = [];
+            foreach ($ciclo->perguntas as $p) {
+                if (in_array($p['bloco'], ['docente', 'tutoria'], true)) {
+                    continue;
+                }
+                $geral[$p['id']] = $p['tipo'] === 'escala' ? $nota() : ($i <= count($comentarios) ? $comentarios[$i - 1] : null);
+            }
+
+            $pessoas = [];
+            if ($ciclo->publico === 'discentes') {
+                $turma = 'COMP-301 · Desenvolvimento de Software';
+                $pessoas[$pessoa('comp301-01', 'davi.viana', 'docente')] = ['bloco' => 'docente', 'nome' => 'Davi Viana', 'papel' => 'Professor regente', 'turma' => $turma,
+                    'respostas' => array_map(fn () => $nota(), array_flip($ids('docente')))];
+                $pessoas[$pessoa('comp301-01', 'marina.costa', 'tutoria')] = ['bloco' => 'tutoria', 'nome' => 'Marina Costa', 'papel' => 'Mediador pedagógico', 'turma' => $turma,
+                    'respostas' => array_map(fn () => $nota(), array_flip($ids('tutoria')))];
+            }
+
+            $ciclo->respostas()->create([
+                'respondente' => CicloAvaliacao::respondente($ciclo->id, "demo-$i"),
+                'papel' => $ciclo->publico === 'discentes' ? 'discente' : 'docente',
+                'respostas' => ['geral' => array_filter($geral, fn ($v) => $v !== null), 'pessoas' => $pessoas],
+            ]);
+        }
     }
 }

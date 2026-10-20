@@ -101,3 +101,30 @@ h3 {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Marca UFMA/STED (mesma do painel Tutoria UAB): versão clara ou escura conforme o tema. */
+.marca-escura {
+    display: none;
+}
+.app-dark .marca-clara {
+    display: none;
+}
+.app-dark .marca-escura {
+    display: block;
+}
+
+/* Relatórios impressos ou salvos em PDF (evidência documental da avaliação periódica). */
+@media print {
+    aside[aria-label='Menu principal'],
+    header.lg\:hidden,
+    nav[aria-label='Menu'],
+    .no-print {
+        display: none !important;
+    }
+    main {
+        padding: 0 !important;
+    }
+    .painel {
+        break-inside: avoid;
+    }
+}

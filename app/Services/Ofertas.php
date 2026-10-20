@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CursoConfig;
+
+/**
+ * Como o AVA se comporta em cada curso. O tipo vem do SIGAA (modalidade do
+ * curso) e o painel de administração pode ajustar rótulos e critérios.
+ */
+class Ofertas
+{
+    private array $cache = [];
+
+    /** Configuração efetiva de um curso: padrão do tipo + ajustes gravados no painel. */
+    public function doCurso(array $curso): array
+    {
+        return $this->cache[$curso['codigo']] ??= $this->montar($curso);
+    }
+
+    public function padrao(string $tipo): array
+    {
+        return config("ava.ofertas.$tipo") + ['tipo_oferta' => $tipo];
+    }
+
+    /** Turma com a configuração do curso e o nome de cada papel já resolvido. */
+    public function decorar(array $turma, ?array $usuario = null): array
+    {
+        $oferta = $this->doCurso($turma['curso']);
+
+        $docentes = collect($turma['docentes'])
+            // O aluno de EaD vê só a mediação e o apoio do seu polo.
+            ->reject(fn ($d) => ($usuario['perfil'] ?? null) === 'discente' && isset($d['polo'], $usuario['polo']) && $d['polo'] !== $usuario['polo'])
+            // Cargos vinculados no AVA já têm nome; os do SIGAA usam o nome configurado no curso.
+            ->map(fn ($d) => $d + ['papel_rotulo' => $d['cargo'] ?? $oferta['rotulos'][$d['papel']] ?? $d['papel']])
+            ->values()
+            ->all();
+
+        return ['docentes' => $docentes, 'oferta' => $oferta] + $turma;
+    }
+
+    private function montar(array $curso): array
+    {
+        $salvo = CursoConfig::firstWhere('curso_codigo', $curso['codigo']);
+        $tipo = $salvo->tipo_oferta ?? ($curso['modalidade'] === 'ead' ? 'ead' : 'presencial');
+        $padrao = $this->padrao($tipo);
+
+        return [
+            'curso_codigo' => $curso['codigo'],
+            'curso_nome' => $curso['nome'],
+            'tipo_oferta' => $tipo,
+            'tipo_rotulo' => $padrao['rotulo'],
+            'configurado' => (bool) $salvo,
+            'percentual_ead' => $salvo ? $salvo->percentual_ead : $padrao['percentual_ead'],
+            'polos' => $salvo->polos ?? $padrao['polos'],
+            'rotulos' => array_merge($padrao['rotulos'], $salvo->rotulos ?? [], ['discente' => 'Discente']),
+            'atencao_frequencia' => $salvo->atencao_frequencia ?? $padrao['atencao_frequencia'],
+            'atencao_atrasadas' => $salvo->atencao_atrasadas ?? $padrao['atencao_atrasadas'],
+            'prazo_resposta_horas' => $salvo->prazo_resposta_horas ?? $padrao['prazo_resposta_horas'],
+        ];
+    }
+}

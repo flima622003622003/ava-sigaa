@@ -11,7 +11,7 @@ class DisciplinaController extends Controller
 {
     public function show(SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId): Response|\Illuminate\Http\RedirectResponse
     {
-        $turma = $this->turmaDoUsuario($sigaa, $turmaId);
+        $turma = $this->turmaDoUsuario($turmaId);
 
         if ($this->usuario()['perfil'] !== 'discente') {
             return redirect()->route('docente.turma', $turmaId);

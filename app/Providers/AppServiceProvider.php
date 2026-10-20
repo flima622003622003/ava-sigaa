@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Ofertas;
+use App\Services\Turmas;
 use App\Sigaa\Contracts\SigaaGateway;
 use App\Sigaa\Mock\MockSigaaGateway;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
             'mock' => new MockSigaaGateway,
             default => throw new InvalidArgumentException('SIGAA_DRIVER sem implementação: '.config('sigaa.driver')),
         });
+
+        // Uma leitura da configuração de cada curso por requisição.
+        $this->app->scoped(Ofertas::class);
+        $this->app->scoped(Turmas::class);
     }
 
     /**

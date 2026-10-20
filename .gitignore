@@ -25,3 +25,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Understand-Anything: só o grafo e a configuração vão para o git
+/.ua/intermediate/
+/.ua/tmp/
+/.ua/.trash-*

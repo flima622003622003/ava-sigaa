@@ -2,29 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcaoMelhoria;
+use App\Models\LinkApoio;
 use App\Services\Acompanhamento;
+use App\Services\Avaliacoes;
 use App\Sigaa\Contracts\SigaaGateway;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class InicioController extends Controller
 {
-    public function __invoke(SigaaGateway $sigaa, Acompanhamento $acomp): Response
+    public function __invoke(SigaaGateway $sigaa, Acompanhamento $acomp, Avaliacoes $avaliacoes): Response|\Illuminate\Http\RedirectResponse
     {
         $usuario = $this->usuario();
-        $turmas = $sigaa->turmasDoUsuario($usuario);
+
+        $turmas = $this->turmasDoUsuario();
+
+        // Sem turma (no SIGAA ou vinculada no AVA): só faz sentido para a administração.
+        if (! $turmas) {
+            return $usuario['admin'] ? redirect()->route('admin.inicio') : abort(403, 'Você não está vinculado a nenhuma turma neste período.');
+        }
+
+        $pendente = $avaliacoes->pendente($usuario, $turmas);
+        $avaliacao = $pendente ? ['id' => $pendente->id, 'titulo' => $pendente->titulo, 'fecha_em' => $pendente->fecha_em->toDateString()] : null;
 
         if ($usuario['perfil'] !== 'discente') {
             return Inertia::render('Docente/Inicio', [
+                'avaliacao' => $avaliacao,
                 'turmas' => array_map(function ($t) use ($acomp) {
-                    $painel = $acomp->painelTurma($t);
+                    $polo = $this->vinculo($t)['polo'] ?? null;
+                    // Quem atua em um polo vê os números do seu polo.
+                    $painel = array_filter($acomp->painelTurma($t), fn ($a) => ! $polo || $a['polo'] === $polo);
+                    $papel = $this->papelNaTurma($t);
 
                     return [
                         'id' => $t['id'],
                         'codigo' => $t['codigo'],
                         'nome' => $t['nome'],
                         'turma' => $t['turma'],
-                        'papel' => $this->papelNaTurma($t),
+                        'curso' => $t['oferta']['curso_nome'],
+                        'tipo_oferta' => $t['oferta']['tipo_oferta'],
+                        'papel' => $papel,
+                        'papel_rotulo' => $this->vinculo($t)['papel_rotulo'],
+                        'polo' => $this->vinculo($t)['polo'] ?? null,
                         'alunos' => count($painel),
                         'precisam_atencao' => count(array_filter($painel, fn ($a) => $a['nivel'] !== 'em_dia')),
                         'duvidas' => count($acomp->duvidasSemResposta($t['id'])),
@@ -56,6 +76,9 @@ class InicioController extends Controller
             'alertas' => array_values(array_filter(array_map(fn ($d) => $d['resumo']['faltas_restantes'] <= 2
                 ? ['turma_id' => $d['id'], 'codigo' => $d['codigo'], 'frequencia' => $d['resumo']['frequencia'], 'faltas_restantes' => $d['resumo']['faltas_restantes'], 'minimo' => $d['frequencia_minima']]
                 : null, $disciplinas))),
+            'apoio' => LinkApoio::paraCursos(array_filter([$usuario['curso']['codigo'] ?? null])),
+            'avaliacao' => $avaliacao,
+            'melhorias' => AcaoMelhoria::where('status', 'concluida')->latest('updated_at')->take(2)->pluck('acao'),
         ]);
     }
 }

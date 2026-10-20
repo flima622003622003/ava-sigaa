@@ -12,7 +12,7 @@ class SalaDeAulaController extends Controller
 {
     public function show(Request $request, SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId, string $topicoId): Response
     {
-        $turma = $this->turmaDoUsuario($sigaa, $turmaId);
+        $turma = $this->turmaDoUsuario($turmaId);
         $topicos = $sigaa->topicos($turmaId);
         $topico = collect($topicos)->firstWhere('id', $topicoId) ?? abort(404);
 
@@ -44,7 +44,10 @@ class SalaDeAulaController extends Controller
             'anterior' => $topicos[$posicao - 1]['id'] ?? null,
             'proximo' => $topicos[$posicao + 1]['id'] ?? null,
             'total_topicos' => count($topicos),
-            'forum' => $sigaa->forum($turmaId, $topicoId),
+            'forum' => array_map(
+                fn ($p) => ['papel_rotulo' => $p['papel_rotulo'] ?? $turma['oferta']['rotulos'][$p['papel']] ?? null] + $p,
+                $sigaa->forum($turmaId, $topicoId),
+            ),
             'papel' => $this->papelNaTurma($turma),
         ]);
     }

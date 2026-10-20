@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Sigaa\Contracts\SigaaGateway;
+use App\Services\Turmas;
 
 abstract class Controller
 {
@@ -11,23 +11,27 @@ abstract class Controller
         return session('usuario');
     }
 
-    /** Turma do usuário logado; 404 se ele não participa dela. */
-    protected function turmaDoUsuario(SigaaGateway $sigaa, string $turmaId): array
+    /** Turmas do usuário logado (SIGAA + cargos vinculados no AVA), com a configuração do curso. */
+    protected function turmasDoUsuario(): array
     {
-        $turma = collect($sigaa->turmasDoUsuario($this->usuario()))->firstWhere('id', $turmaId);
-
-        abort_unless($turma, 404);
-
-        return $turma;
+        return app(Turmas::class)->doUsuario($this->usuario());
     }
 
-    /** Papel do usuário na turma: discente, regente ou mediador. */
+    /** Turma do usuário logado; 404 se ele não participa dela. */
+    protected function turmaDoUsuario(string $turmaId): array
+    {
+        return app(Turmas::class)->daTurma($this->usuario(), $turmaId) ?? abort(404);
+    }
+
+    /** discente, regente, mediador, apoio_polo, acompanhamento, interprete ou monitoria. */
     protected function papelNaTurma(array $turma): string
     {
-        $usuario = $this->usuario();
+        return $this->usuario()['perfil'] === 'discente' ? 'discente' : $this->vinculo($turma)['papel'];
+    }
 
-        return $usuario['perfil'] === 'discente'
-            ? 'discente'
-            : collect($turma['docentes'])->firstWhere('login', $usuario['login'])['papel'];
+    /** Entrada do usuário na equipe da turma (papel, nome do papel, polo). */
+    protected function vinculo(array $turma): array
+    {
+        return collect($turma['docentes'])->firstWhere('login', $this->usuario()['login']) ?? abort(403);
     }
 }

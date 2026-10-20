@@ -3,36 +3,62 @@
 namespace App\Http\Controllers\Docente;
 
 use App\Http\Controllers\Controller;
+use App\Models\MensagemEquipe;
 use App\Services\Acompanhamento;
 use App\Sigaa\Contracts\SigaaGateway;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Visão da equipe da turma: professor, mediação, apoio no polo, acompanhamento, intérprete e monitoria. */
 class TurmaController extends Controller
 {
+    /** Quem pode registrar presença em aula on-line ou encontro. */
+    private const REGISTRA_PRESENCA = ['regente', 'mediador', 'apoio_polo'];
+
     public function show(SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId): Response
     {
-        $turma = $this->turmaDoUsuario($sigaa, $turmaId);
+        $turma = $this->turmaDoUsuario($turmaId);
         abort_if($this->usuario()['perfil'] === 'discente', 403);
 
+        $vinculo = $this->vinculo($turma);
+        $papel = $vinculo['papel'];
+        $polo = $vinculo['polo'] ?? null;
         $atividades = $sigaa->atividades($turmaId);
+
+        // Quem atua em um polo (mediação, apoio, coordenação de polo) só recebe os alunos dele.
+        $alunos = collect($acomp->painelTurma($turma))->when($polo, fn ($c) => $c->where('polo', $polo))->values()->all();
+        $doPolo = array_column($alunos, 'matricula');
 
         return Inertia::render('Docente/Turma', [
             'turma' => $turma,
-            'papel' => $this->papelNaTurma($turma),
-            'alunos' => $acomp->painelTurma($turma),
+            'papel' => $papel,
+            'papel_rotulo' => $vinculo['papel_rotulo'],
+            'polo' => $polo,
+            'pode' => [
+                'lancar_notas' => $papel === 'regente',
+                'registrar_presenca' => in_array($papel, self::REGISTRA_PRESENCA, true),
+            ],
+            'alunos' => $alunos,
             'duvidas' => $acomp->duvidasSemResposta($turmaId),
-            'avaliacoes' => $sigaa->avaliacoes($turmaId),
+            'avaliacoes' => array_map(
+                fn ($av) => ['notas' => array_intersect_key($av['notas'], array_flip($doPolo))] + $av,
+                $sigaa->avaliacoes($turmaId),
+            ),
             'topicos' => array_map(fn ($t) => ['id' => $t['id'], 'titulo' => $t['titulo'], 'inicio' => $t['inicio'], 'fim' => $t['fim']], $sigaa->topicos($turmaId)),
-            'atividades' => $atividades,
+            'encontros' => array_values(array_map(
+                fn ($a) => ['presencas' => array_intersect_key($a['presencas'] ?? [], array_flip($doPolo))] + $a,
+                array_filter($atividades, fn ($a) => $a['tipo'] === 'encontro'),
+            )),
+            'mensagens' => MensagemEquipe::where('turma_id', $turmaId)->orderBy('created_at')->get(),
         ]);
     }
 
     public function lancarNota(Request $request, SigaaGateway $sigaa, string $turmaId)
     {
-        $turma = $this->turmaDoUsuario($sigaa, $turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente', 403, 'Só o professor regente lança notas.');
+        $turma = $this->turmaDoUsuario($turmaId);
+        abort_unless($this->papelNaTurma($turma) === 'regente', 403, 'Só o professor responsável lança notas.');
 
         $dados = $request->validate([
             'avaliacao_id' => ['required', 'string'],
@@ -50,5 +76,55 @@ class TurmaController extends Controller
         $sigaa->lancarNota($turmaId, $dados['avaliacao_id'], $dados['matricula'], (float) $dados['nota'], $dados['comentario'] ?? null, $this->usuario());
 
         return back()->with('sucesso', 'Nota lançada no SIGAA.');
+    }
+
+    public function registrarPresenca(Request $request, SigaaGateway $sigaa, string $turmaId, string $atividadeId)
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        $vinculo = $this->vinculo($turma);
+        abort_unless(in_array($vinculo['papel'], self::REGISTRA_PRESENCA, true), 403, 'Seu papel nesta turma não registra presença.');
+
+        $encontro = collect($sigaa->atividades($turmaId))->where('tipo', 'encontro')->firstWhere('id', $atividadeId) ?? abort(404);
+        abort_if(now()->lt($encontro['prazo']), 422, 'A presença só pode ser registrada depois do início da aula.');
+
+        // Quem atua em um polo registra só os alunos dele.
+        $alunos = collect($sigaa->participantes($turmaId))
+            ->when($vinculo['polo'] ?? null, fn ($c, $polo) => $c->where('polo', $polo))
+            ->pluck('matricula')
+            ->all();
+
+        $dados = $request->validate([
+            'presentes' => ['present', 'array'],
+            'presentes.*' => ['string', Rule::in($alunos)],
+        ]);
+
+        $presencas = array_map(fn ($m) => in_array($m, $dados['presentes'], true), array_combine($alunos, $alunos));
+        $sigaa->registrarPresenca($turmaId, $atividadeId, $presencas, $this->usuario());
+
+        return back()->with('sucesso', 'Presença registrada no SIGAA: '.count($dados['presentes']).' de '.count($alunos).' alunos.');
+    }
+
+    /** Conversa da equipe, fora da vista dos alunos. Fica no AVA como registro da interação (IACG 2.15). */
+    public function mensagem(Request $request, string $turmaId)
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        abort_if($this->usuario()['perfil'] === 'discente', 403);
+        $vinculo = $this->vinculo($turma);
+
+        $dados = $request->validate([
+            'texto' => ['required', 'string', 'min:3', 'max:5000'],
+            'resposta_a' => ['nullable', 'integer', Rule::exists('mensagens_equipe', 'id')->where('turma_id', $turmaId)],
+        ], [
+            'texto.required' => 'Escreva a mensagem antes de enviar.',
+        ]);
+
+        MensagemEquipe::create($dados + [
+            'turma_id' => $turmaId,
+            'autor_login' => $this->usuario()['login'],
+            'autor_nome' => $this->usuario()['nome'],
+            'autor_papel' => $vinculo['papel_rotulo'],
+        ]);
+
+        return back()->with('sucesso', 'Mensagem enviada à equipe da turma.');
     }
 }

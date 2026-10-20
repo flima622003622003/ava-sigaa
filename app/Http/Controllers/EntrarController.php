@@ -13,7 +13,23 @@ use Inertia\Response;
  */
 class EntrarController extends Controller
 {
-    private const PERFIS_DEMO = ['joao.silva', 'davi.viana', 'marina.costa'];
+    // Perfis de demonstração, agrupados como aparecem na tela de entrada.
+    private const GRUPOS_DEMO = [
+        'Presencial com carga a distância' => [
+            'joao.silva' => ['discente', 'Discente · Ciência da Computação'],
+            'davi.viana' => ['regente', 'Professor regente de COMP-301'],
+            'marina.costa' => ['mediador', 'Mediadora pedagógica de COMP-301 e COMP-320'],
+        ],
+        'A distância (UAB)' => [
+            'bianca.sousa' => ['discente', 'Discente · Licenciatura em Computação, polo Codó'],
+            'marina.costa' => ['mediador', 'Mediadora pedagógica do polo Codó'],
+            'renata.alves' => ['apoio_polo', 'Tutora administrativa do polo Codó'],
+            'helena.moura' => ['acompanhamento', 'Coordenação de tutoria (vinculada no AVA)'],
+        ],
+        'Administração' => [
+            'equipe.sted' => ['admin', 'Painel de administração do AVA'],
+        ],
+    ];
 
     public function create(SigaaGateway $sigaa): Response
     {
@@ -21,7 +37,15 @@ class EntrarController extends Controller
 
         return Inertia::render('Auth/Entrar', [
             'demo' => $demo,
-            'perfis' => $demo ? array_map(fn ($login) => $sigaa->usuario($login), self::PERFIS_DEMO) : [],
+            'grupos' => $demo ? collect(self::GRUPOS_DEMO)->map(fn ($perfis, $titulo) => [
+                'titulo' => $titulo,
+                'perfis' => collect($perfis)->map(fn ($p, $login) => [
+                    'login' => $login,
+                    'nome' => $sigaa->usuario($login)['nome'],
+                    'papel' => $p[0],
+                    'descricao' => $p[1],
+                ])->values()->all(),
+            ])->values()->all() : [],
         ]);
     }
 
@@ -37,11 +61,14 @@ class EntrarController extends Controller
             return back()->withErrors(['login' => 'O login institucional ainda não está configurado neste ambiente.']);
         }
 
-        $usuario = in_array($dados['login'], self::PERFIS_DEMO, true) ? $sigaa->usuario($dados['login']) : null;
+        $demo = collect(self::GRUPOS_DEMO)->flatMap(fn ($perfis) => array_keys($perfis))->all();
+        $usuario = in_array($dados['login'], $demo, true) ? $sigaa->usuario($dados['login']) : null;
 
         if (! $usuario) {
             return back()->withErrors(['login' => 'Perfil de demonstração não encontrado.']);
         }
+
+        $usuario['admin'] = in_array($usuario['login'], config('ava.administradores'), true);
 
         $request->session()->regenerate();
         $request->session()->put('usuario', $usuario);

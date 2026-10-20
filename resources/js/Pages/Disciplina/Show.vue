@@ -11,7 +11,7 @@ import Tag from 'primevue/tag';
 import ProgressBar from 'primevue/progressbar';
 import PrazoItem from '@/Components/PrazoItem.vue';
 import Pessoa from '@/Components/Pessoa.vue';
-import { data, nota, relativo, statusTopicoTag, tipoIcone, situacaoTag } from '@/formato';
+import { data, hora, nota, relativo, statusTopicoTag, tipoAvaliacao, tipoIcone, situacaoTag } from '@/formato';
 
 const props = defineProps({
     turma: Object,
@@ -32,14 +32,21 @@ watch(aba, (a) => window.history.replaceState(window.history.state, '', `/discip
 const atual = computed(() => props.topicos.find((t) => t.status === 'em_andamento' || t.status === 'pendencias') ?? props.topicos[0]);
 const atividadesPorId = computed(() => Object.fromEntries(props.atividades.map((a) => [a.id, a])));
 
-// Média que o aluno precisa nas avaliações que faltam para chegar à média de aprovação.
+// Reposição e final não entram na conta das avaliações regulares.
+const regulares = computed(() => props.avaliacoes.filter((a) => a.tipo === 'regular'));
+const complementares = computed(() => props.avaliacoes.filter((a) => a.tipo !== 'regular'));
+
+// Média que o aluno precisa nas avaliações regulares que faltam para chegar à média de aprovação.
 const precisa = computed(() => {
-    const feitas = props.avaliacoes.filter((a) => a.resultado);
-    const restantes = props.avaliacoes.length - feitas.length;
+    const feitas = regulares.value.filter((a) => a.resultado);
+    const restantes = regulares.value.length - feitas.length;
     if (!restantes) return null;
     const soma = feitas.reduce((s, a) => s + a.resultado.nota, 0);
-    return Math.max(0, (props.turma.media_aprovacao * props.avaliacoes.length - soma) / restantes);
+    return Math.max(0, (props.turma.media_aprovacao * regulares.value.length - soma) / restantes);
 });
+
+// Aulas on-line e encontros já realizados, com a presença do aluno e a gravação.
+const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'encontro' && new Date(a.prazo) <= new Date()).sort((a, b) => new Date(b.prazo) - new Date(a.prazo)));
 </script>
 
 <template>
@@ -55,11 +62,11 @@ const precisa = computed(() => {
             <p class="text-sm texto-3">
                 <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }} · {{ turma.periodo }}</span>
                 · {{ turma.ch_total }} h<template v-if="turma.ch_distancia"> ({{ turma.ch_presencial }} h presenciais + {{ turma.ch_distancia }} h a distância)</template>
-                · {{ turma.horario }} · {{ participantes }} participantes
+                · {{ turma.horario }}<template v-if="$page.props.usuario.polo"> · polo {{ $page.props.usuario.polo }}</template> · {{ participantes }} participantes
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Pessoa v-for="p in turma.docentes" :key="p.login" :nome="p.nome" :papel="p.papel" />
+            <Pessoa v-for="p in turma.docentes" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.papel_rotulo" />
             <Link :href="`/disciplinas/${turma.id}/aulas/${atual.id}#duvidas`"><Button label="Tirar dúvida" icon="pi pi-comments" size="small" outlined /></Link>
         </div>
     </header>
@@ -78,7 +85,7 @@ const precisa = computed(() => {
                 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
                     <div class="space-y-6 min-w-0">
                         <section class="painel p-5 grid gap-4 sm:grid-cols-3" aria-label="Sua situação">
-                            <div><div class="text-2xl font-bold numero">{{ nota(resumo.media_parcial) }}</div><div class="text-xs texto-3">Média parcial ({{ resumo.avaliacoes_com_nota }} de {{ avaliacoes.length }} avaliações)</div></div>
+                            <div><div class="text-2xl font-bold numero">{{ nota(resumo.media_parcial) }}</div><div class="text-xs texto-3">Média parcial ({{ resumo.avaliacoes_com_nota }} de {{ resumo.avaliacoes_regulares }} avaliações)</div></div>
                             <div><div class="text-2xl font-bold numero">{{ resumo.frequencia }}%</div><div class="text-xs texto-3">Frequência · {{ resumo.presencas }} de {{ resumo.aulas_registradas }} aulas</div></div>
                             <div><div class="text-2xl font-bold numero">{{ resumo.entregues }} de {{ resumo.total }}</div><div class="text-xs texto-3">Atividades entregues<template v-if="resumo.atrasadas"> · {{ resumo.atrasadas }} atrasada(s)</template></div></div>
                         </section>
@@ -111,7 +118,7 @@ const precisa = computed(() => {
                             <ul class="divisoria">
                                 <li v-for="av in avaliacoes" :key="av.id" class="flex justify-between gap-3 py-2.5">
                                     <div class="min-w-0">
-                                        <div class="font-medium">{{ av.nome }}</div>
+                                        <div class="font-medium">{{ av.nome }}<Tag v-if="tipoAvaliacao[av.tipo]" :value="tipoAvaliacao[av.tipo]" severity="secondary" class="ml-2 !text-[0.65rem]" /></div>
                                         <div class="text-xs texto-3">{{ av.composicao }}</div>
                                     </div>
                                     <Tag v-if="av.resultado" :value="nota(av.resultado.nota)" :severity="av.resultado.nota >= turma.media_aprovacao ? 'success' : 'warn'" class="self-start" />
@@ -180,7 +187,7 @@ const precisa = computed(() => {
                                     <tr class="border-b border-[var(--ava-borda)]"><th class="py-2 pr-3 font-medium">Avaliação</th><th class="py-2 pr-3 font-medium">Composição</th><th class="py-2 pr-3 font-medium text-right">Nota</th><th class="py-2 font-medium">Comentário do professor</th></tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="av in avaliacoes" :key="av.id" class="border-b border-[var(--ava-borda)] align-top">
+                                    <tr v-for="av in regulares" :key="av.id" class="border-b border-[var(--ava-borda)] align-top">
                                         <td class="py-3 pr-3 font-medium whitespace-nowrap">{{ av.nome }}</td>
                                         <td class="py-3 pr-3 texto-2">{{ av.composicao }}<div v-if="av.presencial || av.discursiva" class="text-xs texto-3">{{ [av.presencial && 'presencial', av.discursiva && 'discursiva'].filter(Boolean).join(' · ') }}</div></td>
                                         <td class="py-3 pr-3 text-right font-semibold">{{ av.resultado ? nota(av.resultado.nota) : data(av.data) }}</td>
@@ -189,6 +196,16 @@ const precisa = computed(() => {
                                 </tbody>
                             </table>
                         </div>
+                        <template v-if="complementares.length">
+                            <h3 class="text-sm font-semibold mt-5 mb-1">Reposição e avaliação final</h3>
+                            <ul class="divisoria text-sm">
+                                <li v-for="av in complementares" :key="av.id" class="flex flex-wrap justify-between gap-2 py-2.5">
+                                    <div class="min-w-0"><span class="font-medium">{{ av.nome }}</span><div class="text-xs texto-3">{{ av.composicao }}</div></div>
+                                    <span class="numero font-semibold">{{ av.resultado ? nota(av.resultado.nota) : data(av.data) }}</span>
+                                </li>
+                            </ul>
+                            <p class="text-xs texto-3 mt-2">A reposição substitui a menor nota das avaliações regulares, se for maior. A final vale para quem não atingiu a média, conforme o regimento.</p>
+                        </template>
                         <p v-if="precisa !== null" class="mt-4 text-sm">
                             <template v-if="precisa <= 10">Para ser aprovado, você precisa de média <b>{{ nota(precisa) }}</b> nas avaliações que faltam.</template>
                             <template v-else>Mesmo com nota máxima nas avaliações restantes, a média não chega a {{ nota(turma.media_aprovacao) }}. Converse com o professor sobre a recuperação.</template>
@@ -200,6 +217,19 @@ const precisa = computed(() => {
                         <div><span class="text-2xl font-bold numero">{{ resumo.frequencia }}%</span> <span class="text-xs texto-3">{{ resumo.presencas }} de {{ resumo.aulas_registradas }} aulas · mínimo {{ turma.frequencia_minima }}%</span></div>
                         <ProgressBar :value="resumo.frequencia" :show-value="false" class="!h-1.5" aria-label="Frequência" />
                         <p class="text-sm">Você ainda pode faltar <b>{{ resumo.faltas_restantes }} {{ resumo.faltas_restantes === 1 ? 'aula' : 'aulas' }}</b> neste semestre.</p>
+                        <template v-if="encontros.length">
+                            <h3 class="text-sm font-semibold pt-2">Aulas on-line e encontros</h3>
+                            <ul class="divisoria text-sm">
+                                <li v-for="e in encontros" :key="e.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                                    <span class="min-w-0"><span class="block">{{ e.titulo }}</span><span class="text-xs texto-3 numero">{{ data(e.prazo) }} às {{ hora(e.prazo) }}</span></span>
+                                    <span class="flex items-center gap-2">
+                                        <a v-if="e.gravacao" :href="e.gravacao" target="_blank" rel="noopener" class="text-xs font-semibold">Gravação</a>
+                                        <Tag :value="e.presenca === null ? 'Sem registro' : e.presenca ? 'Presente' : 'Falta'" :severity="e.presenca === null ? 'secondary' : e.presenca ? 'success' : 'danger'" />
+                                    </span>
+                                </li>
+                            </ul>
+                            <h3 class="text-sm font-semibold pt-2">Diário de frequência</h3>
+                        </template>
                         <ul class="divisoria text-sm max-h-72 overflow-y-auto">
                             <li v-for="a in frequencia.aulas" :key="a.data" class="flex justify-between py-2">
                                 <span class="numero">{{ data(a.data) }}</span>

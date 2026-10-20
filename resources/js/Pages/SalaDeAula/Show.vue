@@ -103,7 +103,12 @@ const embed = computed(() => {
                         </div>
                         <Tag :value="modalidadeRotulo[i.atividade.modalidade]" severity="secondary" />
                         <Tag :value="situacaoTag[i.atividade.situacao].rotulo" :severity="situacaoTag[i.atividade.situacao].severidade" />
-                        <a v-if="i.atividade.tipo === 'forum'" href="#duvidas"><Button label="Participar" size="small" /></a>
+                        <template v-if="i.atividade.tipo === 'encontro'">
+                            <Tag v-if="i.atividade.presenca !== null" :value="i.atividade.presenca ? 'Presente' : 'Falta'" :severity="i.atividade.presenca ? 'success' : 'danger'" />
+                            <a v-if="i.atividade.gravacao" :href="i.atividade.gravacao" target="_blank" rel="noopener"><Button label="Gravação" icon="pi pi-video" size="small" outlined /></a>
+                            <a v-else-if="i.atividade.link && i.atividade.situacao === 'agendada'" :href="i.atividade.link" target="_blank" rel="noopener"><Button label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" /></a>
+                        </template>
+                        <a v-else-if="i.atividade.tipo === 'forum'" href="#duvidas"><Button label="Participar" size="small" /></a>
                         <a v-else-if="['pendente', 'atrasada'].includes(i.atividade.situacao)" :href="turma.url_sigaa" target="_blank" rel="noopener">
                             <Button :label="i.atividade.tipo === 'questionario' ? 'Responder no SIGAA' : 'Enviar no SIGAA'" icon="pi pi-external-link" icon-pos="right" size="small" />
                         </a>

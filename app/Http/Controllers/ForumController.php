@@ -9,7 +9,7 @@ class ForumController extends Controller
 {
     public function store(Request $request, SigaaGateway $sigaa, string $turmaId, string $topicoId)
     {
-        $turma = $this->turmaDoUsuario($sigaa, $turmaId);
+        $turma = $this->turmaDoUsuario($turmaId);
         abort_unless(collect($sigaa->topicos($turmaId))->contains('id', $topicoId), 404);
 
         $dados = $request->validate([
@@ -23,6 +23,7 @@ class ForumController extends Controller
         $sigaa->responderForum($turmaId, $topicoId, [
             'nome' => $this->usuario()['nome'],
             'papel' => $this->papelNaTurma($turma),
+            'papel_rotulo' => $this->usuario()['perfil'] === 'discente' ? null : $this->vinculo($turma)['papel_rotulo'],
         ], $dados['texto'], $dados['resposta_a'] ?? null);
 
         return back()->with('sucesso', 'Mensagem publicada no fórum da turma.');

@@ -39,13 +39,13 @@ const abrirResposta = (id) => {
         <ol class="space-y-5 mb-5">
             <li v-for="p in perguntas" :key="p.id" class="space-y-3">
                 <article class="space-y-1.5">
-                    <div class="flex items-center gap-2"><Pessoa :nome="p.autor" :papel="p.papel" pequeno /><span class="text-xs texto-3">· {{ relativo(p.publicado_em) }}</span></div>
+                    <div class="flex items-center gap-2"><Pessoa :nome="p.autor" :papel="p.papel" :rotulo="p.papel_rotulo ?? undefined" pequeno /><span class="text-xs texto-3">· {{ relativo(p.publicado_em) }}</span></div>
                     <p class="pl-9 whitespace-pre-line">{{ p.texto }}</p>
                 </article>
                 <article v-for="r in respostas(p.id)" :key="r.id" class="ml-9 space-y-1.5 border-l-2 border-[var(--ava-borda)] pl-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <Pessoa :nome="r.autor" pequeno />
-                        <Tag v-if="r.papel !== 'discente'" :value="papelRotulo[r.papel]" severity="info" />
+                        <Tag v-if="r.papel !== 'discente'" :value="r.papel_rotulo ?? papelRotulo[r.papel]" severity="info" />
                         <span class="text-xs texto-3">{{ relativo(r.publicado_em) }}</span>
                     </div>
                     <p class="whitespace-pre-line">{{ r.texto }}</p>

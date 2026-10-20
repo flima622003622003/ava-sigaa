@@ -1,12 +1,17 @@
 <script setup>
+import { computed } from 'vue';
 import Avatar from 'primevue/avatar';
-import { iniciais, papelRotulo } from '@/formato';
+import { iniciais, papelCor, papelRotulo } from '@/formato';
 
-defineProps({
+const props = defineProps({
     nome: { type: String, required: true },
     papel: { type: String, default: null },
+    // Nome do papel no curso (vem da configuração da oferta); "" esconde a linha.
+    rotulo: { type: String, default: undefined },
     pequeno: { type: Boolean, default: false },
 });
+
+const texto = computed(() => props.rotulo ?? papelRotulo[props.papel]);
 </script>
 
 <template>
@@ -16,12 +21,12 @@ defineProps({
             shape="circle"
             :size="pequeno ? null : 'normal'"
             class="shrink-0 !text-white"
-            :class="[papel === 'mediador' ? '!bg-[var(--p-blue-600)]' : papel === 'discente' ? '!bg-[var(--p-surface-500)]' : '!bg-[var(--ava-marca)]', pequeno ? '!size-7 !text-[0.65rem]' : '']"
+            :class="[papelCor[papel] ?? '!bg-[var(--ava-marca)]', pequeno ? '!size-7 !text-[0.65rem]' : '']"
             aria-hidden="true"
         />
         <span class="min-w-0 leading-tight">
             <span class="block font-medium truncate">{{ nome }}</span>
-            <span v-if="papel" class="block text-xs texto-3">{{ papelRotulo[papel] }}</span>
+            <span v-if="texto" class="block text-xs texto-3">{{ texto }}</span>
         </span>
     </span>
 </template>

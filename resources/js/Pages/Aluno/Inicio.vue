@@ -6,25 +6,21 @@ import ProgressBar from 'primevue/progressbar';
 import Tag from 'primevue/tag';
 import PrazoItem from '@/Components/PrazoItem.vue';
 import Pessoa from '@/Components/Pessoa.vue';
-import { relativo } from '@/formato';
+import { data, relativo } from '@/formato';
 
 const props = defineProps({
     prazos: Array,
     disciplinas: Array,
     avisos: Array,
     alertas: Array,
+    apoio: Array,
+    avaliacao: Object,
+    melhorias: Array,
 });
 
 const usuario = computed(() => usePage().props.usuario);
 const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 const pendentes = computed(() => props.prazos.filter((p) => ['pendente', 'atrasada'].includes(p.situacao)).length);
-
-// Links institucionais de apoio (não vêm do SIGAA). TODO: endereços reais de cada setor.
-const apoio = [
-    { rotulo: 'Núcleo de acessibilidade', icone: 'pi pi-heart', url: 'https://www.ufma.br' },
-    { rotulo: 'Monitoria das disciplinas', icone: 'pi pi-users', url: 'https://www.ufma.br' },
-    { rotulo: 'Apoio psicopedagógico', icone: 'pi pi-comment', url: 'https://www.ufma.br' },
-];
 </script>
 
 <template>
@@ -67,7 +63,7 @@ const apoio = [
                         </div>
                         <h3 class="font-semibold text-[0.95rem] leading-snug">{{ d.nome }}</h3>
                         <div class="flex flex-wrap gap-x-4 gap-y-2">
-                            <Pessoa v-for="p in d.docentes" :key="p.login" :nome="p.nome" :papel="p.papel" pequeno />
+                            <Pessoa v-for="p in d.docentes" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.papel_rotulo" pequeno />
                         </div>
                         <div class="space-y-1.5 text-xs">
                             <div class="flex justify-between"><span class="texto-2">Atividades entregues</span><b class="numero">{{ d.resumo.entregues }} de {{ d.resumo.total }}</b></div>
@@ -90,10 +86,10 @@ const apoio = [
                 </ul>
             </section>
 
-            <section class="painel p-5" aria-labelledby="apoio">
+            <section v-if="apoio.length" class="painel p-5" aria-labelledby="apoio">
                 <h2 id="apoio" class="text-base font-semibold mb-2">Apoio ao estudante</h2>
                 <ul class="divisoria">
-                    <li v-for="a in apoio" :key="a.rotulo">
+                    <li v-for="a in apoio" :key="a.id">
                         <a :href="a.url" target="_blank" rel="noopener" class="flex items-center gap-3 py-2.5 no-underline text-inherit hover:text-[var(--ava-marca-texto)]">
                             <i :class="a.icone" class="texto-3" aria-hidden="true" />
                             <span class="flex-1">{{ a.rotulo }}</span>
@@ -103,10 +99,16 @@ const apoio = [
                 </ul>
             </section>
 
-            <section class="rounded-xl bg-[var(--ava-suave)] p-5 space-y-2" aria-labelledby="avaliar">
-                <h2 id="avaliar" class="font-semibold flex items-center gap-2"><i class="pi pi-star texto-3" aria-hidden="true" />Como está sendo usar o AVA?</h2>
-                <p class="text-xs texto-2">Avaliação do semestre · 3 minutos · anônima. As respostas viram melhorias no ambiente.</p>
-                <a href="https://sigaa.ufma.br" target="_blank" rel="noopener" class="inline-block text-sm font-semibold text-[var(--ava-marca-texto)]">Responder</a>
+            <section v-if="avaliacao || melhorias.length" class="rounded-xl bg-[var(--ava-suave)] p-5 space-y-2" aria-labelledby="avaliar">
+                <h2 id="avaliar" class="font-semibold flex items-center gap-2"><i class="pi pi-star texto-3" aria-hidden="true" />{{ avaliacao ? 'Como está sendo usar o AVA?' : 'O que mudou com a sua avaliação' }}</h2>
+                <template v-if="avaliacao">
+                    <p class="text-xs texto-2">{{ avaliacao.titulo }} · 3 minutos · anônima · até {{ data(avaliacao.fecha_em) }}. Inclui a avaliação da mediação e da tutoria.</p>
+                    <Link :href="`/avaliacoes/${avaliacao.id}`" class="inline-block text-sm font-semibold text-[var(--ava-marca-texto)]">Responder</Link>
+                </template>
+                <p v-if="avaliacao && melhorias.length" class="text-xs font-medium texto-2 pt-1">Já mudou por causa das avaliações anteriores:</p>
+                <ul v-if="melhorias.length" class="text-xs texto-2 list-disc pl-4 space-y-1">
+                    <li v-for="m in melhorias" :key="m">{{ m }}</li>
+                </ul>
             </section>
         </aside>
     </div>

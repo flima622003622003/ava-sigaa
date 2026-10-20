@@ -1,9 +1,12 @@
 const fuso = 'America/Sao_Paulo';
 
-export const diaSemana = (iso) => new Date(iso).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: fuso }).replace('.', '');
-export const diaMes = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', timeZone: fuso });
-export const data = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: fuso });
-export const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso }).replace(':', 'h');
+// "2026-10-20" sozinho é meia-noite UTC (dia anterior em Brasília); meio-dia evita o deslize.
+const quando = (iso) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso);
+
+export const diaSemana = (iso) => quando(iso).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: fuso }).replace('.', '');
+export const diaMes = (iso) => quando(iso).toLocaleDateString('pt-BR', { day: '2-digit', timeZone: fuso });
+export const data = (iso) => quando(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: fuso });
+export const hora = (iso) => quando(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso }).replace(':', 'h');
 
 export function relativo(iso) {
     const min = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -19,9 +22,58 @@ export const nota = (n) => (n == null ? '–' : n.toLocaleString('pt-BR', { mini
 
 export const iniciais = (nome) => nome.split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
-export const papelRotulo = { regente: 'Professor regente', mediador: 'Mediador pedagógico', discente: 'Discente' };
+// Rótulo padrão; nas telas de turma vale o nome configurado para o curso (papel_rotulo).
+export const papelRotulo = {
+    regente: 'Professor',
+    mediador: 'Mediador pedagógico',
+    apoio_polo: 'Apoio no polo',
+    acompanhamento: 'Acompanhamento',
+    interprete: 'Intérprete de Libras',
+    monitoria: 'Monitoria',
+    discente: 'Discente',
+    admin: 'Administração',
+};
 
-export const modalidadeRotulo = { assincrona: 'Assíncrona', sincrona: 'Síncrona', sincrona_mediada: 'Síncrona mediada' };
+export const papelCor = {
+    mediador: '!bg-[var(--p-blue-600)]',
+    apoio_polo: '!bg-[var(--p-teal-700)]',
+    acompanhamento: '!bg-[var(--p-violet-700)]',
+    interprete: '!bg-[var(--p-amber-700)]',
+    monitoria: '!bg-[var(--p-cyan-700)]',
+    discente: '!bg-[var(--p-surface-500)]',
+    admin: '!bg-[var(--p-surface-700)]',
+};
+
+// Escala da avaliação periódica (5 ou 10 pontos); 0 = não se aplica.
+export const opcoesEscala = (max) =>
+    max === 5
+        ? [
+              { valor: 1, rotulo: 'Discordo totalmente' },
+              { valor: 2, rotulo: 'Discordo' },
+              { valor: 3, rotulo: 'Nem concordo nem discordo' },
+              { valor: 4, rotulo: 'Concordo' },
+              { valor: 5, rotulo: 'Concordo totalmente' },
+          ]
+        : Array.from({ length: max }, (_, i) => ({ valor: i + 1, rotulo: String(i + 1) }));
+
+export const tipoAvaliacao = { regular: null, reposicao: 'Reposição', final: 'Final' };
+
+export const modalidadeRotulo = { assincrona: 'Assíncrona', sincrona: 'Síncrona', sincrona_mediada: 'Síncrona mediada', presencial: 'Presencial no polo' };
+
+export const tipoOfertaRotulo = { presencial: 'Presencial com carga a distância', ead: 'A distância (UAB)' };
+
+// Escala da avaliação periódica; 0 = não se aplica.
+export const statusAcao = {
+    planejada: { rotulo: 'Planejada', severidade: 'secondary' },
+    em_andamento: { rotulo: 'Em andamento', severidade: 'warn' },
+    concluida: { rotulo: 'Concluída', severidade: 'success' },
+};
+
+export const situacaoCiclo = {
+    aberto: { rotulo: 'Aberto', severidade: 'success' },
+    agendado: { rotulo: 'Agendado', severidade: 'info' },
+    encerrado: { rotulo: 'Encerrado', severidade: 'secondary' },
+};
 
 export const tipoIcone = {
     forum: 'pi pi-comments',

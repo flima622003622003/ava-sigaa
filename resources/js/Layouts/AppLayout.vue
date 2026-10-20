@@ -13,7 +13,16 @@ const toast = useToast();
 
 const usuario = computed(() => page.props.usuario);
 const turmas = computed(() => page.props.turmas);
+// Equipe: docentes do SIGAA e cargos vinculados no AVA (coordenação, pedagogia, intérprete...).
 const docente = computed(() => usuario.value?.perfil !== 'discente');
+const temTurmas = computed(() => turmas.value.length > 0);
+const secao = computed(() => (urlAtual.value.startsWith('/admin') ? ' · Administração' : docente.value ? ' · Equipe' : ''));
+const menuAdmin = [
+    { url: '/admin', rotulo: 'Visão geral', icone: 'pi pi-chart-bar' },
+    { url: '/admin/equipe', rotulo: 'Equipe dos cursos', icone: 'pi pi-users' },
+    { url: '/admin/avaliacoes', rotulo: 'Avaliação periódica', icone: 'pi pi-clipboard' },
+    { url: '/admin/apoio', rotulo: 'Apoio ao estudante', icone: 'pi pi-heart' },
+];
 const urlAtual = computed(() => page.url.split('?')[0]);
 
 const ativo = (url) => (url === '/' ? urlAtual.value === '/' : urlAtual.value.startsWith(url));
@@ -56,18 +65,21 @@ router.on('navigate', () => (listaAberta.value = false));
 
         <!-- Barra lateral (desktop) -->
         <aside class="hidden lg:flex flex-col sticky top-0 h-dvh border-r border-[var(--ava-borda)] bg-[var(--ava-painel)]" aria-label="Menu principal">
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-[var(--ava-borda)]">
-                <span class="grid size-9 place-items-center rounded-full bg-[var(--ava-marca)] text-[0.6rem] font-bold tracking-wide text-white" aria-hidden="true">UFMA</span>
-                <div class="leading-tight">
-                    <div class="font-semibold">UFMA</div>
-                    <div class="text-xs texto-3">Ambiente Virtual{{ docente ? ' · Docente' : '' }}</div>
-                </div>
-            </div>
+            <Link href="/" class="block px-5 pt-4 pb-3 border-b border-[var(--ava-borda)] no-underline">
+                <img src="/img/marca-sted.png" srcset="/img/marca-sted.png 1x, /img/marca-sted-grande.png 2x" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-clara h-14 w-auto" width="187" height="56">
+                <img src="/img/marca-sted-escura.png" srcset="/img/marca-sted-escura.png 1x, /img/marca-sted-escura-grande.png 2x" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-escura h-14 w-auto" width="187" height="56">
+                <span class="mt-2 block text-xs font-medium texto-3">Ambiente Virtual{{ secao }}</span>
+            </Link>
 
             <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
-                <Link href="/" class="item-menu" :class="{ ativo: ativo('/') }"><i class="pi pi-home" aria-hidden="true" />Início</Link>
+                <Link v-if="temTurmas" href="/" class="item-menu" :class="{ ativo: ativo('/') }"><i class="pi pi-home" aria-hidden="true" />Início</Link>
 
-                <div class="px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">
+                <template v-if="usuario.admin">
+                    <div class="px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">Administração</div>
+                    <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
+                </template>
+
+                <div v-if="temTurmas" class="px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">
                     {{ docente ? 'Minhas turmas' : 'Disciplinas' }} {{ turmas[0]?.periodo }}
                 </div>
                 <Link v-for="t in turmas" :key="t.id" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
@@ -87,7 +99,7 @@ router.on('navigate', () => (listaAberta.value = false));
                     <Avatar :label="iniciais(usuario.nome)" shape="circle" class="!bg-[var(--ava-marca)] !text-white shrink-0" />
                     <div class="min-w-0 flex-1 leading-tight">
                         <div class="font-medium truncate">{{ usuario.nome }}</div>
-                        <div class="text-xs texto-3 truncate">{{ usuario.matricula ?? 'Docente' }}</div>
+                        <div class="text-xs texto-3 truncate">{{ usuario.matricula ?? (temTurmas ? 'Equipe' : 'Administração') }}</div>
                     </div>
                     <Button icon="pi pi-sign-out" text rounded severity="secondary" aria-label="Sair" v-tooltip.top="'Sair'" @click="sair" />
                 </div>
@@ -96,9 +108,9 @@ router.on('navigate', () => (listaAberta.value = false));
 
         <!-- Topo (celular) -->
         <header class="lg:hidden sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-4 py-2.5">
-            <Link href="/" class="flex items-center gap-2 font-semibold no-underline text-inherit">
-                <span class="grid size-8 place-items-center rounded-full bg-[var(--ava-marca)] text-[0.55rem] font-bold text-white" aria-hidden="true">UFMA</span>
-                AVA
+            <Link href="/" class="block no-underline">
+                <img src="/img/marca-sted.png" srcset="/img/marca-sted.png 1x, /img/marca-sted-grande.png 2x" alt="UFMA — STED · Ambiente Virtual" class="marca-clara h-10 w-auto" width="134" height="40">
+                <img src="/img/marca-sted-escura.png" srcset="/img/marca-sted-escura.png 1x, /img/marca-sted-escura-grande.png 2x" alt="UFMA — STED · Ambiente Virtual" class="marca-escura h-10 w-auto" width="134" height="40">
             </Link>
             <div class="flex items-center gap-1">
                 <Button size="small" text severity="secondary" :aria-pressed="pref.contraste" @click="pref.contraste = !pref.contraste" aria-label="Alto contraste" icon="pi pi-eye" />
@@ -116,10 +128,13 @@ router.on('navigate', () => (listaAberta.value = false));
         <!-- Abas (celular) -->
         <nav class="lg:hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-[var(--ava-borda)] bg-[var(--ava-painel)] pb-[env(safe-area-inset-bottom)]" aria-label="Menu">
             <Link href="/" class="aba" :class="{ ativo: ativo('/') }"><i class="pi pi-home" aria-hidden="true" />Início</Link>
-            <button type="button" class="aba" :class="{ ativo: urlAtual !== '/' }" @click="listaAberta = true"><i class="pi pi-book" aria-hidden="true" />{{ docente ? 'Turmas' : 'Disciplinas' }}</button>
+            <button type="button" class="aba" :class="{ ativo: urlAtual !== '/' }" @click="listaAberta = true"><i :class="temTurmas ? 'pi pi-book' : 'pi pi-bars'" aria-hidden="true" />{{ !temTurmas ? 'Menu' : docente ? 'Turmas' : 'Disciplinas' }}</button>
         </nav>
 
-        <Drawer v-model:visible="listaAberta" position="bottom" :header="docente ? 'Minhas turmas' : 'Minhas disciplinas'" class="!h-auto">
+        <Drawer v-model:visible="listaAberta" position="bottom" :header="!temTurmas ? 'Administração' : docente ? 'Minhas turmas' : 'Minhas disciplinas'" class="!h-auto">
+            <nav v-if="usuario.admin" class="space-y-0.5 mb-3" aria-label="Administração">
+                <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
+            </nav>
             <nav class="space-y-0.5">
                 <Link v-for="t in turmas" :key="t.id" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
                     <span class="codigo text-[0.7rem] w-[4.6rem] shrink-0 whitespace-nowrap">{{ t.codigo }}</span>

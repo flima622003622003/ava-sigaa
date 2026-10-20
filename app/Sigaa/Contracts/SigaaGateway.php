@@ -17,27 +17,36 @@ interface SigaaGateway
     /** Usuário pelo login institucional (o mesmo do LDAP). */
     public function usuario(string $login): ?array;
 
-    /** Turmas em que o usuário é discente, docente ou mediador no período atual. */
+    /** Turmas em que o usuário é discente, docente, mediador ou tutor no período atual. */
     public function turmasDoUsuario(array $usuario): array;
 
     public function turma(string $turmaId): ?array;
 
+    /** Cursos com turmas no período atual: código, nome e modalidade (presencial | ead). */
+    public function cursos(): array;
+
+    /** Turmas do período atual vinculadas ao curso. */
+    public function turmasDoCurso(string $cursoCodigo): array;
+
     /** Tópicos de aula (unidades) com seus itens: vídeos, materiais e atividades. */
     public function topicos(string $turmaId): array;
 
-    /** Atividades da turma; com $matricula, inclui a entrega desse aluno. */
+    /**
+     * Atividades da turma; com $matricula, inclui a entrega e a presença desse aluno.
+     * Sem $matricula (visão da equipe), aulas on-line e encontros trazem a lista de presença.
+     */
     public function atividades(string $turmaId, ?string $matricula = null): array;
 
     /** Notícias publicadas pelos docentes nas turmas informadas. */
     public function avisos(array $turmaIds): array;
 
-    /** Avaliações do plano de curso, com nota e comentário do aluno quando houver. */
+    /** Avaliações (tipo regular, reposicao ou final), com nota e comentário do aluno quando houver. */
     public function avaliacoes(string $turmaId, ?string $matricula = null): array;
 
     /** Aulas registradas e presença do aluno. */
     public function frequencia(string $turmaId, string $matricula): array;
 
-    /** Discentes matriculados na turma. */
+    /** Discentes matriculados na turma (com o polo, nos cursos a distância). */
     public function participantes(string $turmaId): array;
 
     /** Postagens do fórum vinculado a um tópico de aula. */
@@ -48,4 +57,7 @@ interface SigaaGateway
     public function responderForum(string $turmaId, string $topicoId, array $autor, string $texto, ?string $respostaA = null): array;
 
     public function lancarNota(string $turmaId, string $avaliacaoId, string $matricula, float $nota, ?string $comentario, array $docente): void;
+
+    /** Presença em aula on-line ou encontro: [matrícula => presente]. Entra na frequência do SIGAA. */
+    public function registrarPresenca(string $turmaId, string $atividadeId, array $presencas, array $registradoPor): void;
 }

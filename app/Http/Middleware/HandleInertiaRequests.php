@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Sigaa\Contracts\SigaaGateway;
+use App\Services\Turmas;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -23,7 +23,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'usuario' => $usuario,
             'turmas' => fn () => $usuario
-                ? collect(app(SigaaGateway::class)->turmasDoUsuario($usuario))
+                ? collect(app(Turmas::class)->doUsuario($usuario))
                     ->map(fn ($t) => [
                         'id' => $t['id'],
                         'codigo' => $t['codigo'],

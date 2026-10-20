@@ -8,7 +8,7 @@ import Pessoa from '@/Components/Pessoa.vue';
 
 const props = defineProps({
     demo: Boolean,
-    perfis: Array,
+    grupos: Array,
 });
 
 const form = useForm({ login: '', senha: '' });
@@ -16,15 +16,15 @@ const entrarComo = (login) => {
     form.login = login;
     form.post('/entrar');
 };
-const descricao = (p) => (p.perfil === 'discente' ? `Discente · ${p.curso}` : p.login === 'davi.viana' ? 'Professor regente de COMP-301' : 'Mediadora pedagógica');
 </script>
 
 <template>
     <Head title="Entrar" />
     <main class="min-h-dvh grid place-items-center px-4 py-10">
         <div class="w-full max-w-md space-y-6">
-            <div class="flex items-center gap-3">
-                <span class="grid size-11 place-items-center rounded-full bg-[var(--ava-marca)] text-[0.65rem] font-bold text-white" aria-hidden="true">UFMA</span>
+            <div class="space-y-5">
+                <img src="/img/marca-sted-grande.png" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-clara w-full max-w-[334px] h-auto" width="334" height="100">
+                <img src="/img/marca-sted-escura-grande.png" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-escura w-full max-w-[334px] h-auto" width="334" height="100">
                 <div class="leading-tight">
                     <h1 class="text-xl font-semibold">Ambiente Virtual da UFMA</h1>
                     <p class="texto-3">Use o mesmo usuário e senha do SIGAA</p>
@@ -49,11 +49,14 @@ const descricao = (p) => (p.perfil === 'discente' ? `Discente · ${p.curso}` : p
                     <h2 id="demo-titulo" class="font-semibold">Ambiente de demonstração</h2>
                     <p class="texto-2">O login institucional ainda não está ligado. Escolha um perfil para ver o AVA com dados de exemplo.</p>
                 </div>
-                <div class="painel divisoria overflow-hidden">
-                    <button v-for="p in perfis" :key="p.login" type="button" class="perfil" :disabled="form.processing" @click="entrarComo(p.login)">
-                        <Pessoa :nome="p.nome" :papel="p.perfil === 'discente' ? 'discente' : p.login === 'marina.costa' ? 'mediador' : 'regente'" />
-                        <span class="text-xs texto-3 text-right">{{ descricao(p) }}</span>
-                    </button>
+                <div v-for="g in grupos" :key="g.titulo" class="space-y-1.5">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider texto-3">{{ g.titulo }}</h3>
+                    <div class="painel divisoria overflow-hidden">
+                        <button v-for="p in g.perfis" :key="p.login" type="button" class="perfil" :disabled="form.processing" @click="entrarComo(p.login)">
+                            <Pessoa :nome="p.nome" :papel="p.papel" :rotulo="p.descricao" />
+                            <i class="pi pi-arrow-right text-xs texto-3" aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
             </section>
         </div>

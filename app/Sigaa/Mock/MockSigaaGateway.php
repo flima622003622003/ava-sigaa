@@ -49,6 +49,20 @@ class MockSigaaGateway implements SigaaGateway
         return $turma ? Arr::except($turma, ['matriculados']) : null;
     }
 
+    public function cursos(): array
+    {
+        return array_values($this->dados['cursos']);
+    }
+
+    public function turmasDoCurso(string $cursoCodigo): array
+    {
+        return collect($this->dados['turmas'])
+            ->where('curso.codigo', $cursoCodigo)
+            ->map(fn ($t) => Arr::except($t, ['matriculados']))
+            ->values()
+            ->all();
+    }
+
     public function topicos(string $turmaId): array
     {
         return $this->dados['topicos'][$turmaId] ?? [];
@@ -56,11 +70,17 @@ class MockSigaaGateway implements SigaaGateway
 
     public function atividades(string $turmaId, ?string $matricula = null): array
     {
+        $registradas = $this->escritas()['presencas'][$turmaId] ?? [];
+
         return collect($this->dados['atividades'])
             ->where('turma_id', $turmaId)
-            ->map(function ($a) use ($matricula) {
+            ->map(function ($a) use ($matricula, $registradas) {
                 $a['entrega'] = $matricula ? ($a['entregas'][$matricula] ?? null) : null;
                 $a['total_entregas'] = count($a['entregas']);
+                $presencas = array_replace($a['presencas'], $registradas[$a['id']] ?? []);
+                // O aluno vê só a própria presença; a equipe vê a lista.
+                $a['presenca'] = $matricula && $presencas ? ($presencas[$matricula] ?? null) : null;
+                $a['presencas'] = $matricula ? null : $presencas;
                 unset($a['entregas']);
 
                 return $a;
@@ -85,6 +105,7 @@ class MockSigaaGateway implements SigaaGateway
 
         return collect($this->dados['avaliacoes'][$turmaId] ?? [])
             ->map(function ($av) use ($matricula, $lancadas) {
+                $av += ['tipo' => 'regular'];
                 $notas = array_replace($av['notas'], $lancadas[$av['id']] ?? []);
                 $av['resultado'] = $matricula ? ($notas[$matricula] ?? null) : null;
                 $av['notas'] = $matricula ? null : $notas;
@@ -144,6 +165,7 @@ class MockSigaaGateway implements SigaaGateway
             'resposta_a' => $respostaA,
             'autor' => $autor['nome'],
             'papel' => $autor['papel'],
+            'papel_rotulo' => $autor['papel_rotulo'] ?? null,
             'texto' => $texto,
             'publicado_em' => now()->toIso8601String(),
         ];
@@ -166,9 +188,18 @@ class MockSigaaGateway implements SigaaGateway
         });
     }
 
+    public function registrarPresenca(string $turmaId, string $atividadeId, array $presencas, array $registradoPor): void
+    {
+        $this->gravar(function (array $e) use ($turmaId, $atividadeId, $presencas) {
+            $e['presencas'][$turmaId][$atividadeId] = array_replace($e['presencas'][$turmaId][$atividadeId] ?? [], $presencas);
+
+            return $e;
+        });
+    }
+
     private function escritas(): array
     {
-        return Cache::get(self::ESCRITAS, ['forum' => [], 'notas' => []]);
+        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'notas' => [], 'presencas' => []];
     }
 
     private function gravar(callable $alterar): void

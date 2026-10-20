@@ -34,15 +34,38 @@ class DadosExemplo
         // Chaves numéricas viram int no PHP; a matrícula é sempre string.
         $turmaComp301 = array_map('strval', array_keys($alunos));
 
-        $docente = fn ($login, $nome, $papel) => [
+        // Curso a distância (UAB): cada aluno está vinculado a um polo.
+        $bianca = '2025200101';
+        $alunosEad = [
+            $bianca => ['Bianca Sousa', 'Codó'],
+            '2025200102' => ['Caio Araújo', 'Codó'],
+            '2025200103' => ['Débora Lins', 'Codó'],
+            '2025200104' => ['Everton Matos', 'Codó'],
+            '2025200105' => ['Fabiana Reis', 'Codó'],
+            '2025200106' => ['Hugo Batista', 'Grajaú'],
+            '2025200107' => ['Isadora Melo', 'Grajaú'],
+            '2025200108' => ['Jonas Furtado', 'Grajaú'],
+            '2025200109' => ['Karen Pinheiro', 'Grajaú'],
+        ];
+        $turmaEad = array_map('strval', array_keys($alunosEad));
+
+        $cursos = [
+            'CC' => ['codigo' => 'CC', 'nome' => 'Ciência da Computação', 'modalidade' => 'presencial'],
+            'LC-EAD' => ['codigo' => 'LC-EAD', 'nome' => 'Licenciatura em Computação (UAB)', 'modalidade' => 'ead'],
+        ];
+
+        $docente = fn ($login, $nome, $papel, $polo = null) => array_filter([
             'login' => $login,
             'nome' => $nome,
             'papel' => $papel,
+            'polo' => $polo,
             'iniciais' => collect(explode(' ', $nome))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode(''),
-        ];
+        ]);
 
         $turma = fn (array $t) => $t + [
             'periodo' => '2026.2',
+            'curso' => $cursos['CC'],
+            'polos' => [],
             'turma' => '01',
             'media_aprovacao' => 7.0,
             'frequencia_minima' => 75,
@@ -107,6 +130,26 @@ class DadosExemplo
                 'docentes' => [$docente('lia.prado', 'Lia Prado', 'regente'), $docente('marina.costa', 'Marina Costa', 'mediador')],
                 'matriculados' => [$joao, '2024001105'],
             ]),
+            'lc110-01' => $turma([
+                'id' => 'lc110-01', 'codigo' => 'LC-110', 'nome' => 'Fundamentos da Educação a Distância',
+                'curso' => $cursos['LC-EAD'], 'polos' => ['Codó', 'Grajaú'],
+                'ch_total' => 60, 'ch_presencial' => 12, 'ch_distancia' => 48, 'horario' => 'Encontros no polo aos sábados, 8h às 12h',
+                'docentes' => [
+                    $docente('paulo.ramos', 'Paulo Ramos', 'regente'),
+                    // Na UAB, mediação e apoio são por polo (no Moodle, um grupo por polo).
+                    $docente('marina.costa', 'Marina Costa', 'mediador', 'Codó'),
+                    $docente('joana.reis', 'Joana Reis', 'mediador', 'Grajaú'),
+                    $docente('renata.alves', 'Renata Alves', 'apoio_polo', 'Codó'),
+                    $docente('tiago.lopes', 'Tiago Lopes', 'apoio_polo', 'Grajaú'),
+                ],
+                'matriculados' => $turmaEad,
+                'ementa' => 'Histórico e fundamentos da educação a distância. Ambientes virtuais de aprendizagem. Papéis de professor, tutor e estudante. Estratégias de estudo autônomo.',
+                'objetivos' => ['Compreender a organização da EaD no Sistema UAB', 'Desenvolver estratégias de estudo autônomo no AVA'],
+                'bibliografia' => [
+                    'basica' => [['referencia' => 'MOORE, M.; KEARSLEY, G. Educação a distância: uma visão integrada. São Paulo: Cengage, 2007.', 'virtual' => true]],
+                    'complementar' => [['referencia' => 'BELLONI, M. L. Educação a distância. 5. ed. Campinas: Autores Associados, 2008.', 'virtual' => false]],
+                ],
+            ]),
         ];
 
         // Sem link real nos dados de exemplo: a tela mostra onde o vídeo do SIGAA vai aparecer.
@@ -124,6 +167,7 @@ class DadosExemplo
                         ['id' => 'u1-i2', 'tipo' => 'video', 'titulo' => 'Conceitos de engenharia de software', 'duracao' => '23 min', 'url' => $video, 'transcricao' => true],
                         ['id' => 'u1-i3', 'tipo' => 'atividade', 'atividade_id' => 'a1'],
                         ['id' => 'u1-i4', 'tipo' => 'atividade', 'atividade_id' => 'a2'],
+                        ['id' => 'u1-i5', 'tipo' => 'atividade', 'atividade_id' => 'a3'],
                     ],
                 ],
                 [
@@ -182,6 +226,22 @@ class DadosExemplo
                 ['id' => 'u1', 'ordem' => 1, 'titulo' => 'Unidade 1: Camadas e protocolos', 'inicio' => $dia(-14), 'fim' => $dia(7),
                     'descricao' => 'Modelo de camadas, TCP/IP.', 'objetivos' => [], 'itens' => [['id' => 'r1-i1', 'tipo' => 'atividade', 'atividade_id' => 'a12']]],
             ],
+            'lc110-01' => [
+                [
+                    'id' => 'u1', 'ordem' => 1, 'titulo' => 'Unidade 1: O que é estudar a distância',
+                    'inicio' => $dia(-6), 'fim' => $dia(8),
+                    'descricao' => 'Como funciona o curso no Sistema UAB: o AVA, o polo, o tutor a distância e o tutor presencial.',
+                    'objetivos' => ['Organizar uma rotina de estudo semanal', 'Saber a quem recorrer em cada tipo de dúvida'],
+                    'itens' => [
+                        ['id' => 'e1-i1', 'tipo' => 'video', 'titulo' => 'Boas-vindas do professor formador', 'duracao' => '6 min', 'url' => $video, 'transcricao' => true],
+                        ['id' => 'e1-i2', 'tipo' => 'material', 'titulo' => 'Guia do estudante UAB', 'formato' => 'PDF acessível'],
+                        ['id' => 'e1-i3', 'tipo' => 'atividade', 'atividade_id' => 'e1'],
+                        ['id' => 'e1-i4', 'tipo' => 'atividade', 'atividade_id' => 'e2'],
+                        ['id' => 'e1-i5', 'tipo' => 'atividade', 'atividade_id' => 'e4'],
+                        ['id' => 'e1-i6', 'tipo' => 'atividade', 'atividade_id' => 'e3'],
+                    ],
+                ],
+            ],
             'comp320-01' => [
                 ['id' => 'u1', 'ordem' => 1, 'titulo' => 'Unidade 1: Usabilidade', 'inicio' => $dia(-14), 'fim' => $dia(7),
                     'descricao' => 'Heurísticas de Nielsen.', 'objetivos' => [], 'itens' => [['id' => 'h1-i1', 'tipo' => 'atividade', 'atividade_id' => 'a13']]],
@@ -194,7 +254,9 @@ class DadosExemplo
             return array_map(fn () => $quando, $quem);
         };
 
-        $atividade = fn (array $a) => $a + ['abre' => null, 'avaliacao' => null, 'entregas' => [], 'descricao' => null];
+        // Aulas on-line e encontros têm lista de presença (matrícula => presente) e, depois, a gravação.
+        $atividade = fn (array $a) => $a + ['abre' => null, 'avaliacao' => null, 'entregas' => [], 'descricao' => null, 'link' => null, 'gravacao' => null, 'presencas' => []];
+        $presencas = fn (array $todos, array $faltaram) => array_map(fn ($m) => ! in_array($m, $faltaram, true), array_combine($todos, $todos));
 
         $atividades = [
             $atividade(['id' => 'a1', 'turma_id' => 'comp301-01', 'topico_id' => 'u1', 'tipo' => 'forum', 'modalidade' => 'assincrona',
@@ -213,9 +275,13 @@ class DadosExemplo
             $atividade(['id' => 'a5', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'tipo' => 'questionario', 'modalidade' => 'assincrona',
                 'titulo' => 'Questionário de fixação', 'prazo' => $d(5), 'avaliacao' => null,
                 'descricao' => 'Não vale nota. Correção automática com comentário.']),
+            $atividade(['id' => 'a3', 'turma_id' => 'comp301-01', 'topico_id' => 'u1', 'tipo' => 'encontro', 'modalidade' => 'sincrona',
+                'titulo' => 'Aula on-line 1: processos de software', 'prazo' => $d(-10, '19:30'),
+                'descricao' => '19h30 às 21h30, com o professor.', 'gravacao' => 'https://sigaa.ufma.br',
+                'presencas' => $presencas($turmaComp301, ['2024001110', '2024001103'])]),
             $atividade(['id' => 'a7', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'tipo' => 'encontro', 'modalidade' => 'sincrona_mediada',
                 'titulo' => 'Encontro síncrono: dúvidas da Unidade 2', 'prazo' => $d(1, '19:00'), 'avaliacao' => null,
-                'descricao' => '19h às 20h30, com a mediadora. O link é liberado 15 minutos antes.']),
+                'descricao' => '19h às 20h30, com a mediadora. O link é liberado 15 minutos antes.', 'link' => 'https://conferenciaweb.rnp.br']),
             $atividade(['id' => 'a8', 'turma_id' => 'comp301-01', 'topico_id' => 'u3', 'tipo' => 'questionario', 'modalidade' => 'assincrona',
                 'titulo' => 'Questionário 2', 'abre' => $d(7, '00:00'), 'prazo' => $d(12), 'avaliacao' => 'Vale 4,0 na 2ª avaliação']),
 
@@ -230,6 +296,20 @@ class DadosExemplo
                 'titulo' => 'Questionário: camadas', 'prazo' => $d(-3), 'entregas' => [$joao => $d(-4, '18:00')]]),
             $atividade(['id' => 'a13', 'turma_id' => 'comp320-01', 'topico_id' => 'u1', 'tipo' => 'forum', 'modalidade' => 'assincrona',
                 'titulo' => 'Fórum: avalie um site da UFMA', 'prazo' => $d(-2), 'entregas' => [$joao => $d(-3, '16:45')]]),
+
+            $atividade(['id' => 'e1', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'forum', 'modalidade' => 'assincrona',
+                'titulo' => 'Fórum de apresentação', 'prazo' => $d(-1), 'avaliacao' => 'Participação (1,0)',
+                'entregas' => array_fill_keys([$bianca, '2025200102', '2025200103', '2025200106', '2025200107'], $d(-3, '21:00'))]),
+            $atividade(['id' => 'e2', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
+                'titulo' => 'Tarefa: meu plano de estudos', 'prazo' => $d(5), 'avaliacao' => 'Vale 3,0 na 1ª avaliação',
+                'descricao' => 'Monte sua rotina semanal de estudo e envie em PDF.']),
+            $atividade(['id' => 'e3', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'encontro', 'modalidade' => 'presencial',
+                'titulo' => 'Encontro presencial no polo', 'prazo' => $d(4, '08:00'),
+                'descricao' => 'No laboratório do polo, com o tutor administrativo. Traga o plano de estudos.']),
+            $atividade(['id' => 'e4', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'encontro', 'modalidade' => 'sincrona',
+                'titulo' => 'Aula on-line 1: boas-vindas', 'prazo' => $d(-4, '19:30'),
+                'descricao' => '19h30 às 21h30, com o professor e a mediação.', 'gravacao' => 'https://sigaa.ufma.br',
+                'presencas' => $presencas($turmaEad, ['2025200104', '2025200108', '2025200109'])]),
         ];
 
         $notasComp301 = [
@@ -247,11 +327,14 @@ class DadosExemplo
             '2024001111' => ['nota' => 6.5, 'comentario' => null],
         ];
 
+        // tipo: regular | reposicao (substitui a menor nota regular, se for maior) | final.
         $avaliacoes = [
             'comp301-01' => [
                 ['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Atividade presencial (6,0) + Questionário 1 (4,0)', 'data' => $dia(-8), 'presencial' => true, 'discursiva' => false, 'notas' => $notasComp301],
                 ['id' => 'av2', 'nome' => '2ª avaliação', 'composicao' => 'Prova escrita presencial, discursiva (7,0) + Tarefa de requisitos (3,0)', 'data' => $dia(10), 'presencial' => true, 'discursiva' => true, 'notas' => []],
                 ['id' => 'av3', 'nome' => '3ª avaliação', 'composicao' => 'Projeto em grupo (10,0)', 'data' => $dia(40), 'presencial' => false, 'discursiva' => false, 'notas' => []],
+                ['id' => 'rep', 'tipo' => 'reposicao', 'nome' => 'Reposição', 'composicao' => 'Prova escrita (10,0), substitui a menor nota', 'data' => $dia(45), 'presencial' => true, 'discursiva' => true, 'notas' => []],
+                ['id' => 'fin', 'tipo' => 'final', 'nome' => 'Avaliação final', 'composicao' => 'Prova escrita (10,0), para quem não atingiu a média', 'data' => $dia(50), 'presencial' => true, 'discursiva' => true, 'notas' => []],
             ],
             'mat204-01' => [
                 ['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Prova escrita (8,0) + Listas (2,0)', 'data' => $dia(9), 'presencial' => true, 'discursiva' => true, 'notas' => []],
@@ -259,6 +342,11 @@ class DadosExemplo
             ],
             'comp305-01' => [['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Prova (8,0) + Modelo ER (2,0)', 'data' => $dia(12), 'presencial' => true, 'discursiva' => true, 'notas' => []]],
             'comp310-01' => [['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Prova (10,0)', 'data' => $dia(14), 'presencial' => true, 'discursiva' => true, 'notas' => []]],
+            'lc110-01' => [
+                ['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Prova presencial no polo, discursiva (7,0) + Plano de estudos (3,0)', 'data' => $dia(18), 'presencial' => true, 'discursiva' => true, 'notas' => []],
+                ['id' => 'rep', 'tipo' => 'reposicao', 'nome' => 'Reposição', 'composicao' => 'Prova presencial no polo (10,0), substitui a menor nota', 'data' => $dia(30), 'presencial' => true, 'discursiva' => true, 'notas' => []],
+                ['id' => 'fin', 'tipo' => 'final', 'nome' => 'Avaliação final', 'composicao' => 'Prova presencial no polo (10,0)', 'data' => $dia(35), 'presencial' => true, 'discursiva' => true, 'notas' => []],
+            ],
             'comp320-01' => [['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Avaliação heurística em dupla (10,0)', 'data' => $dia(8), 'presencial' => false, 'discursiva' => true, 'notas' => []]],
         ];
 
@@ -273,12 +361,15 @@ class DadosExemplo
             'comp305-01' => ['aulas_previstas' => 30, 'aulas' => $aulas(12), 'faltas' => []],
             'comp310-01' => ['aulas_previstas' => 15, 'aulas' => $aulas(6), 'faltas' => [$joao => [3]]],
             'comp320-01' => ['aulas_previstas' => 15, 'aulas' => $aulas(6), 'faltas' => []],
+            // Na EaD o diário registra os encontros presenciais no polo.
+            'lc110-01' => ['aulas_previstas' => 12, 'aulas' => [$dia(-3)], 'faltas' => ['2025200104' => [0], '2025200108' => [0]]],
         ];
 
         $avisos = [
             ['id' => 'n1', 'turma_id' => 'comp301-01', 'titulo' => 'Material da Unidade 2 disponível', 'texto' => 'Os vídeos e a leitura da Unidade 2 já estão no ar.', 'autor' => 'Davi Viana', 'publicado_em' => $d(0, '08:10')],
             ['id' => 'n2', 'turma_id' => 'mat204-01', 'titulo' => 'Prova 1 remarcada', 'texto' => 'A prova 1 passa para a semana que vem, no mesmo horário.', 'autor' => 'Ana Ribeiro', 'publicado_em' => $d(-1, '17:30')],
             ['id' => 'n3', 'turma_id' => 'comp301-01', 'titulo' => 'Encontro síncrono amanhã', 'texto' => 'Tragam as dúvidas sobre modelos de processo.', 'autor' => 'Marina Costa', 'publicado_em' => $d(0, '07:45')],
+            ['id' => 'n5', 'turma_id' => 'lc110-01', 'titulo' => 'Bem-vindos ao curso', 'texto' => 'O primeiro encontro no polo é neste sábado.', 'autor' => 'Paulo Ramos', 'publicado_em' => $d(-2, '09:00')],
             ['id' => 'n4', 'turma_id' => 'comp320-01', 'titulo' => 'Duplas da avaliação heurística', 'texto' => 'A lista de duplas está no plano de curso.', 'autor' => 'Lia Prado', 'publicado_em' => $d(-4, '11:00')],
         ];
 
@@ -291,17 +382,33 @@ class DadosExemplo
                 'texto' => 'Posso entregar a tarefa de requisitos em .docx em vez de PDF?', 'publicado_em' => $hoje->copy()->subHours(4)->toIso8601String()],
             ['id' => 'f4', 'turma_id' => 'comp301-01', 'topico_id' => 'u1', 'resposta_a' => null, 'autor' => 'Ana Lima', 'papel' => 'discente',
                 'texto' => 'O questionário 1 considera o capítulo 3 também?', 'publicado_em' => $d(-3, '09:12')],
+            ['id' => 'f5', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => null, 'autor' => 'Hugo Batista', 'papel' => 'discente',
+                'texto' => 'Quem não puder ir ao encontro do polo no sábado perde a frequência?', 'publicado_em' => $d(-2, '20:40')],
+            ['id' => 'f6', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => 'f5', 'autor' => 'Marina Costa', 'papel' => 'mediador',
+                'texto' => 'Conta como falta, mas há reposição. Combine com o tutor presencial do seu polo.', 'publicado_em' => $d(-1, '08:15')],
+            ['id' => 'f7', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => null, 'autor' => 'Débora Lins', 'papel' => 'discente',
+                'texto' => 'O plano de estudos pode ser feito à mão e fotografado?', 'publicado_em' => $d(-2, '11:30')],
         ];
 
         $usuarios = [
-            'joao.silva' => ['login' => 'joao.silva', 'nome' => 'João Silva', 'perfil' => 'discente', 'matricula' => $joao, 'curso' => 'Ciência da Computação'],
-            'davi.viana' => ['login' => 'davi.viana', 'nome' => 'Davi Viana', 'perfil' => 'docente', 'matricula' => null, 'curso' => null],
-            'marina.costa' => ['login' => 'marina.costa', 'nome' => 'Marina Costa', 'perfil' => 'docente', 'matricula' => null, 'curso' => null],
+            'joao.silva' => ['login' => 'joao.silva', 'nome' => 'João Silva', 'perfil' => 'discente', 'matricula' => $joao, 'curso' => $cursos['CC'], 'polo' => null],
+            'bianca.sousa' => ['login' => 'bianca.sousa', 'nome' => 'Bianca Sousa', 'perfil' => 'discente', 'matricula' => $bianca, 'curso' => $cursos['LC-EAD'], 'polo' => 'Codó'],
+            'davi.viana' => ['login' => 'davi.viana', 'nome' => 'Davi Viana', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
+            'marina.costa' => ['login' => 'marina.costa', 'nome' => 'Marina Costa', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
+            'joana.reis' => ['login' => 'joana.reis', 'nome' => 'Joana Reis', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => 'Grajaú'],
+            // Pessoas sem vínculo de turma no SIGAA: entram pelo cadastro de equipe do AVA.
+            'helena.moura' => ['login' => 'helena.moura', 'nome' => 'Helena Moura', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
+            'ines.duarte' => ['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
+            'renata.alves' => ['login' => 'renata.alves', 'nome' => 'Renata Alves', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => 'Codó'],
+            'equipe.sted' => ['login' => 'equipe.sted', 'nome' => 'Equipe STED', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
         ];
 
         return [
             'usuarios' => $usuarios,
-            'alunos' => collect($alunos)->map(fn ($nome, $m) => ['matricula' => (string) $m, 'nome' => $nome])->all(),
+            'alunos' => collect($alunos)->map(fn ($nome, $m) => ['matricula' => (string) $m, 'nome' => $nome, 'polo' => null])
+                ->union(collect($alunosEad)->map(fn ($a, $m) => ['matricula' => (string) $m, 'nome' => $a[0], 'polo' => $a[1]]))
+                ->all(),
+            'cursos' => $cursos,
             'turmas' => $turmas,
             'topicos' => $topicos,
             'atividades' => $atividades,

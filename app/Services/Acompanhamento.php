@@ -52,10 +52,16 @@ class Acompanhamento
         $percentual = $registradas ? (int) round(100 * ($registradas - $faltas) / $registradas) : 100;
         $maxFaltas = (int) floor($freq['aulas_previstas'] * (100 - $turma['frequencia_minima']) / 100);
 
-        $notas = array_values(array_filter(array_map(
-            fn ($av) => $av['resultado']['nota'] ?? null,
-            $this->sigaa->avaliacoes($turma['id'], $matricula),
-        ), fn ($n) => $n !== null));
+        $avaliacoes = collect($this->sigaa->avaliacoes($turma['id'], $matricula));
+        $notas = $avaliacoes->where('tipo', 'regular')->pluck('resultado.nota')->filter(fn ($n) => $n !== null)->values()->all();
+
+        // A reposição substitui a menor nota regular, quando é maior. A final não entra na média parcial.
+        $reposicao = $avaliacoes->firstWhere('tipo', 'reposicao')['resultado']['nota'] ?? null;
+        if ($reposicao !== null && $notas && $reposicao > min($notas)) {
+            $notas[array_search(min($notas), $notas, true)] = $reposicao;
+        }
+
+        $encontros = array_filter($atividades, fn ($a) => $a['tipo'] === 'encontro' && $a['presenca'] !== null);
 
         return [
             'entregues' => count(array_filter($avaliaveis, fn ($a) => $a['situacao'] === 'entregue')),
@@ -68,18 +74,22 @@ class Acompanhamento
             'faltas_restantes' => max(0, $maxFaltas - $faltas),
             'media_parcial' => $notas ? round(array_sum($notas) / count($notas), 1) : null,
             'avaliacoes_com_nota' => count($notas),
+            'avaliacoes_regulares' => $avaliacoes->where('tipo', 'regular')->count(),
+            // Aulas on-line e encontros com lista de presença registrada.
+            'encontros_registrados' => count($encontros),
+            'encontros_presente' => count(array_filter($encontros, fn ($a) => $a['presenca'])),
         ];
     }
 
-    /** risco | atencao | em_dia — critérios em config/sigaa.php */
+    /** risco | atencao | em_dia — critérios do curso, ajustáveis no painel de administração */
     public function nivel(array $turma, array $resumo): string
     {
-        $limite = config('sigaa.atencao');
+        $oferta = $turma['oferta'] ?? app(Ofertas::class)->doCurso($turma['curso']);
 
         if ($resumo['faltas_restantes'] <= 1 || ($resumo['media_parcial'] !== null && $resumo['media_parcial'] < 5)) {
             return 'risco';
         }
-        if ($resumo['frequencia'] < $limite['frequencia_minima'] || $resumo['atrasadas'] >= $limite['entregas_atrasadas']
+        if ($resumo['frequencia'] < $oferta['atencao_frequencia'] || $resumo['atrasadas'] >= $oferta['atencao_atrasadas']
             || ($resumo['media_parcial'] !== null && $resumo['media_parcial'] < $turma['media_aprovacao'])) {
             return 'atencao';
         }
