@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Services;
+
+use App\Sigaa\Contracts\SigaaGateway;
+use Illuminate\Support\Carbon;
+
+/**
+ * Indicadores calculados só a partir do que o SIGAA registra:
+ * entregas, notas, frequência e datas. Nada de "vídeo assistido".
+ */
+class Acompanhamento
+{
+    public function __construct(private SigaaGateway $sigaa) {}
+
+    /** entregue | pendente | atrasada | nao_aberta | agendada | realizada */
+    public function situacao(array $atividade): string
+    {
+        $agora = now();
+        $prazo = Carbon::parse($atividade['prazo']);
+
+        if ($atividade['tipo'] === 'encontro') {
+            return $prazo->isFuture() ? 'agendada' : 'realizada';
+        }
+        if ($atividade['entrega']) {
+            return 'entregue';
+        }
+        if ($atividade['abre'] && Carbon::parse($atividade['abre'])->isAfter($agora)) {
+            return 'nao_aberta';
+        }
+
+        return $prazo->isPast() ? 'atrasada' : 'pendente';
+    }
+
+    public function atividadesComSituacao(string $turmaId, ?string $matricula): array
+    {
+        return array_map(
+            fn ($a) => $a + ['situacao' => $this->situacao($a)],
+            $this->sigaa->atividades($turmaId, $matricula),
+        );
+    }
+
+    /** Situação do aluno numa turma: entregas, frequência e média parcial. */
+    public function resumoAluno(array $turma, string $matricula): array
+    {
+        $atividades = $this->atividadesComSituacao($turma['id'], $matricula);
+        $avaliaveis = array_filter($atividades, fn ($a) => ! in_array($a['situacao'], ['nao_aberta', 'agendada', 'realizada'], true));
+
+        $freq = $this->sigaa->frequencia($turma['id'], $matricula);
+        $registradas = count($freq['aulas']);
+        $faltas = count(array_filter($freq['aulas'], fn ($a) => ! $a['presente']));
+        $percentual = $registradas ? (int) round(100 * ($registradas - $faltas) / $registradas) : 100;
+        $maxFaltas = (int) floor($freq['aulas_previstas'] * (100 - $turma['frequencia_minima']) / 100);
+
+        $notas = array_values(array_filter(array_map(
+            fn ($av) => $av['resultado']['nota'] ?? null,
+            $this->sigaa->avaliacoes($turma['id'], $matricula),
+        ), fn ($n) => $n !== null));
+
+        return [
+            'entregues' => count(array_filter($avaliaveis, fn ($a) => $a['situacao'] === 'entregue')),
+            'total' => count($avaliaveis),
+            'atrasadas' => count(array_filter($avaliaveis, fn ($a) => $a['situacao'] === 'atrasada')),
+            'frequencia' => $percentual,
+            'aulas_registradas' => $registradas,
+            'presencas' => $registradas - $faltas,
+            'faltas' => $faltas,
+            'faltas_restantes' => max(0, $maxFaltas - $faltas),
+            'media_parcial' => $notas ? round(array_sum($notas) / count($notas), 1) : null,
+            'avaliacoes_com_nota' => count($notas),
+        ];
+    }
+
+    /** risco | atencao | em_dia — critérios em config/sigaa.php */
+    public function nivel(array $turma, array $resumo): string
+    {
+        $limite = config('sigaa.atencao');
+
+        if ($resumo['faltas_restantes'] <= 1 || ($resumo['media_parcial'] !== null && $resumo['media_parcial'] < 5)) {
+            return 'risco';
+        }
+        if ($resumo['frequencia'] < $limite['frequencia_minima'] || $resumo['atrasadas'] >= $limite['entregas_atrasadas']
+            || ($resumo['media_parcial'] !== null && $resumo['media_parcial'] < $turma['media_aprovacao'])) {
+            return 'atencao';
+        }
+
+        return 'em_dia';
+    }
+
+    /** concluida | em_andamento | pendencias | nao_aberta */
+    public function statusTopico(array $topico, array $atividades): array
+    {
+        $ids = array_column(array_filter($topico['itens'], fn ($i) => $i['tipo'] === 'atividade'), 'atividade_id');
+        $doTopico = array_filter($atividades, fn ($a) => in_array($a['id'], $ids, true) && $a['tipo'] !== 'encontro');
+        $entregues = count(array_filter($doTopico, fn ($a) => $a['situacao'] === 'entregue'));
+        $total = count($doTopico);
+
+        $status = match (true) {
+            Carbon::parse($topico['inicio'])->isFuture() => 'nao_aberta',
+            $total > 0 && $entregues === $total => 'concluida',
+            Carbon::parse($topico['fim'])->endOfDay()->isPast() => 'pendencias',
+            default => 'em_andamento',
+        };
+
+        $proximo = collect($doTopico)->whereIn('situacao', ['pendente', 'atrasada'])->sortBy('prazo')->first();
+
+        return ['status' => $status, 'entregues' => $entregues, 'total' => $total, 'proximo_prazo' => $proximo['prazo'] ?? null];
+    }
+
+    /** Prazos dos próximos dias em todas as turmas, mais o que já está atrasado. */
+    public function prazos(array $turmas, ?string $matricula, int $dias = 7): array
+    {
+        $limite = now()->addDays($dias)->endOfDay();
+
+        return collect($turmas)
+            ->flatMap(fn ($t) => array_map(
+                fn ($a) => $a + ['turma' => ['id' => $t['id'], 'codigo' => $t['codigo'], 'nome' => $t['nome']]],
+                $this->atividadesComSituacao($t['id'], $matricula),
+            ))
+            ->filter(fn ($a) => $a['situacao'] === 'atrasada'
+                || (in_array($a['situacao'], ['pendente', 'entregue', 'agendada'], true)
+                    && Carbon::parse($a['prazo'])->between(now()->startOfDay(), $limite)))
+            ->sortBy('prazo')
+            ->values()
+            ->all();
+    }
+
+    /** Situação de cada aluno da turma, para o docente. Quem precisa de atenção vem primeiro. */
+    public function painelTurma(array $turma): array
+    {
+        $ordem = ['risco' => 0, 'atencao' => 1, 'em_dia' => 2];
+
+        return collect($this->sigaa->participantes($turma['id']))
+            ->map(function ($aluno) use ($turma) {
+                $resumo = $this->resumoAluno($turma, $aluno['matricula']);
+
+                return $aluno + ['resumo' => $resumo, 'nivel' => $this->nivel($turma, $resumo)];
+            })
+            ->sortBy(fn ($a) => [$ordem[$a['nivel']], $a['nome']])
+            ->values()
+            ->all();
+    }
+
+    /** Postagens de discentes que ainda não tiveram resposta, em todos os tópicos. */
+    public function duvidasSemResposta(string $turmaId): array
+    {
+        return collect($this->sigaa->topicos($turmaId))
+            ->flatMap(function ($topico) use ($turmaId) {
+                $posts = collect($this->sigaa->forum($turmaId, $topico['id']));
+                $respondidos = $posts->pluck('resposta_a')->filter()->all();
+
+                return $posts
+                    ->where('papel', 'discente')
+                    ->whereNull('resposta_a')
+                    ->reject(fn ($p) => in_array($p['id'], $respondidos, true))
+                    ->map(fn ($p) => $p + ['topico' => ['id' => $topico['id'], 'titulo' => $topico['titulo']]]);
+            })
+            ->sortBy('publicado_em')
+            ->values()
+            ->all();
+    }
+}

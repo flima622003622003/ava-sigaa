@@ -1,0 +1,14 @@
+# Ambiente local: PHP 8.4 em container; o Vite roda no Windows (npm run dev).
+# Porta 8090: a 8088 é do painel AVA Tutoria e a 8000 é de um serviço do Windows.
+services:
+  app:
+    build:
+      context: ./docker
+    image: ava-sigaa-php:8.4
+    container_name: ava_sigaa_app
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    ports:
+      - "8090:8000"
+    restart: unless-stopped

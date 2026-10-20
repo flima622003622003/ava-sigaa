@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Sigaa\Mock;
+
+use App\Sigaa\Contracts\SigaaGateway;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+
+/**
+ * Dados de exemplo no formato que esperamos receber do SIGAA.
+ *
+ * As datas são relativas a hoje para a demonstração continuar fazendo
+ * sentido em qualquer dia. O que o usuário grava (fórum, notas) fica no
+ * cache, simulando a escrita no SIGAA.
+ */
+class MockSigaaGateway implements SigaaGateway
+{
+    private const ESCRITAS = 'sigaa-mock:escritas';
+
+    private array $dados;
+
+    public function __construct()
+    {
+        $this->dados = DadosExemplo::montar(Carbon::today());
+    }
+
+    public function usuario(string $login): ?array
+    {
+        return $this->dados['usuarios'][$login] ?? null;
+    }
+
+    public function turmasDoUsuario(array $usuario): array
+    {
+        return collect($this->dados['turmas'])
+            ->filter(fn ($t) => $usuario['perfil'] === 'discente'
+                ? in_array($usuario['matricula'], $t['matriculados'], true)
+                : collect($t['docentes'])->contains('login', $usuario['login']))
+            ->map(fn ($t) => Arr::except($t, ['matriculados']))
+            ->values()
+            ->all();
+    }
+
+    public function turma(string $turmaId): ?array
+    {
+        $turma = $this->dados['turmas'][$turmaId] ?? null;
+
+        return $turma ? Arr::except($turma, ['matriculados']) : null;
+    }
+
+    public function topicos(string $turmaId): array
+    {
+        return $this->dados['topicos'][$turmaId] ?? [];
+    }
+
+    public function atividades(string $turmaId, ?string $matricula = null): array
+    {
+        return collect($this->dados['atividades'])
+            ->where('turma_id', $turmaId)
+            ->map(function ($a) use ($matricula) {
+                $a['entrega'] = $matricula ? ($a['entregas'][$matricula] ?? null) : null;
+                $a['total_entregas'] = count($a['entregas']);
+                unset($a['entregas']);
+
+                return $a;
+            })
+            ->sortBy('prazo')
+            ->values()
+            ->all();
+    }
+
+    public function avisos(array $turmaIds): array
+    {
+        return collect($this->dados['avisos'])
+            ->whereIn('turma_id', $turmaIds)
+            ->sortByDesc('publicado_em')
+            ->values()
+            ->all();
+    }
+
+    public function avaliacoes(string $turmaId, ?string $matricula = null): array
+    {
+        $lancadas = $this->escritas()['notas'][$turmaId] ?? [];
+
+        return collect($this->dados['avaliacoes'][$turmaId] ?? [])
+            ->map(function ($av) use ($matricula, $lancadas) {
+                $notas = array_replace($av['notas'], $lancadas[$av['id']] ?? []);
+                $av['resultado'] = $matricula ? ($notas[$matricula] ?? null) : null;
+                $av['notas'] = $matricula ? null : $notas;
+
+                return $av;
+            })
+            ->all();
+    }
+
+    public function frequencia(string $turmaId, string $matricula): array
+    {
+        $freq = $this->dados['frequencia'][$turmaId];
+        $faltas = $freq['faltas'][$matricula] ?? [];
+
+        return [
+            'aulas_previstas' => $freq['aulas_previstas'],
+            'aulas' => collect($freq['aulas'])
+                ->map(fn ($data, $i) => ['data' => $data, 'presente' => ! in_array($i, $faltas, true)])
+                ->reverse()
+                ->values()
+                ->all(),
+        ];
+    }
+
+    public function participantes(string $turmaId): array
+    {
+        $matriculados = $this->dados['turmas'][$turmaId]['matriculados'] ?? [];
+
+        return collect($matriculados)
+            ->map(fn ($m) => $this->dados['alunos'][$m])
+            ->sortBy('nome')
+            ->values()
+            ->all();
+    }
+
+    public function forum(string $turmaId, string $topicoId): array
+    {
+        $gravadas = collect($this->escritas()['forum'])
+            ->where('turma_id', $turmaId)
+            ->where('topico_id', $topicoId);
+
+        return collect($this->dados['forum'])
+            ->where('turma_id', $turmaId)
+            ->where('topico_id', $topicoId)
+            ->concat($gravadas)
+            ->sortBy('publicado_em')
+            ->values()
+            ->all();
+    }
+
+    public function responderForum(string $turmaId, string $topicoId, array $autor, string $texto, ?string $respostaA = null): array
+    {
+        $post = [
+            'id' => 'p-'.Str::lower(Str::random(8)),
+            'turma_id' => $turmaId,
+            'topico_id' => $topicoId,
+            'resposta_a' => $respostaA,
+            'autor' => $autor['nome'],
+            'papel' => $autor['papel'],
+            'texto' => $texto,
+            'publicado_em' => now()->toIso8601String(),
+        ];
+
+        $this->gravar(function (array $e) use ($post) {
+            $e['forum'][] = $post;
+
+            return $e;
+        });
+
+        return $post;
+    }
+
+    public function lancarNota(string $turmaId, string $avaliacaoId, string $matricula, float $nota, ?string $comentario, array $docente): void
+    {
+        $this->gravar(function (array $e) use ($turmaId, $avaliacaoId, $matricula, $nota, $comentario) {
+            $e['notas'][$turmaId][$avaliacaoId][$matricula] = ['nota' => $nota, 'comentario' => $comentario];
+
+            return $e;
+        });
+    }
+
+    private function escritas(): array
+    {
+        return Cache::get(self::ESCRITAS, ['forum' => [], 'notas' => []]);
+    }
+
+    private function gravar(callable $alterar): void
+    {
+        Cache::lock(self::ESCRITAS.':lock', 5)->block(3, function () use ($alterar) {
+            Cache::forever(self::ESCRITAS, $alterar($this->escritas()));
+        });
+    }
+}
