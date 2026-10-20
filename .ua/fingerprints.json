@@ -1,0 +1,4037 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "e7bae8cb04e653c3b62b55a2322e3c6b649d254c",
+  "generatedAt": "2026-10-20T21:39:54.097Z",
+  "files": {
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "3839d3730e6681dd037a41810b905d50ca1593dc108e12bfe29f127d88887d7d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": false
+    },
+    ".gitattributes": {
+      "filePath": ".gitattributes",
+      "contentHash": "a40eb27ee0b545ca5b5542daaf99fec51f84f23b3766a6353864ef2a115bc51c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    ".npmrc": {
+      "filePath": ".npmrc",
+      "contentHash": "e968d1d336604e9986ea31306a4d9e1442f4312fca262f444384baf928d6560e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    ".ua/config.json": {
+      "filePath": ".ua/config.json",
+      "contentHash": "7164da3441435ea1950aa5d1079345c243910c8238faf4bcd4bbfaad17375b18",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "AGENTS.md": {
+      "filePath": "AGENTS.md",
+      "contentHash": "fc7f68b818002266982ebc3e423826ce67988c1edb4532bb1b086a17744cd890",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "CLAUDE.md": {
+      "filePath": "CLAUDE.md",
+      "contentHash": "fc7f68b818002266982ebc3e423826ce67988c1edb4532bb1b086a17744cd890",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "e9d37554097de8840bb8fc647159b7a63dbad4602340a6a5f3ab7476572f888f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": false
+    },
+    "app/Http/Controllers/Admin/AcaoController.php": {
+      "filePath": "app/Http/Controllers/Admin/AcaoController.php",
+      "contentHash": "66201030c21b046bc1b4db2bb3155856a1533d49e7ab88413200b6d64d4297df",
+      "functions": [
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$ciclo"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$acao"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$acao"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "validar",
+          "params": [
+            "$request"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 16
+        }
+      ],
+      "classes": [
+        {
+          "name": "AcaoController",
+          "methods": [
+            "store",
+            "update",
+            "destroy",
+            "validar"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 40
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\AcaoMelhoria",
+          "specifiers": [
+            "AcaoMelhoria"
+          ]
+        },
+        {
+          "source": "App\\Models\\CicloAvaliacao",
+          "specifiers": [
+            "CicloAvaliacao"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "AcaoController"
+      ],
+      "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/ApoioController.php": {
+      "filePath": "app/Http/Controllers/Admin/ApoioController.php",
+      "contentHash": "1ce0accd9a21c580cf94ded6741da175b54c3f9136373109efd98a2d49696bc7",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$sigaa"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$sigaa"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$link"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$link"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "validar",
+          "params": [
+            "$request",
+            "$sigaa"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "ApoioController",
+          "methods": [
+            "index",
+            "store",
+            "update",
+            "destroy",
+            "validar"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 43
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\LinkApoio",
+          "specifiers": [
+            "LinkApoio"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "ApoioController"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/CicloController.php": {
+      "filePath": "app/Http/Controllers/Admin/CicloController.php",
+      "contentHash": "77df1bea186b338061a1b9e69bac2617220a9bfe906e038d8d76891d629456d3",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$avaliacoes"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "create",
+          "params": [
+            "$sigaa"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$sigaa"
+          ],
+          "exported": false,
+          "lineCount": 29
+        },
+        {
+          "name": "show",
+          "params": [
+            "$avaliacoes",
+            "$ciclo"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$ciclo"
+          ],
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "CicloController",
+          "methods": [
+            "index",
+            "create",
+            "store",
+            "show",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 91
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\CicloAvaliacao",
+          "specifiers": [
+            "CicloAvaliacao"
+          ]
+        },
+        {
+          "source": "App\\Services\\Avaliacoes",
+          "specifiers": [
+            "Avaliacoes"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "CicloController"
+      ],
+      "totalLines": 106,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/CursoController.php": {
+      "filePath": "app/Http/Controllers/Admin/CursoController.php",
+      "contentHash": "230a07549f35659c677592e3f8463b05a85c953df617b573cd35936529239898",
+      "functions": [
+        {
+          "name": "edit",
+          "params": [
+            "$sigaa",
+            "$ofertas",
+            "$codigo"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$codigo"
+          ],
+          "exported": false,
+          "lineCount": 29
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$sigaa",
+            "$codigo"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "curso",
+          "params": [
+            "$sigaa",
+            "$codigo"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "CursoController",
+          "methods": [
+            "edit",
+            "update",
+            "destroy",
+            "curso"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 60
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\CursoConfig",
+          "specifiers": [
+            "CursoConfig"
+          ]
+        },
+        {
+          "source": "App\\Services\\Ofertas",
+          "specifiers": [
+            "Ofertas"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "CursoController"
+      ],
+      "totalLines": 74,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/EquipeController.php": {
+      "filePath": "app/Http/Controllers/Admin/EquipeController.php",
+      "contentHash": "45359805e4256103ccbdb8828e4db975f73ad50420053d2c758b898759cacde0",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$sigaa"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$sigaa"
+          ],
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$vinculo"
+          ],
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "EquipeController",
+          "methods": [
+            "index",
+            "store",
+            "destroy"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 63
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\EquipeVinculo",
+          "specifiers": [
+            "EquipeVinculo"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\Rule",
+          "specifiers": [
+            "Rule"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "EquipeController"
+      ],
+      "totalLines": 82,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/PainelController.php": {
+      "filePath": "app/Http/Controllers/Admin/PainelController.php",
+      "contentHash": "5551c7c1bb1fa894385578f244cff5e2d853bdd9491895d1724014905fd8bf80",
+      "functions": [
+        {
+          "name": "__invoke",
+          "params": [
+            "$sigaa",
+            "$ofertas",
+            "$avaliacoes"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 35
+        }
+      ],
+      "classes": [
+        {
+          "name": "PainelController",
+          "methods": [
+            "__invoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 38
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\AcaoMelhoria",
+          "specifiers": [
+            "AcaoMelhoria"
+          ]
+        },
+        {
+          "source": "App\\Models\\CicloAvaliacao",
+          "specifiers": [
+            "CicloAvaliacao"
+          ]
+        },
+        {
+          "source": "App\\Models\\EquipeVinculo",
+          "specifiers": [
+            "EquipeVinculo"
+          ]
+        },
+        {
+          "source": "App\\Models\\MensagemEquipe",
+          "specifiers": [
+            "MensagemEquipe"
+          ]
+        },
+        {
+          "source": "App\\Services\\Avaliacoes",
+          "specifiers": [
+            "Avaliacoes"
+          ]
+        },
+        {
+          "source": "App\\Services\\Ofertas",
+          "specifiers": [
+            "Ofertas"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "PainelController"
+      ],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/AvaliacaoController.php": {
+      "filePath": "app/Http/Controllers/AvaliacaoController.php",
+      "contentHash": "0e860302f5a79fdc5713f28a976b4ab02b7ed087f5a2b4687b5b30afe64887e9",
+      "functions": [
+        {
+          "name": "show",
+          "params": [
+            "$sigaa",
+            "$avaliacoes",
+            "$ciclo"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$avaliacoes",
+            "$ciclo"
+          ],
+          "exported": false,
+          "lineCount": 55
+        },
+        {
+          "name": "autorizar",
+          "params": [
+            "$avaliacoes",
+            "$ciclo"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "AvaliacaoController",
+          "methods": [
+            "show",
+            "store",
+            "autorizar"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 76
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\AcaoMelhoria",
+          "specifiers": [
+            "AcaoMelhoria"
+          ]
+        },
+        {
+          "source": "App\\Models\\CicloAvaliacao",
+          "specifiers": [
+            "CicloAvaliacao"
+          ]
+        },
+        {
+          "source": "App\\Services\\Avaliacoes",
+          "specifiers": [
+            "Avaliacoes"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "AvaliacaoController"
+      ],
+      "totalLines": 91,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Controller.php": {
+      "filePath": "app/Http/Controllers/Controller.php",
+      "contentHash": "0e26b63391ed35c66eb3a0c90a42bca08d385e2c9a26f16b444e5601a0f00a9a",
+      "functions": [
+        {
+          "name": "usuario",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "turmasDoUsuario",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "turmaDoUsuario",
+          "params": [
+            "$turmaId"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "papelNaTurma",
+          "params": [
+            "$turma"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "vinculo",
+          "params": [
+            "$turma"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "Controller",
+          "methods": [
+            "usuario",
+            "turmasDoUsuario",
+            "turmaDoUsuario",
+            "papelNaTurma",
+            "vinculo"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Services\\Turmas",
+          "specifiers": [
+            "Turmas"
+          ]
+        }
+      ],
+      "exports": [
+        "Controller"
+      ],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/DisciplinaController.php": {
+      "filePath": "app/Http/Controllers/DisciplinaController.php",
+      "contentHash": "4b09201d8ce90ce5d43f7587c19a9c17c7421360ccf21c6396e80a80559144a0",
+      "functions": [
+        {
+          "name": "show",
+          "params": [
+            "$sigaa",
+            "$acomp",
+            "$turmaId"
+          ],
+          "returnType": "Response|\\Illuminate\\Http\\RedirectResponse",
+          "exported": false,
+          "lineCount": 25
+        }
+      ],
+      "classes": [
+        {
+          "name": "DisciplinaController",
+          "methods": [
+            "show"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Services\\Acompanhamento",
+          "specifiers": [
+            "Acompanhamento"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "DisciplinaController"
+      ],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Docente/TurmaController.php": {
+      "filePath": "app/Http/Controllers/Docente/TurmaController.php",
+      "contentHash": "403b09169e9cad5d8800f6ecba17b8b6899a3b3276d0f4196111f27dcfcc9cd2",
+      "functions": [
+        {
+          "name": "show",
+          "params": [
+            "$sigaa",
+            "$acomp",
+            "$turmaId"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 37
+        },
+        {
+          "name": "lancarNota",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$turmaId"
+          ],
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "registrarPresenca",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$turmaId",
+            "$atividadeId"
+          ],
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "mensagem",
+          "params": [
+            "$request",
+            "$turmaId"
+          ],
+          "exported": false,
+          "lineCount": 22
+        }
+      ],
+      "classes": [
+        {
+          "name": "TurmaController",
+          "methods": [
+            "show",
+            "lancarNota",
+            "registrarPresenca",
+            "mensagem"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 116
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\MensagemEquipe",
+          "specifiers": [
+            "MensagemEquipe"
+          ]
+        },
+        {
+          "source": "App\\Services\\Acompanhamento",
+          "specifiers": [
+            "Acompanhamento"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\Rule",
+          "specifiers": [
+            "Rule"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "TurmaController"
+      ],
+      "totalLines": 131,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/EntrarController.php": {
+      "filePath": "app/Http/Controllers/EntrarController.php",
+      "contentHash": "9d57005861e35221e32316c3cfcb902dfe6adf449094cb39b298bc58988180b2",
+      "functions": [
+        {
+          "name": "create",
+          "params": [
+            "$sigaa"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$sigaa"
+          ],
+          "exported": false,
+          "lineCount": 26
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "EntrarController",
+          "methods": [
+            "create",
+            "store",
+            "destroy"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 73
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "EntrarController"
+      ],
+      "totalLines": 87,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/ForumController.php": {
+      "filePath": "app/Http/Controllers/ForumController.php",
+      "contentHash": "f5717cce073678907e99ee7f30d6a173200664357540d5b3e0b4d8755fdaaaf1",
+      "functions": [
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$turmaId",
+            "$topicoId"
+          ],
+          "exported": false,
+          "lineCount": 21
+        }
+      ],
+      "classes": [
+        {
+          "name": "ForumController",
+          "methods": [
+            "store"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 24
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "ForumController"
+      ],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/InicioController.php": {
+      "filePath": "app/Http/Controllers/InicioController.php",
+      "contentHash": "a2b72069bbe42f69e99ba6905c84215e52ce98ddddbc8413a2c565f2a143cd9d",
+      "functions": [
+        {
+          "name": "__invoke",
+          "params": [
+            "$sigaa",
+            "$acomp",
+            "$avaliacoes"
+          ],
+          "returnType": "Response|\\Illuminate\\Http\\RedirectResponse",
+          "exported": false,
+          "lineCount": 69
+        }
+      ],
+      "classes": [
+        {
+          "name": "InicioController",
+          "methods": [
+            "__invoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 72
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\AcaoMelhoria",
+          "specifiers": [
+            "AcaoMelhoria"
+          ]
+        },
+        {
+          "source": "App\\Models\\LinkApoio",
+          "specifiers": [
+            "LinkApoio"
+          ]
+        },
+        {
+          "source": "App\\Services\\Acompanhamento",
+          "specifiers": [
+            "Acompanhamento"
+          ]
+        },
+        {
+          "source": "App\\Services\\Avaliacoes",
+          "specifiers": [
+            "Avaliacoes"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "InicioController"
+      ],
+      "totalLines": 85,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/SalaDeAulaController.php": {
+      "filePath": "app/Http/Controllers/SalaDeAulaController.php",
+      "contentHash": "2db7469350149e29b375f1d3cc21906cb6d38bde6345905514755d09bef91a53",
+      "functions": [
+        {
+          "name": "show",
+          "params": [
+            "$request",
+            "$sigaa",
+            "$acomp",
+            "$turmaId",
+            "$topicoId"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 41
+        }
+      ],
+      "classes": [
+        {
+          "name": "SalaDeAulaController",
+          "methods": [
+            "show"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Services\\Acompanhamento",
+          "specifiers": [
+            "Acompanhamento"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Inertia\\Inertia",
+          "specifiers": [
+            "Inertia"
+          ]
+        },
+        {
+          "source": "Inertia\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "SalaDeAulaController"
+      ],
+      "totalLines": 55,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Middleware/Administrador.php": {
+      "filePath": "app/Http/Middleware/Administrador.php",
+      "contentHash": "4016ae35d7694163150f6e9c2c8c687637674da757b9f70596dbfc0f23e49027",
+      "functions": [
+        {
+          "name": "handle",
+          "params": [
+            "$request",
+            "$next"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "Administrador",
+          "methods": [
+            "handle"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "imports": [
+        {
+          "source": "Closure",
+          "specifiers": [
+            "Closure"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Symfony\\Component\\HttpFoundation\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "Administrador"
+      ],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Middleware/Autenticado.php": {
+      "filePath": "app/Http/Middleware/Autenticado.php",
+      "contentHash": "1ec9f49167a69d9aeecab802e355f48a873860e4431b9adb67e7921e429a9e8b",
+      "functions": [
+        {
+          "name": "handle",
+          "params": [
+            "$request",
+            "$next"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "Autenticado",
+          "methods": [
+            "handle"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "Closure",
+          "specifiers": [
+            "Closure"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Symfony\\Component\\HttpFoundation\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "Autenticado"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Middleware/HandleInertiaRequests.php": {
+      "filePath": "app/Http/Middleware/HandleInertiaRequests.php",
+      "contentHash": "325931d940f945f983981514f4164bbacfa001954b154048b47d8d6ee0307bf8",
+      "functions": [
+        {
+          "name": "version",
+          "params": [
+            "$request"
+          ],
+          "returnType": "?string",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "share",
+          "params": [
+            "$request"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 21
+        }
+      ],
+      "classes": [
+        {
+          "name": "HandleInertiaRequests",
+          "methods": [
+            "version",
+            "share"
+          ],
+          "properties": [
+            "rootView"
+          ],
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Services\\Turmas",
+          "specifiers": [
+            "Turmas"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Inertia\\Middleware",
+          "specifiers": [
+            "Middleware"
+          ]
+        }
+      ],
+      "exports": [
+        "HandleInertiaRequests"
+      ],
+      "totalLines": 40,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/AcaoMelhoria.php": {
+      "filePath": "app/Models/AcaoMelhoria.php",
+      "contentHash": "7d57e778e1aae975cdda329bda6abc6d078072cba186125422bf175d2414777e",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "ciclo",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "AcaoMelhoria",
+          "methods": [
+            "casts",
+            "ciclo"
+          ],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        }
+      ],
+      "exports": [
+        "AcaoMelhoria"
+      ],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/CicloAvaliacao.php": {
+      "filePath": "app/Models/CicloAvaliacao.php",
+      "contentHash": "568e867c81bac95a44427a5d68c7b9cc1fa3b8681bf5bb7e0d86a48fd861e653",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "respostas",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "acoes",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "scopeAbertos",
+          "params": [
+            "$q"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "situacao",
+          "params": [],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "respondente",
+          "params": [
+            "$cicloId",
+            "$login"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "CicloAvaliacao",
+          "methods": [
+            "casts",
+            "respostas",
+            "acoes",
+            "scopeAbertos",
+            "situacao",
+            "respondente"
+          ],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 43
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Builder",
+          "specifiers": [
+            "Builder"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        }
+      ],
+      "exports": [
+        "CicloAvaliacao"
+      ],
+      "totalLines": 52,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/CursoConfig.php": {
+      "filePath": "app/Models/CursoConfig.php",
+      "contentHash": "55ee2cb4f8dcf45fedb128cf81efbb716fb131609da16a4dc69da6731565c415",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "CursoConfig",
+          "methods": [
+            "casts"
+          ],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        }
+      ],
+      "exports": [
+        "CursoConfig"
+      ],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/EquipeVinculo.php": {
+      "filePath": "app/Models/EquipeVinculo.php",
+      "contentHash": "dcc1d170b52313f6477a3f199c2c6820b6dc4ba97ee9fbf7e1107da6f0daccde",
+      "functions": [
+        {
+          "name": "definicao",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "EquipeVinculo",
+          "methods": [
+            "definicao"
+          ],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        }
+      ],
+      "exports": [
+        "EquipeVinculo"
+      ],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/LinkApoio.php": {
+      "filePath": "app/Models/LinkApoio.php",
+      "contentHash": "e70bed2c988d3b823d785d8fef37e25f0b97110238f466b8caf2f652aacfe45d",
+      "functions": [
+        {
+          "name": "paraCursos",
+          "params": [
+            "$codigos"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "LinkApoio",
+          "methods": [
+            "paraCursos"
+          ],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        }
+      ],
+      "exports": [
+        "LinkApoio"
+      ],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/MensagemEquipe.php": {
+      "filePath": "app/Models/MensagemEquipe.php",
+      "contentHash": "1c6267c9d854350cf61ffe508ec2c84c5119c0dfccf26c001fde2a5397a25911",
+      "functions": [],
+      "classes": [
+        {
+          "name": "MensagemEquipe",
+          "methods": [],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        }
+      ],
+      "exports": [
+        "MensagemEquipe"
+      ],
+      "totalLines": 14,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/RespostaAvaliacao.php": {
+      "filePath": "app/Models/RespostaAvaliacao.php",
+      "contentHash": "afd4ffce0dc9e94b6c45a0906f7b92106e104d247980cc3d60cf7abd481c00f7",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "RespostaAvaliacao",
+          "methods": [
+            "casts"
+          ],
+          "properties": [
+            "table",
+            "guarded"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        }
+      ],
+      "exports": [
+        "RespostaAvaliacao"
+      ],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/User.php": {
+      "filePath": "app/Models/User.php",
+      "contentHash": "1dca1344e88308fe405ae050f02bd65081a649de65ec86f2ee2beabbb4706afa",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "User",
+          "methods": [
+            "casts"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "imports": [
+        {
+          "source": "Database\\Factories\\UserFactory",
+          "specifiers": [
+            "UserFactory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Attributes\\Fillable",
+          "specifiers": [
+            "Fillable"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Attributes\\Hidden",
+          "specifiers": [
+            "Hidden"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+          "specifiers": [
+            "HasFactory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Auth\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Notifications\\Notifiable",
+          "specifiers": [
+            "Notifiable"
+          ]
+        }
+      ],
+      "exports": [
+        "User"
+      ],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "app/Providers/AppServiceProvider.php": {
+      "filePath": "app/Providers/AppServiceProvider.php",
+      "contentHash": "7eefed231b047db842c410877434cdd4bf014acf0f257f50b18bc93bfc27ffdb",
+      "functions": [
+        {
+          "name": "register",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "boot",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppServiceProvider",
+          "methods": [
+            "register",
+            "boot"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 25
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Services\\Ofertas",
+          "specifiers": [
+            "Ofertas"
+          ]
+        },
+        {
+          "source": "App\\Services\\Turmas",
+          "specifiers": [
+            "Turmas"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Mock\\MockSigaaGateway",
+          "specifiers": [
+            "MockSigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\ServiceProvider",
+          "specifiers": [
+            "ServiceProvider"
+          ]
+        },
+        {
+          "source": "InvalidArgumentException",
+          "specifiers": [
+            "InvalidArgumentException"
+          ]
+        }
+      ],
+      "exports": [
+        "AppServiceProvider"
+      ],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "app/Services/Acompanhamento.php": {
+      "filePath": "app/Services/Acompanhamento.php",
+      "contentHash": "cda8eff3a60688f82b01d4a3702f1a065dc165518bd7303301e08246b6d61e7e",
+      "functions": [
+        {
+          "name": "__construct",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "situacao",
+          "params": [
+            "$atividade"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "atividadesComSituacao",
+          "params": [
+            "$turmaId",
+            "$matricula"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "resumoAluno",
+          "params": [
+            "$turma",
+            "$matricula"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "nivel",
+          "params": [
+            "$turma",
+            "$resumo"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "statusTopico",
+          "params": [
+            "$topico",
+            "$atividades"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "prazos",
+          "params": [
+            "$turmas",
+            "$matricula",
+            "$dias"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "painelTurma",
+          "params": [
+            "$turma"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "duvidasSemResposta",
+          "params": [
+            "$turmaId"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 17
+        }
+      ],
+      "classes": [
+        {
+          "name": "Acompanhamento",
+          "methods": [
+            "__construct",
+            "situacao",
+            "atividadesComSituacao",
+            "resumoAluno",
+            "nivel",
+            "statusTopico",
+            "prazos",
+            "painelTurma",
+            "duvidasSemResposta"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 161
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Carbon",
+          "specifiers": [
+            "Carbon"
+          ]
+        }
+      ],
+      "exports": [
+        "Acompanhamento"
+      ],
+      "totalLines": 173,
+      "hasStructuralAnalysis": true
+    },
+    "app/Services/Avaliacoes.php": {
+      "filePath": "app/Services/Avaliacoes.php",
+      "contentHash": "2b36b13a4d848b7204b571eb4602ded8cdff8cd6d1cc04379b557f730af302af",
+      "functions": [
+        {
+          "name": "__construct",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "publicoDo",
+          "params": [
+            "$usuario"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "pendente",
+          "params": [
+            "$usuario",
+            "$turmas"
+          ],
+          "returnType": "?CicloAvaliacao",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "respondeu",
+          "params": [
+            "$ciclo",
+            "$usuario"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "avaliados",
+          "params": [
+            "$turmas",
+            "$cursoCodigo"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "elegiveis",
+          "params": [
+            "$ciclo"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "relatorio",
+          "params": [
+            "$ciclo"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 49
+        },
+        {
+          "name": "favoravel",
+          "params": [
+            "$escala"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "escala",
+          "params": [
+            "$valores",
+            "$max"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 13
+        }
+      ],
+      "classes": [
+        {
+          "name": "Avaliacoes",
+          "methods": [
+            "__construct",
+            "publicoDo",
+            "pendente",
+            "respondeu",
+            "avaliados",
+            "elegiveis",
+            "relatorio",
+            "favoravel",
+            "escala"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 143
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\CicloAvaliacao",
+          "specifiers": [
+            "CicloAvaliacao"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        }
+      ],
+      "exports": [
+        "Avaliacoes"
+      ],
+      "totalLines": 155,
+      "hasStructuralAnalysis": true
+    },
+    "app/Services/Ofertas.php": {
+      "filePath": "app/Services/Ofertas.php",
+      "contentHash": "bb749214793c14d1ed2696bfe6765a1d475187452dffaa1b79fd376a40ec031b",
+      "functions": [
+        {
+          "name": "doCurso",
+          "params": [
+            "$curso"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "padrao",
+          "params": [
+            "$tipo"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "decorar",
+          "params": [
+            "$turma",
+            "$usuario"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "montar",
+          "params": [
+            "$curso"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 20
+        }
+      ],
+      "classes": [
+        {
+          "name": "Ofertas",
+          "methods": [
+            "doCurso",
+            "padrao",
+            "decorar",
+            "montar"
+          ],
+          "properties": [
+            "cache"
+          ],
+          "exported": true,
+          "lineCount": 52
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\CursoConfig",
+          "specifiers": [
+            "CursoConfig"
+          ]
+        }
+      ],
+      "exports": [
+        "Ofertas"
+      ],
+      "totalLines": 63,
+      "hasStructuralAnalysis": true
+    },
+    "app/Services/Turmas.php": {
+      "filePath": "app/Services/Turmas.php",
+      "contentHash": "90f407a198fd98228f70d8c4f19f5143bce0ee17c7a53074dd783c4fe30885fa",
+      "functions": [
+        {
+          "name": "__construct",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "doUsuario",
+          "params": [
+            "$usuario"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "daTurma",
+          "params": [
+            "$usuario",
+            "$turmaId"
+          ],
+          "returnType": "?array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "montar",
+          "params": [
+            "$usuario"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 41
+        }
+      ],
+      "classes": [
+        {
+          "name": "Turmas",
+          "methods": [
+            "__construct",
+            "doUsuario",
+            "daTurma",
+            "montar"
+          ],
+          "properties": [
+            "cache"
+          ],
+          "exported": true,
+          "lineCount": 58
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\EquipeVinculo",
+          "specifiers": [
+            "EquipeVinculo"
+          ]
+        },
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Arr",
+          "specifiers": [
+            "Arr"
+          ]
+        }
+      ],
+      "exports": [
+        "Turmas"
+      ],
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    "app/Sigaa/Contracts/SigaaGateway.php": {
+      "filePath": "app/Sigaa/Contracts/SigaaGateway.php",
+      "contentHash": "c73e71488e9864d27d8fe8e1071a1577b1dc2eb9ba90db243f9277299c4cc017",
+      "functions": [],
+      "classes": [
+        {
+          "name": "SigaaGateway",
+          "methods": [
+            "usuario",
+            "turmasDoUsuario",
+            "turma",
+            "cursos",
+            "turmasDoCurso",
+            "topicos",
+            "atividades",
+            "avisos",
+            "avaliacoes",
+            "frequencia",
+            "participantes",
+            "forum",
+            "responderForum",
+            "lancarNota",
+            "registrarPresenca"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 51
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "SigaaGateway"
+      ],
+      "totalLines": 64,
+      "hasStructuralAnalysis": true
+    },
+    "app/Sigaa/Mock/DadosExemplo.php": {
+      "filePath": "app/Sigaa/Mock/DadosExemplo.php",
+      "contentHash": "99b6b14b655c04f6a3155519418a8ba583d2c28b4a53d405331f0df1c86ca4ec",
+      "functions": [
+        {
+          "name": "montar",
+          "params": [
+            "$hoje"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 409
+        }
+      ],
+      "classes": [
+        {
+          "name": "DadosExemplo",
+          "methods": [
+            "montar"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 412
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Carbon",
+          "specifiers": [
+            "Carbon"
+          ]
+        }
+      ],
+      "exports": [
+        "DadosExemplo"
+      ],
+      "totalLines": 422,
+      "hasStructuralAnalysis": true
+    },
+    "app/Sigaa/Mock/MockSigaaGateway.php": {
+      "filePath": "app/Sigaa/Mock/MockSigaaGateway.php",
+      "contentHash": "0bb167472dbce5f1092e4f066dc9ebd95bcbbf66d3c761e1b5686b56c63c99e5",
+      "functions": [
+        {
+          "name": "__construct",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "usuario",
+          "params": [
+            "$login"
+          ],
+          "returnType": "?array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "turmasDoUsuario",
+          "params": [
+            "$usuario"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "turma",
+          "params": [
+            "$turmaId"
+          ],
+          "returnType": "?array",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "cursos",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "turmasDoCurso",
+          "params": [
+            "$cursoCodigo"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "topicos",
+          "params": [
+            "$turmaId"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "atividades",
+          "params": [
+            "$turmaId",
+            "$matricula"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "avisos",
+          "params": [
+            "$turmaIds"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "avaliacoes",
+          "params": [
+            "$turmaId",
+            "$matricula"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "frequencia",
+          "params": [
+            "$turmaId",
+            "$matricula"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "participantes",
+          "params": [
+            "$turmaId"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "forum",
+          "params": [
+            "$turmaId",
+            "$topicoId"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "responderForum",
+          "params": [
+            "$turmaId",
+            "$topicoId",
+            "$autor",
+            "$texto",
+            "$respostaA"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "lancarNota",
+          "params": [
+            "$turmaId",
+            "$avaliacaoId",
+            "$matricula",
+            "$nota",
+            "$comentario",
+            "$docente"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "registrarPresenca",
+          "params": [
+            "$turmaId",
+            "$atividadeId",
+            "$presencas",
+            "$registradoPor"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "escritas",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "gravar",
+          "params": [
+            "$alterar"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "MockSigaaGateway",
+          "methods": [
+            "__construct",
+            "usuario",
+            "turmasDoUsuario",
+            "turma",
+            "cursos",
+            "turmasDoCurso",
+            "topicos",
+            "atividades",
+            "avisos",
+            "avaliacoes",
+            "frequencia",
+            "participantes",
+            "forum",
+            "responderForum",
+            "lancarNota",
+            "registrarPresenca",
+            "escritas",
+            "gravar"
+          ],
+          "properties": [
+            "dados"
+          ],
+          "exported": true,
+          "lineCount": 194
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Sigaa\\Contracts\\SigaaGateway",
+          "specifiers": [
+            "SigaaGateway"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Arr",
+          "specifiers": [
+            "Arr"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Carbon",
+          "specifiers": [
+            "Carbon"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Cache",
+          "specifiers": [
+            "Cache"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [
+        "MockSigaaGateway"
+      ],
+      "totalLines": 212,
+      "hasStructuralAnalysis": true
+    },
+    "artisan": {
+      "filePath": "artisan",
+      "contentHash": "f91a517c0c5d3a904c3f390933964a5e08ec1fc68146882730daac4aca4ffcec",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "bootstrap/app.php": {
+      "filePath": "bootstrap/app.php",
+      "contentHash": "be758b42269812726764e7c78ac799f37e3ef65c3bac17b247c105a8acce3e2e",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Application",
+          "specifiers": [
+            "Application"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Configuration\\Exceptions",
+          "specifiers": [
+            "Exceptions"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Configuration\\Middleware",
+          "specifiers": [
+            "Middleware"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "bootstrap/providers.php": {
+      "filePath": "bootstrap/providers.php",
+      "contentHash": "f720e185207a343d4c19fc99dbb317a4187efbcd7d38a303a695bbdd77ffb943",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Providers\\AppServiceProvider",
+          "specifiers": [
+            "AppServiceProvider"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": true
+    },
+    "composer.json": {
+      "filePath": "composer.json",
+      "contentHash": "54fe5881b6ef31fd6f51d91fb5ff50b0fd005b8c5800bd1c5115f3f31cbfc0aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": false
+    },
+    "config/app.php": {
+      "filePath": "config/app.php",
+      "contentHash": "20a0649d5bb277e4af64b3aa66bf8a4101db19f61da53e17f4fe722c10cc796b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 127,
+      "hasStructuralAnalysis": true
+    },
+    "config/auth.php": {
+      "filePath": "config/auth.php",
+      "contentHash": "c7e204e9785c9f596d66fb884b493f658f2327f157646bdb4088efd6b3a7773f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 118,
+      "hasStructuralAnalysis": true
+    },
+    "config/ava.php": {
+      "filePath": "config/ava.php",
+      "contentHash": "5b4e17b3310313f5253a1cab4abcbf4fe1f6bbede4804f6216fe9266e5bba6df",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 134,
+      "hasStructuralAnalysis": true
+    },
+    "config/cache.php": {
+      "filePath": "config/cache.php",
+      "contentHash": "5030cdf171704e58b96f2cf17f1c6d5921b27d5c63c2cefb730eeb2da49a8240",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 137,
+      "hasStructuralAnalysis": true
+    },
+    "config/database.php": {
+      "filePath": "config/database.php",
+      "contentHash": "02cd62f589b43d33f9ceac740705dac1dec9740eb2bb9e6e202d4b66a15244cf",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        },
+        {
+          "source": "Pdo\\Mysql",
+          "specifiers": [
+            "Mysql"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 185,
+      "hasStructuralAnalysis": true
+    },
+    "config/filesystems.php": {
+      "filePath": "config/filesystems.php",
+      "contentHash": "ba7060d7a23e490c3ce830656f6d24ad3ccf5b868e3293f2a12e411959dc5635",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 81,
+      "hasStructuralAnalysis": true
+    },
+    "config/logging.php": {
+      "filePath": "config/logging.php",
+      "contentHash": "beb1ffd0db910f6f0b4f75214c3d5aa385d692733ece8a450f4c169d2c99ce38",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Monolog\\Handler\\NullHandler",
+          "specifiers": [
+            "NullHandler"
+          ]
+        },
+        {
+          "source": "Monolog\\Handler\\StreamHandler",
+          "specifiers": [
+            "StreamHandler"
+          ]
+        },
+        {
+          "source": "Monolog\\Handler\\SyslogUdpHandler",
+          "specifiers": [
+            "SyslogUdpHandler"
+          ]
+        },
+        {
+          "source": "Monolog\\Processor\\PsrLogMessageProcessor",
+          "specifiers": [
+            "PsrLogMessageProcessor"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 141,
+      "hasStructuralAnalysis": true
+    },
+    "config/mail.php": {
+      "filePath": "config/mail.php",
+      "contentHash": "c43ff49a31c5f32ce21eb7159f2a4b3cd2f4074eaed5838d265646dbfedd3474",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 119,
+      "hasStructuralAnalysis": true
+    },
+    "config/queue.php": {
+      "filePath": "config/queue.php",
+      "contentHash": "6101774da7c8b79af46d0028f2b8b31a484c3f7eda10b76e5b27b6093ad364a4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 130,
+      "hasStructuralAnalysis": true
+    },
+    "config/services.php": {
+      "filePath": "config/services.php",
+      "contentHash": "b7ee786ea1adbc92db9f229f479431c94503527c47051da3862eb0e4d7db70aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 39,
+      "hasStructuralAnalysis": true
+    },
+    "config/session.php": {
+      "filePath": "config/session.php",
+      "contentHash": "64272cfbef6f47c65bf857f1c5b1e853700c0d0278de46b86663fd83ef4aeed8",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 234,
+      "hasStructuralAnalysis": true
+    },
+    "config/sigaa.php": {
+      "filePath": "config/sigaa.php",
+      "contentHash": "3615a889a2a655bca6788260b6648b7a538eaebedd7b060d3db885fc7043980f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "database/factories/UserFactory.php": {
+      "filePath": "database/factories/UserFactory.php",
+      "contentHash": "50bdc543f1b09d1a57260be55ad0e1a68aee4b34f63e1109dc94d9bcd3080526",
+      "functions": [
+        {
+          "name": "definition",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "unverified",
+          "params": [],
+          "returnType": "static",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "UserFactory",
+          "methods": [
+            "definition",
+            "unverified"
+          ],
+          "properties": [
+            "password"
+          ],
+          "exported": true,
+          "lineCount": 33
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\Factory",
+          "specifiers": [
+            "Factory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Hash",
+          "specifiers": [
+            "Hash"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [
+        "UserFactory"
+      ],
+      "totalLines": 46,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/0001_01_01_000000_create_users_table.php": {
+      "filePath": "database/migrations/0001_01_01_000000_create_users_table.php",
+      "contentHash": "10d79883bc08ce46510f9ad8b1830b4d06d586dc56ae2c8bac3b3e491f69a90f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/0001_01_01_000001_create_cache_table.php": {
+      "filePath": "database/migrations/0001_01_01_000001_create_cache_table.php",
+      "contentHash": "fbb4665e5a977e71df4e74ec75b3c06ca4f17ad0de7138fe9786639189978e77",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/0001_01_01_000002_create_jobs_table.php": {
+      "filePath": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+      "contentHash": "df4910687180313a14a3f96a8bddd808ae145ed1b107cd772caf865c0dc2b746",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_10_20_000000_create_configuracao_ava_tables.php": {
+      "filePath": "database/migrations/2026_10_20_000000_create_configuracao_ava_tables.php",
+      "contentHash": "f7904bbff63b78fb9b4f90bf363d2a1f95b006990f6a4c7f37b7b6d7bb9028b9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_10_20_000001_create_equipe_tables.php": {
+      "filePath": "database/migrations/2026_10_20_000001_create_equipe_tables.php",
+      "contentHash": "e56d553b6f4e1cbf26508918e850785bda0d8499a2b3636379672692ca23c335",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "database/seeders/DatabaseSeeder.php": {
+      "filePath": "database/seeders/DatabaseSeeder.php",
+      "contentHash": "9eac1f8403db1a1fed194cc4829b64e593ea6ccd36d20befc506525b12ecc3d2",
+      "functions": [
+        {
+          "name": "run",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 70
+        },
+        {
+          "name": "respostas",
+          "params": [
+            "$ciclo",
+            "$quantas",
+            "$media"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 33
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabaseSeeder",
+          "methods": [
+            "run",
+            "respostas"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 108
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\AcaoMelhoria",
+          "specifiers": [
+            "AcaoMelhoria"
+          ]
+        },
+        {
+          "source": "App\\Models\\CicloAvaliacao",
+          "specifiers": [
+            "CicloAvaliacao"
+          ]
+        },
+        {
+          "source": "App\\Models\\EquipeVinculo",
+          "specifiers": [
+            "EquipeVinculo"
+          ]
+        },
+        {
+          "source": "App\\Models\\MensagemEquipe",
+          "specifiers": [
+            "MensagemEquipe"
+          ]
+        },
+        {
+          "source": "App\\Models\\LinkApoio",
+          "specifiers": [
+            "LinkApoio"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Seeder",
+          "specifiers": [
+            "Seeder"
+          ]
+        }
+      ],
+      "exports": [
+        "DatabaseSeeder"
+      ],
+      "totalLines": 124,
+      "hasStructuralAnalysis": true
+    },
+    "docker-compose.yml": {
+      "filePath": "docker-compose.yml",
+      "contentHash": "ef1bc359c2995f1b6a4051406a598056b14e5f10a5c6e173a6f8ace6a90a233a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "docker/Dockerfile": {
+      "filePath": "docker/Dockerfile",
+      "contentHash": "30e1f8d6bdb8b410e29c5bd2060097170a4f4d07a67483057361c6f4e4587fe5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "lang/pt_BR/validation.php": {
+      "filePath": "lang/pt_BR/validation.php",
+      "contentHash": "91a0705fb14800cf315789febdbe4a0bddd196d2119e0f809bb5bff1062b496b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 66,
+      "hasStructuralAnalysis": true
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "abfaa182d521b9550334b33b9274f946ec6d97bd946631cc0d2209cbffa7d9c4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "phpunit.xml": {
+      "filePath": "phpunit.xml",
+      "contentHash": "493369cfb7feea104da4bec214c2cc6526ca2f1b9d937c50a2961fc59cb61aaf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "public/.htaccess": {
+      "filePath": "public/.htaccess",
+      "contentHash": "b7e379c77639fd56144947dbae84c84eb466d9c686ea81f2f013ae85421da923",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "public/index.php": {
+      "filePath": "public/index.php",
+      "contentHash": "eba77cba39695b6bd091fe5211d481f7ebb2ce2d8d26230b5a609465d0a4aff9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Application",
+          "specifiers": [
+            "Application"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "public/robots.txt": {
+      "filePath": "public/robots.txt",
+      "contentHash": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "resources/css/app.css": {
+      "filePath": "resources/css/app.css",
+      "contentHash": "3a806f607b36ab115e0837a9302dd41e3e2daee6d314cf21cd93200655461d98",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 131,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Components/ConversaEquipe.vue": {
+      "filePath": "resources/js/Components/ConversaEquipe.vue",
+      "contentHash": "0dfd0772d59caa0b58b5e98ad9b6d97b7d34cdeb1e4ff22bfed54df2a3454f90",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Components/EncontrosTurma.vue": {
+      "filePath": "resources/js/Components/EncontrosTurma.vue",
+      "contentHash": "76f5cde34ee6022a26a75af7a55911b2741e23444cd19a8c64b924bef7d91091",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 81,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Components/EscalaResposta.vue": {
+      "filePath": "resources/js/Components/EscalaResposta.vue",
+      "contentHash": "0a74cc001373d5242ba930185998a143decb2bc7ec046d35e1de1fcad9f96963",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 84,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Components/Forum.vue": {
+      "filePath": "resources/js/Components/Forum.vue",
+      "contentHash": "3481ea36f1f244f219ee8dd084ddb627db50d144d2e51d191be5b70a9c4c5f49",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 77,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Components/Pessoa.vue": {
+      "filePath": "resources/js/Components/Pessoa.vue",
+      "contentHash": "5a0ead5746e7d71b22d9942d9e460e1f8ad177a648be65363e4dd878a74fdfac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Components/PrazoItem.vue": {
+      "filePath": "resources/js/Components/PrazoItem.vue",
+      "contentHash": "b0561cc483623a49a4f5aff06110d86b2bd04c616dbf58ec727611d82740a7f6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 73,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Layouts/AppLayout.vue": {
+      "filePath": "resources/js/Layouts/AppLayout.vue",
+      "contentHash": "ed1792116e7522b7169b2295f6fe7f89673849f2a2d21929ce5d25fad613832e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 196,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/Apoio.vue": {
+      "filePath": "resources/js/Pages/Admin/Apoio.vue",
+      "contentHash": "31393f9c58040c6180570a6fad92de6131a2e4d8fee9b442b3791ff6742f173f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 103,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/Avaliacoes.vue": {
+      "filePath": "resources/js/Pages/Admin/Avaliacoes.vue",
+      "contentHash": "08a3ff31f6f8a26993538d2dc1186447aaf2040b7540b57bdc322f1fba8c8547",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/Ciclo.vue": {
+      "filePath": "resources/js/Pages/Admin/Ciclo.vue",
+      "contentHash": "d06a1abedbe375918bfd5fa6df9ea63b99815956df52183e194a20740d086da6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 199,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/CicloNovo.vue": {
+      "filePath": "resources/js/Pages/Admin/CicloNovo.vue",
+      "contentHash": "c406b47737d217ab8056694e4495f012a02c57ac4129ec9856b713b4b2127b9c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 121,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/Curso.vue": {
+      "filePath": "resources/js/Pages/Admin/Curso.vue",
+      "contentHash": "1e36cc2af20334786dff005af54bef42066dc938b2703444d9767ba59bbff4fa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 138,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/Equipe.vue": {
+      "filePath": "resources/js/Pages/Admin/Equipe.vue",
+      "contentHash": "1db6b14a3dc885f9748ed831afb07c7ef256591ed810bc1642ca1d374ae8b7d1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 93,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Admin/Inicio.vue": {
+      "filePath": "resources/js/Pages/Admin/Inicio.vue",
+      "contentHash": "f4afc104c3eef70a4c224a32d9674eec61daefb28901253d0d4351e40d0869c1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 123,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Aluno/Inicio.vue": {
+      "filePath": "resources/js/Pages/Aluno/Inicio.vue",
+      "contentHash": "3ee91dc983b067daa01ffcdd72aaaa5397f02d18452b66dba6415a071021c5f9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 116,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Auth/Entrar.vue": {
+      "filePath": "resources/js/Pages/Auth/Entrar.vue",
+      "contentHash": "52da9a7a2751c01e82480ee682067a20e379a6f8f89fabac1feefc9a1bbe01d3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 85,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Avaliacao/Responder.vue": {
+      "filePath": "resources/js/Pages/Avaliacao/Responder.vue",
+      "contentHash": "f6a9e556fe77a67247b9b2a463c5eaa73b23033c4ade797d53653d435778b0fa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 107,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Disciplina/Show.vue": {
+      "filePath": "resources/js/Pages/Disciplina/Show.vue",
+      "contentHash": "51a7ac4cd565ad55ebfb7bf987cc94530edf0909eae86b44106e78e88820b6e3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 266,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Docente/Inicio.vue": {
+      "filePath": "resources/js/Pages/Docente/Inicio.vue",
+      "contentHash": "ff1dd0fbe263f79e10f69d10e32eacda76dc7649d20e01865234f497ca131d52",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/Docente/Turma.vue": {
+      "filePath": "resources/js/Pages/Docente/Turma.vue",
+      "contentHash": "945eec65b33a3dc295a3367f374de99f1dc031be9fda5d937c1afbd1731ed573",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 220,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/Pages/SalaDeAula/Show.vue": {
+      "filePath": "resources/js/Pages/SalaDeAula/Show.vue",
+      "contentHash": "950533233017183344cd262dbe520e5d2083c912606fbb41a69af75270e15426",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 170,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/app.js": {
+      "filePath": "resources/js/app.js",
+      "contentHash": "48d8b39a5e8e0b2233d62da7646358d4c36b61438f5cd51a8b69bc891b2e7494",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "primeicons/primeicons.css",
+          "specifiers": []
+        },
+        {
+          "source": "vue",
+          "specifiers": [
+            "createApp",
+            "h"
+          ]
+        },
+        {
+          "source": "@inertiajs/vue3",
+          "specifiers": [
+            "createInertiaApp"
+          ]
+        },
+        {
+          "source": "primevue/config",
+          "specifiers": [
+            "PrimeVue"
+          ]
+        },
+        {
+          "source": "primevue/toastservice",
+          "specifiers": [
+            "ToastService"
+          ]
+        },
+        {
+          "source": "primevue/tooltip",
+          "specifiers": [
+            "Tooltip"
+          ]
+        },
+        {
+          "source": "./tema",
+          "specifiers": [
+            "TemaUfma"
+          ]
+        },
+        {
+          "source": "./locale",
+          "specifiers": [
+            "ptBR"
+          ]
+        },
+        {
+          "source": "./Layouts/AppLayout.vue",
+          "specifiers": [
+            "AppLayout"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "resources/js/formato.js": {
+      "filePath": "resources/js/formato.js",
+      "contentHash": "5631bbf6c948459519d8c779bde46a56cabdf26f7869dfd6f06bd4f2be7d15ad",
+      "functions": [
+        {
+          "name": "quando",
+          "params": [
+            "iso"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "diaSemana",
+          "params": [
+            "iso"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "diaMes",
+          "params": [
+            "iso"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "data",
+          "params": [
+            "iso"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "hora",
+          "params": [
+            "iso"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "relativo",
+          "params": [
+            "iso"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "nota",
+          "params": [
+            "n"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "iniciais",
+          "params": [
+            "nome"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "opcoesEscala",
+          "params": [
+            "max"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "diaSemana",
+        "diaMes",
+        "data",
+        "hora",
+        "relativo",
+        "nota",
+        "iniciais",
+        "papelRotulo",
+        "papelCor",
+        "opcoesEscala",
+        "tipoAvaliacao",
+        "modalidadeRotulo",
+        "tipoOfertaRotulo",
+        "statusAcao",
+        "situacaoCiclo",
+        "tipoIcone",
+        "situacaoTag",
+        "statusTopicoTag",
+        "nivelTag"
+      ],
+      "totalLines": 109,
+      "hasStructuralAnalysis": true
+    },
+    "resources/js/locale.js": {
+      "filePath": "resources/js/locale.js",
+      "contentHash": "9f3132d5b881e8635e874e2f4cf69024a9b8488bcd7b0306c7d4a2851909cc59",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "ptBR"
+      ],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "resources/js/tema.js": {
+      "filePath": "resources/js/tema.js",
+      "contentHash": "da9c243ecd0124604c5147bfdec90bb2e67f0493bbb7f8f7f65e61227ebd1ccb",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@primeuix/themes",
+          "specifiers": [
+            "definePreset"
+          ]
+        },
+        {
+          "source": "@primeuix/themes/aura",
+          "specifiers": [
+            "Aura"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/app.blade.php": {
+      "filePath": "resources/views/app.blade.php",
+      "contentHash": "39aea80dc21b525e2088d36d14ccf1ad572510d3237ebda3cd06e6babec7d8f0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "routes/console.php": {
+      "filePath": "routes/console.php",
+      "contentHash": "9adccc33e7dd400683e434774077c7fdb2f299c5712cedf16a43fdf56f2850fa",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Inspiring",
+          "specifiers": [
+            "Inspiring"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Artisan",
+          "specifiers": [
+            "Artisan"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "routes/web.php": {
+      "filePath": "routes/web.php",
+      "contentHash": "d9502877a30813b633b523547970548717afe9a521f6857fac6148ecf0b33f7d",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Admin\\AcaoController",
+          "specifiers": [
+            "AcaoController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\ApoioController",
+          "specifiers": [
+            "ApoioController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\CicloController",
+          "specifiers": [
+            "CicloController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\CursoController",
+          "specifiers": [
+            "CursoController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\EquipeController",
+          "specifiers": [
+            "EquipeController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\PainelController",
+          "specifiers": [
+            "PainelController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\AvaliacaoController",
+          "specifiers": [
+            "AvaliacaoController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\DisciplinaController",
+          "specifiers": [
+            "DisciplinaController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Docente\\TurmaController",
+          "specifiers": [
+            "TurmaController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\EntrarController",
+          "specifiers": [
+            "EntrarController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\ForumController",
+          "specifiers": [
+            "ForumController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\InicioController",
+          "specifiers": [
+            "InicioController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\SalaDeAulaController",
+          "specifiers": [
+            "SalaDeAulaController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Middleware\\Administrador",
+          "specifiers": [
+            "Administrador"
+          ]
+        },
+        {
+          "source": "App\\Http\\Middleware\\Autenticado",
+          "specifiers": [
+            "Autenticado"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Route",
+          "specifiers": [
+            "Route"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/ExampleTest.php": {
+      "filePath": "tests/Feature/ExampleTest.php",
+      "contentHash": "aaa4a192fb4aa96d4e81eda06a29968da3d9a73b71026b87a67297e66dd985b8",
+      "functions": [
+        {
+          "name": "test_the_application_returns_a_successful_response",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "ExampleTest",
+          "methods": [
+            "test_the_application_returns_a_successful_response"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "Tests\\TestCase",
+          "specifiers": [
+            "TestCase"
+          ]
+        }
+      ],
+      "exports": [
+        "ExampleTest"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "tests/TestCase.php": {
+      "filePath": "tests/TestCase.php",
+      "contentHash": "c7c209f5579c42647c1f7b2a79ac828e8b54ac62a98442045a6e94fa2c0d0ebc",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestCase",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Testing\\TestCase",
+          "specifiers": [
+            "TestCase"
+          ]
+        }
+      ],
+      "exports": [
+        "TestCase"
+      ],
+      "totalLines": 11,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Unit/ExampleTest.php": {
+      "filePath": "tests/Unit/ExampleTest.php",
+      "contentHash": "ffacae5c1a2a44c809420af5b3b404910da1b12167d58764dac6d10b8ba8cfaf",
+      "functions": [
+        {
+          "name": "test_that_true_is_true",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "ExampleTest",
+          "methods": [
+            "test_that_true_is_true"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [
+        {
+          "source": "PHPUnit\\Framework\\TestCase",
+          "specifiers": [
+            "TestCase"
+          ]
+        }
+      ],
+      "exports": [
+        "ExampleTest"
+      ],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "vite.config.js": {
+      "filePath": "vite.config.js",
+      "contentHash": "88e2e5c1a6887905413fd8471e90875ae4992b946642564378808609f6c70e17",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "laravel-vite-plugin",
+          "specifiers": [
+            "laravel"
+          ]
+        },
+        {
+          "source": "laravel-vite-plugin/fonts",
+          "specifiers": [
+            "bunny"
+          ]
+        },
+        {
+          "source": "@tailwindcss/vite",
+          "specifiers": [
+            "tailwindcss"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-vue",
+          "specifiers": [
+            "vue"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": true
+    }
+  }
+}
