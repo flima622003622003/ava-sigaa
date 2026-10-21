@@ -161,7 +161,7 @@ Avatares com iniciais brancas usam `--ava-marca-forte` (o Vermelho UFMA 600 nos 
 
 ### Hierarchy
 - **Headline**: título da página (nome da disciplina, "Olá, Bianca", "Administração do AVA"), com tracking levemente fechado e quebra balanceada.
-- **Número**: indicadores de resumo (alunos em atenção, notas lançadas, média, frequência). Sempre tabular, para alinhar colunas.
+- **Número**: indicadores de resumo (alunos em atenção, notas lançadas, frequência). O AVA não calcula média. Sempre tabular, para alinhar colunas.
 - **Title**: título de painel e de seção ("Para esta semana", "Conversa da equipe").
 - **Body**: texto corrido, itens de lista e conteúdo das tabelas. Parágrafos longos ficam limitados a cerca de 65 caracteres por linha.
 - **Label**: metadados, ajudas de campo, legendas e cabeçalhos de tabela. Também é o tamanho das etiquetas.
@@ -231,7 +231,8 @@ Discretos e firmes.
 
 ### Navigation
 - **Menu lateral:** itens com 40px de altura, cantos de 8px, Tinta Secundária e peso médio; hover em Realce Ardósia. O item ativo usa fundo Vermelho UFMA Suave e texto Vermelho UFMA Texto em peso semibold. Seções são separadas pelo Rótulo de Seção, e disciplinas aparecem com o código tabular antes do nome truncado.
-- **Abas:** abas do PrimeVue, com sublinhado vermelho na ativa e contagens em etiqueta ("Dúvidas 1", "Equipe 1").
+- **Abas:** abas do PrimeVue, com sublinhado vermelho na ativa e contagens em etiqueta ("Dúvidas 1"). A ordem segue o percurso do curso: disciplina = Visão geral · Plano de curso · Participantes · Aulas · Atividades · Notas e frequência; turma da equipe = Alunos · Dúvidas · Presença · Notas · Conversa da equipe. Abaixo de 768px, a lista de abas dá lugar a um seletor "Seção", para nenhuma aba ficar cortada.
+- **Equipe da turma:** sempre no topo da página (avatar, nome, papel e polo), nunca repetida em aba ou ao lado de listas. A aba Participantes lista só os alunos, com o grupo do SIGAA, busca e páginas de 25.
 - **Celular:** barra inferior com duas abas de ícone e rótulo; o item ativo fica em Vermelho UFMA Texto.
 
 ### Lista de prazos (assinatura)
@@ -244,12 +245,12 @@ Cada item tem:
 Quando a atividade está atrasada, a caixa de data fica com borda e texto vermelhos. É o padrão de "Para esta semana" e da aba Atividades.
 
 ### Lançamento em lista (assinatura)
-O registro em massa é feito na própria lista, não em diálogo por item. Notas são digitadas na tabela, com Enter passando para o próximo aluno. O AVA só envia a nota: publicação, consolidação e média são do SIGAA, e a tela não promete nada sobre isso. A presença é marcada por caixas de seleção, com busca e "marcar todos".
+O registro em massa é feito na própria lista, não em diálogo por item. Notas são digitadas na tabela, com Enter passando para o próximo aluno. O AVA só envia a nota: publicação, consolidação e média são do SIGAA, e a tela não promete nada sobre isso. Nota fora de 0 a 10 não é ajustada: fica marcada no campo e trava o envio. O campo focado rola para o meio da tela, nunca para baixo da barra fixa. A presença é marcada por caixas de seleção, com busca e "marcar todos".
 
-Uma barra fixa mostra quantos itens foram alterados, com "Descartar" e um único botão principal ("Enviar N notas ao SIGAA"). Antes de gravar, um diálogo de confirmação lista o que vai mudar: nota anterior → nova, ou quem faltou. Esse é o único botão vermelho cheio da área.
+Uma barra fixa mostra quantos itens foram alterados, com "Descartar" e um único botão principal ("Enviar N notas ao SIGAA"). Antes de gravar, um diálogo de confirmação lista o que vai mudar: nota anterior → nova, ou quem faltou, e quantos continuam sem nota. O foco abre em "Voltar", para dois Enter seguidos não gravarem. Depois do envio fica um comprovante com a hora, e as linhas enviadas são marcadas "registrada agora". Esse é o único botão vermelho cheio da área.
 
 ### Pendências por papel (assinatura)
-O topo da tela de turma é uma faixa dividida por linhas de 1px (2 colunas no celular, até 4 no desktop). Ela mostra só as pendências do papel de quem vê, cada uma com número, frase e detalhe, e leva à aba correspondente. Não são cartões de indicador: quem não pode agir sobre algo não recebe aquela pendência.
+O topo da tela de turma é uma faixa dividida por linhas de 1px (2 colunas no celular, até 4 no desktop). Ela mostra só as pendências do papel de quem vê, cada uma com número, frase e detalhe, e leva à aba correspondente (com o foco no painel aberto). Não são cartões de indicador: quem não pode agir sobre algo não recebe aquela pendência como alerta; para quem só acompanha, a fila de dúvidas aparece em tom neutro ("aguardando a mediação"), nunca em vermelho. O que está zerado não ocupa célula: vai para uma linha "Em dia", e o número de colunas acompanha o número de pendências. Risco e Atenção vêm de faltas, atrasos e notas já registradas abaixo do limite, uma a uma.
 
 ### Escala de avaliação (assinatura)
 Opções em grade, com rádios nativos escondidos e caixas de 44px de altura e 8px de cantos. A opção selecionada fica em Vermelho UFMA Suave, com borda vermelha e texto em peso semibold. "Não se aplica" tem borda tracejada. Na escala de 10, as opções aparecem em uma linha de 10 no desktop e em 2 linhas de 5 no celular.

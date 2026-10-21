@@ -100,7 +100,7 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
                 </li>
                 <li v-if="!visiveis.length" class="py-3 text-sm texto-3">Nenhum aluno com esse nome.</li>
             </ul>
-            <div class="rounded-lg bg-[var(--ava-suave)] p-3 text-sm" aria-live="polite">
+            <div class="rounded-lg bg-[var(--ava-suave)] p-3 text-sm">
                 <template v-if="faltaram.length"><b>{{ plural(faltaram.length, 'falta', 'faltas') }}:</b> {{ faltaram.map((a) => a.nome).join(', ') }}</template>
                 <template v-else><b>Nenhuma falta:</b> todos serão registrados como presentes.</template>
             </div>
@@ -125,7 +125,7 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
     padding: 0.25rem 0;
 }
 .data-encontro small {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     color: var(--ava-texto-3);
 }

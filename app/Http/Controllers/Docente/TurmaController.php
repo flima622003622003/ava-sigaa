@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Docente;
 use App\Http\Controllers\Controller;
 use App\Models\MensagemEquipe;
 use App\Services\Acompanhamento;
+use App\Services\Participantes;
 use App\Sigaa\Contracts\SigaaGateway;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,7 @@ class TurmaController extends Controller
     /** Quem pode registrar presença em aula on-line ou encontro. */
     private const REGISTRA_PRESENCA = ['regente', 'mediador', 'apoio_polo'];
 
-    public function show(SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId): Response
+    public function show(SigaaGateway $sigaa, Acompanhamento $acomp, Participantes $participantes, string $turmaId): Response
     {
         $turma = $this->turmaDoUsuario($turmaId);
         abort_if($this->usuario()['perfil'] === 'discente', 403);
@@ -52,6 +53,7 @@ class TurmaController extends Controller
                 array_filter($atividades, fn ($a) => $a['tipo'] === 'encontro'),
             )),
             'mensagens' => MensagemEquipe::where('turma_id', $turmaId)->orderBy('created_at')->get(),
+            'participantes' => $participantes->daTurma($turma, $this->usuario()),
         ]);
     }
 

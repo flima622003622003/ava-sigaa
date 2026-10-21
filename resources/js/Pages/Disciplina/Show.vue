@@ -8,10 +8,12 @@ import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
 import Tag from 'primevue/tag';
 import ProgressBar from 'primevue/progressbar';
+import Select from 'primevue/select';
 import PrazoItem from '@/Components/PrazoItem.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 import { data, hora, nota, relativo, statusTopicoTag, tipoAvaliacao, tipoIcone, situacaoTag } from '@/formato';
 import BotaoLink from '@/Components/BotaoLink.vue';
+import ListaParticipantes from '@/Components/ListaParticipantes.vue';
 
 const props = defineProps({
     turma: Object,
@@ -20,11 +22,20 @@ const props = defineProps({
     atividades: Array,
     avaliacoes: Array,
     frequencia: Object,
-    participantes: Number,
+    participantes: Object,
     avisos: Array,
 });
 
-const abas = ['visao', 'aulas', 'atividades', 'notas', 'plano'];
+// Percurso do curso: o que é, com quem, o que estudar, o que entregar, como está indo.
+const secoes = [
+    { valor: 'visao', rotulo: 'Visão geral' },
+    { valor: 'plano', rotulo: 'Plano de curso' },
+    { valor: 'participantes', rotulo: 'Participantes' },
+    { valor: 'aulas', rotulo: 'Aulas' },
+    { valor: 'atividades', rotulo: 'Atividades' },
+    { valor: 'notas', rotulo: 'Notas e frequência' },
+];
+const abas = secoes.map((s) => s.valor);
 const aba = ref(abas.includes(new URLSearchParams(location.search).get('aba')) ? new URLSearchParams(location.search).get('aba') : 'visao');
 // A aba vai para a URL, para o link poder ser compartilhado e o "voltar" funcionar.
 watch(aba, (a) => window.history.replaceState(window.history.state, '', `/disciplinas/${props.turma.id}${a === 'visao' ? '' : `?aba=${a}`}`));
@@ -36,14 +47,6 @@ const atividadesPorId = computed(() => Object.fromEntries(props.atividades.map((
 const regulares = computed(() => props.avaliacoes.filter((a) => a.tipo === 'regular'));
 const complementares = computed(() => props.avaliacoes.filter((a) => a.tipo !== 'regular'));
 
-// Média que o aluno precisa nas avaliações regulares que faltam para chegar à média de aprovação.
-const precisa = computed(() => {
-    const feitas = regulares.value.filter((a) => a.resultado);
-    const restantes = regulares.value.length - feitas.length;
-    if (!restantes) return null;
-    const soma = feitas.reduce((s, a) => s + a.resultado.nota, 0);
-    return Math.max(0, (props.turma.media_aprovacao * regulares.value.length - soma) / restantes);
-});
 
 // Aulas on-line e encontros já realizados, com a presença do aluno e a gravação.
 const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'encontro' && new Date(a.prazo) <= new Date()).sort((a, b) => new Date(b.prazo) - new Date(a.prazo)));
@@ -62,22 +65,26 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
             <p class="text-sm texto-3">
                 <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }} · {{ turma.periodo }}</span>
                 · {{ turma.ch_total }} h<template v-if="turma.ch_distancia"> ({{ turma.ch_presencial }} h presenciais + {{ turma.ch_distancia }} h a distância)</template>
-                · {{ turma.horario }}<template v-if="$page.props.usuario.polo"> · polo {{ $page.props.usuario.polo }}</template> · {{ participantes }} participantes
+                · {{ turma.horario }}<template v-if="$page.props.usuario.polo"> · polo {{ $page.props.usuario.polo }}</template>
+                · <button type="button" class="link-texto" @click="aba = 'participantes'">{{ participantes.alunos.length }} {{ participantes.alunos.length === 1 ? 'aluno' : 'alunos' }}</button>
             </p>
         </div>
+        <!-- A equipe fica aqui no topo; a aba Participantes lista só os alunos. -->
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Pessoa v-for="p in turma.docentes" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.papel_rotulo" />
+            <Pessoa v-for="p in participantes.equipe" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.polo ? `${p.papel_rotulo} · polo ${p.polo}` : p.papel_rotulo" />
             <BotaoLink :href="`/disciplinas/${turma.id}/aulas/${atual.id}#duvidas`" label="Tirar dúvida" icon="pi pi-comments" size="small" outlined />
         </div>
     </header>
 
+    <!-- Celular: seis abas não cabem; um seletor mostra todas as seções sem cortar nenhuma. -->
+    <div class="md:hidden mb-3 grid gap-1">
+        <label for="secao" class="text-sm font-medium texto-2">Seção</label>
+        <Select input-id="secao" v-model="aba" :options="secoes" option-label="rotulo" option-value="valor" fluid />
+    </div>
+
     <Tabs v-model:value="aba" scrollable>
-        <TabList>
-            <Tab value="visao">Visão geral</Tab>
-            <Tab value="aulas">Aulas</Tab>
-            <Tab value="atividades">Atividades</Tab>
-            <Tab value="notas">Notas e frequência</Tab>
-            <Tab value="plano">Plano de curso</Tab>
+        <TabList class="max-md:!hidden">
+            <Tab v-for="s in secoes" :key="s.valor" :value="s.valor">{{ s.rotulo }}</Tab>
         </TabList>
         <TabPanels class="!px-0 !bg-transparent">
             <!-- Visão geral -->
@@ -85,7 +92,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
                     <div class="space-y-6 min-w-0">
                         <section class="painel p-5 grid gap-4 sm:grid-cols-3" aria-label="Sua situação">
-                            <div><div class="text-2xl font-bold numero">{{ nota(resumo.media_parcial) }}</div><div class="text-xs texto-3">Média parcial ({{ resumo.avaliacoes_com_nota }} de {{ resumo.avaliacoes_regulares }} avaliações)</div></div>
+                            <div><div class="text-2xl font-bold numero">{{ resumo.avaliacoes_com_nota }} de {{ resumo.avaliacoes_regulares }}</div><div class="text-xs texto-3">Avaliações com nota no SIGAA</div></div>
                             <div><div class="text-2xl font-bold numero">{{ resumo.frequencia }}%</div><div class="text-xs texto-3">Frequência · {{ resumo.presencas }} de {{ resumo.aulas_registradas }} aulas</div></div>
                             <div><div class="text-2xl font-bold numero">{{ resumo.entregues }} de {{ resumo.total }}</div><div class="text-xs texto-3">Atividades entregues<template v-if="resumo.atrasadas"> · {{ resumo.atrasadas }} atrasada(s)</template></div></div>
                         </section>
@@ -204,10 +211,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                             </ul>
                             <p class="text-xs texto-3 mt-2">A reposição substitui a menor nota das avaliações regulares, se for maior. A final vale para quem não atingiu a média, conforme o regimento.</p>
                         </template>
-                        <p v-if="precisa !== null" class="mt-4 text-sm">
-                            <template v-if="precisa <= 10">Para ser aprovado, você precisa de média <b>{{ nota(precisa) }}</b> nas avaliações que faltam.</template>
-                            <template v-else>Mesmo com nota máxima nas avaliações restantes, a média não chega a {{ nota(turma.media_aprovacao) }}. Converse com o professor sobre a recuperação.</template>
-                        </p>
+                        <p class="mt-4 text-xs texto-3 max-w-prose">As notas aparecem como estão registradas no SIGAA. A média e a situação final são consolidadas pelo professor, no SIGAA.</p>
                     </section>
 
                     <section class="painel p-5 space-y-3" aria-labelledby="freq">
@@ -228,7 +232,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                             </ul>
                             <h3 class="text-sm font-semibold pt-2">Diário de frequência</h3>
                         </template>
-                        <ul class="divisoria text-sm max-h-72 overflow-y-auto">
+                        <ul class="divisoria text-sm max-h-72 overflow-y-auto" tabindex="0" aria-label="Diário de frequência">
                             <li v-for="a in frequencia.aulas" :key="a.data" class="flex justify-between py-2">
                                 <span class="numero">{{ data(a.data) }}</span>
                                 <Tag :value="a.presente ? 'Presente' : 'Falta'" :severity="a.presente ? 'success' : 'danger'" />
@@ -236,6 +240,11 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                         </ul>
                     </section>
                 </div>
+            </TabPanel>
+
+            <!-- Participantes: alunos com o grupo, como no Moodle (dados do SIGAA); a equipe está no topo -->
+            <TabPanel value="participantes">
+                <ListaParticipantes v-bind="participantes" />
             </TabPanel>
 
             <!-- Plano de curso -->
@@ -261,3 +270,16 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
         </TabPanels>
     </Tabs>
 </template>
+
+<style scoped>
+.link-texto {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ava-marca-texto);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+</style>

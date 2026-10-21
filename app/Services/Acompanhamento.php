@@ -40,7 +40,7 @@ class Acompanhamento
         );
     }
 
-    /** Situação do aluno numa turma: entregas, frequência e média parcial. */
+    /** Situação do aluno numa turma: entregas, frequência e notas registradas. */
     public function resumoAluno(array $turma, string $matricula): array
     {
         $atividades = $this->atividadesComSituacao($turma['id'], $matricula);
@@ -52,14 +52,13 @@ class Acompanhamento
         $percentual = $registradas ? (int) round(100 * ($registradas - $faltas) / $registradas) : 100;
         $maxFaltas = (int) floor($freq['aulas_previstas'] * (100 - $turma['frequencia_minima']) / 100);
 
+        // Só as notas como estão registradas no SIGAA. Média, reposição e final são consolidadas lá, pelo professor.
         $avaliacoes = collect($this->sigaa->avaliacoes($turma['id'], $matricula));
-        $notas = $avaliacoes->where('tipo', 'regular')->pluck('resultado.nota')->filter(fn ($n) => $n !== null)->values()->all();
-
-        // A reposição substitui a menor nota regular, quando é maior. A final não entra na média parcial.
-        $reposicao = $avaliacoes->firstWhere('tipo', 'reposicao')['resultado']['nota'] ?? null;
-        if ($reposicao !== null && $notas && $reposicao > min($notas)) {
-            $notas[array_search(min($notas), $notas, true)] = $reposicao;
-        }
+        $notas = $avaliacoes
+            ->filter(fn ($av) => ($av['resultado']['nota'] ?? null) !== null)
+            ->map(fn ($av) => ['avaliacao' => $av['nome'], 'tipo' => $av['tipo'], 'nota' => (float) $av['resultado']['nota']])
+            ->values()
+            ->all();
 
         $encontros = array_filter($atividades, fn ($a) => $a['tipo'] === 'encontro' && $a['presenca'] !== null);
 
@@ -72,8 +71,8 @@ class Acompanhamento
             'presencas' => $registradas - $faltas,
             'faltas' => $faltas,
             'faltas_restantes' => max(0, $maxFaltas - $faltas),
-            'media_parcial' => $notas ? round(array_sum($notas) / count($notas), 1) : null,
-            'avaliacoes_com_nota' => count($notas),
+            'notas' => $notas,
+            'avaliacoes_com_nota' => count(array_filter($notas, fn ($n) => $n['tipo'] === 'regular')),
             'avaliacoes_regulares' => $avaliacoes->where('tipo', 'regular')->count(),
             // Aulas on-line e encontros com lista de presença registrada.
             'encontros_registrados' => count($encontros),
@@ -81,16 +80,22 @@ class Acompanhamento
         ];
     }
 
+    /** Notas registradas no SIGAA abaixo do limite, uma a uma (o AVA não calcula média). */
+    private function notasAbaixo(array $resumo, float $limite, float $piso = 0): array
+    {
+        return array_values(array_filter($resumo['notas'], fn ($n) => $n['nota'] < $limite && $n['nota'] >= $piso));
+    }
+
     /** risco | atencao | em_dia — critérios do curso, ajustáveis no painel de administração */
     public function nivel(array $turma, array $resumo): string
     {
         $oferta = $turma['oferta'] ?? app(Ofertas::class)->doCurso($turma['curso']);
 
-        if ($resumo['faltas_restantes'] <= 1 || ($resumo['media_parcial'] !== null && $resumo['media_parcial'] < 5)) {
+        if ($resumo['faltas_restantes'] <= 1 || $this->notasAbaixo($resumo, 5)) {
             return 'risco';
         }
         if ($resumo['frequencia'] < $oferta['atencao_frequencia'] || $resumo['atrasadas'] >= $oferta['atencao_atrasadas']
-            || ($resumo['media_parcial'] !== null && $resumo['media_parcial'] < $turma['media_aprovacao'])) {
+            || $this->notasAbaixo($resumo, $turma['media_aprovacao'])) {
             return 'atencao';
         }
 
@@ -101,13 +106,13 @@ class Acompanhamento
     public function motivos(array $turma, array $resumo): array
     {
         $oferta = $turma['oferta'] ?? app(Ofertas::class)->doCurso($turma['curso']);
-        $media = $resumo['media_parcial'];
         $nota = fn ($n) => number_format($n, 1, ',', '');
+        $frase = fn ($n, $ref) => "nota {$nota($n['nota'])} na ".mb_strtolower($n['avaliacao']).", abaixo de {$ref}";
 
         return array_values(array_filter([
             $resumo['faltas_restantes'] <= 1 ? ($resumo['faltas_restantes'] === 0 ? 'no limite de faltas' : 'só 1 falta antes do limite') : null,
-            $media !== null && $media < 5 ? "média {$nota($media)}, abaixo de 5" : null,
-            $media !== null && $media >= 5 && $media < $turma['media_aprovacao'] ? "média {$nota($media)}, abaixo de {$nota($turma['media_aprovacao'])}" : null,
+            ...array_map(fn ($n) => $frase($n, '5'), $this->notasAbaixo($resumo, 5)),
+            ...array_map(fn ($n) => $frase($n, $nota($turma['media_aprovacao'])), $this->notasAbaixo($resumo, $turma['media_aprovacao'], 5)),
             $resumo['faltas_restantes'] > 1 && $resumo['frequencia'] < $oferta['atencao_frequencia'] ? "frequência {$resumo['frequencia']}%, abaixo de {$oferta['atencao_frequencia']}%" : null,
             $resumo['atrasadas'] >= $oferta['atencao_atrasadas'] ? ($resumo['atrasadas'] === 1 ? '1 entrega atrasada' : "{$resumo['atrasadas']} entregas atrasadas") : null,
         ]));

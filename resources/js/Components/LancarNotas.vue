@@ -4,9 +4,8 @@ import { useForm } from '@inertiajs/vue3';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
-import Message from 'primevue/message';
 import Select from 'primevue/select';
-import { nota, plural, tipoAvaliacao } from '@/formato';
+import { hora, nota, plural, tipoAvaliacao } from '@/formato';
 
 // O AVA só envia as notas ao SIGAA. Publicação, consolidação e média ficam a cargo do SIGAA.
 const props = defineProps({
@@ -19,7 +18,11 @@ const props = defineProps({
 
 const avaliacaoId = ref(props.avaliacoes.find((a) => a.tipo === 'regular' && props.alunos.some((al) => !a.notas[al.matricula]))?.id ?? props.avaliacoes[0]?.id);
 const avaliacao = computed(() => props.avaliacoes.find((a) => a.id === avaliacaoId.value));
-const opcoes = computed(() => props.avaliacoes.map((a) => ({ id: a.id, rotulo: tipoAvaliacao[a.tipo] ? `${a.nome} (${tipoAvaliacao[a.tipo].toLowerCase()})` : a.nome })));
+// "Reposição (reposição)" não: o tipo só aparece quando o nome não o diz.
+const opcoes = computed(() => props.avaliacoes.map((a) => {
+    const tipo = tipoAvaliacao[a.tipo];
+    return { id: a.id, rotulo: tipo && !a.nome.toLowerCase().includes(tipo.toLowerCase()) ? `${a.nome} (${tipo.toLowerCase()})` : a.nome };
+}));
 const linhas = computed(() => [...props.alunos].sort((x, y) => x.nome.localeCompare(y.nome)));
 const noSigaa = (m) => avaliacao.value?.notas[m]?.nota ?? null;
 
@@ -29,35 +32,76 @@ const reiniciar = () => {
     Object.keys(rascunho).forEach((k) => delete rascunho[k]);
     props.alunos.forEach((a) => (rascunho[a.matricula] = noSigaa(a.matricula)));
 };
-watch(avaliacaoId, reiniciar, { immediate: true });
+watch(avaliacaoId, () => {
+    reiniciar();
+    envio.value = null;
+}, { immediate: true });
 watch(() => props.avaliacoes, reiniciar); // depois do envio, vêm as notas que o SIGAA registrou
 
-const alteradas = computed(() => linhas.value.filter((a) => rascunho[a.matricula] !== null && rascunho[a.matricula] !== undefined && rascunho[a.matricula] !== noSigaa(a.matricula)));
-const registradas = computed(() => linhas.value.filter((a) => noSigaa(a.matricula) !== null).length);
-
-const trocar = (id) => {
-    // Não perde digitação sem avisar.
-    if (alteradas.value.length && !window.confirm(`Há ${plural(alteradas.value.length, 'nota não enviada', 'notas não enviadas')}. Trocar de avaliação e descartar?`)) return;
-    avaliacaoId.value = id;
+// O InputNumber escreve aria-valuenow="null" no campo vazio (ARIA inválido); sem valor, o atributo sai.
+const vSemValorNulo = {
+    mounted: (el) => el.querySelector('input[aria-valuenow="null"]')?.removeAttribute('aria-valuenow'),
+    updated: (el) => el.querySelector('input[aria-valuenow="null"]')?.removeAttribute('aria-valuenow'),
 };
 
-// Enter leva ao próximo aluno, como numa planilha.
+const vazio = (v) => v === null || v === undefined;
+// Sem ajuste automático: 11 não vira 10. A nota fora da faixa fica marcada e trava o envio.
+const foraDaFaixa = (m) => !vazio(rascunho[m]) && (rascunho[m] < 0 || rascunho[m] > 10);
+const alteradas = computed(() => linhas.value.filter((a) => !vazio(rascunho[a.matricula]) && rascunho[a.matricula] !== noSigaa(a.matricula)));
+const invalidas = computed(() => alteradas.value.filter((a) => foraDaFaixa(a.matricula)));
+const registradas = computed(() => linhas.value.filter((a) => noSigaa(a.matricula) !== null).length);
+const semNotaDepois = computed(() => linhas.value.filter((a) => noSigaa(a.matricula) === null && !alteradas.value.includes(a)).length);
+
+// Troca de avaliação com rascunho aberto pede confirmação no próprio AVA, não no confirm do navegador.
+const trocaPendente = ref(null);
+const trocar = (id) => {
+    if (alteradas.value.length) trocaPendente.value = id;
+    else avaliacaoId.value = id;
+};
+const confirmarTroca = () => {
+    avaliacaoId.value = trocaPendente.value;
+    trocaPendente.value = null;
+};
+
+// Enter leva ao próximo aluno, como numa planilha; o campo fica no meio da tela, longe da barra fixa.
+const focar = (el) => {
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+};
 const proximo = async (i) => {
     await nextTick();
-    document.getElementById(`nota-${i + 1}`)?.focus();
+    focar(document.getElementById(`nota-${i + 1}`));
 };
 
 const confirmar = ref(false);
+const envio = ref(null); // { quando, matriculas }: comprovante na tela depois do envio
 const form = useForm({ avaliacao_id: null, notas: [] });
 const enviar = () => {
+    const matriculas = alteradas.value.map((a) => a.matricula);
     form.avaliacao_id = avaliacaoId.value;
     form.notas = alteradas.value.map((a) => ({ matricula: a.matricula, nota: rascunho[a.matricula] }));
-    form.post(`/turmas/${props.turmaId}/notas`, { preserveScroll: true, onSuccess: () => (confirmar.value = false) });
+    form.post(`/turmas/${props.turmaId}/notas`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            confirmar.value = false;
+            envio.value = { quando: new Date().toISOString(), matriculas };
+        },
+        // O erro aparece na linha do aluno; o diálogo fecha para a lista ficar à vista.
+        onError: async () => {
+            confirmar.value = false;
+            await nextTick();
+            const i = linhas.value.findIndex((a) => erroDe(a.matricula));
+            focar(document.getElementById(`nota-${i}`));
+        },
+    });
 };
 const erroDe = (matricula) => {
+    if (foraDaFaixa(matricula)) return 'A nota vai de 0 a 10.';
     const i = form.notas.findIndex((n) => n.matricula === matricula);
     return i >= 0 ? form.errors[`notas.${i}.nota`] ?? form.errors[`notas.${i}.matricula`] : null;
 };
+const registradaAgora = (m) => envio.value?.matriculas.includes(m) && rascunho[m] === noSigaa(m);
 </script>
 
 <template>
@@ -70,8 +114,15 @@ const erroDe = (matricula) => {
             <p class="text-sm texto-2 pb-2 max-w-prose">{{ avaliacao?.composicao }} · <span class="numero">{{ registradas }} de {{ linhas.length }}</span> com nota no SIGAA</p>
         </div>
 
-        <Message v-if="!podeLancar" severity="info">Só o {{ rotuloResponsavel.toLowerCase() }} envia notas ao SIGAA. Aqui você vê as notas que já estão registradas lá.</Message>
+        <!-- Informação estática: sem role="alert", para o leitor de tela não interromper a cada carregamento. -->
+        <p v-if="!podeLancar" class="aviso-info text-sm"><i class="pi pi-info-circle" aria-hidden="true" /> Só o {{ rotuloResponsavel.toLowerCase() }} envia notas ao SIGAA. Aqui você vê as notas que já estão registradas lá.</p>
         <p v-else class="text-xs texto-3 max-w-prose">Digite as notas (Enter passa para o próximo aluno) e envie todas de uma vez ao SIGAA. A consolidação continua sendo feita por você, no SIGAA.</p>
+
+        <!-- Comprovante do envio: fica na tela até trocar de avaliação. -->
+        <p v-if="envio" class="aviso-ok text-sm" role="status">
+            <i class="pi pi-check-circle" aria-hidden="true" />
+            <span><b>{{ plural(envio.matriculas.length, 'nota registrada', 'notas registradas') }} no SIGAA</b> às <span class="numero">{{ hora(envio.quando) }}</span> · {{ avaliacao?.nome }}. As linhas estão marcadas abaixo.</span>
+        </p>
 
         <div class="painel overflow-x-auto">
             <table class="w-full text-sm">
@@ -79,7 +130,7 @@ const erroDe = (matricula) => {
                 <thead class="text-xs texto-3 text-left">
                     <tr class="border-b border-[var(--ava-borda)]">
                         <th scope="col" class="py-2.5 px-4 font-medium">Aluno</th>
-                        <th scope="col" class="py-2.5 px-4 font-medium w-40">Nota (0 a 10)</th>
+                        <th scope="col" class="py-2.5 px-4 font-medium w-48">Nota (0 a 10)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -91,18 +142,19 @@ const erroDe = (matricula) => {
                                 v-model="rascunho[a.matricula]"
                                 :input-id="`nota-${i}`"
                                 :aria-label="`Nota de ${a.nome}`"
-                                :min="0"
-                                :max="10"
+                                :aria-describedby="erroDe(a.matricula) ? `erro-nota-${i}` : registradaAgora(a.matricula) ? `ok-nota-${i}` : undefined"
                                 :min-fraction-digits="1"
                                 :max-fraction-digits="1"
                                 locale="pt-BR"
                                 size="small"
                                 fluid
                                 :invalid="!!erroDe(a.matricula)"
+                                v-sem-valor-nulo
                                 @keydown.enter.prevent="proximo(i)"
                             />
                             <span v-else class="numero font-semibold">{{ nota(noSigaa(a.matricula)) }}</span>
-                            <span v-if="erroDe(a.matricula)" class="mt-1 block text-xs text-[var(--ava-perigo)]">{{ erroDe(a.matricula) }}</span>
+                            <span v-if="erroDe(a.matricula)" :id="`erro-nota-${i}`" class="mt-1 block text-xs text-[var(--ava-perigo)]">{{ erroDe(a.matricula) }}</span>
+                            <span v-else-if="registradaAgora(a.matricula)" :id="`ok-nota-${i}`" class="mt-1 block text-xs text-[var(--ava-sucesso)]"><i class="pi pi-check text-[0.7rem]" aria-hidden="true" /> registrada agora</span>
                         </td>
                     </tr>
                 </tbody>
@@ -111,11 +163,15 @@ const erroDe = (matricula) => {
 
         <!-- Barra de envio: aparece só quando há algo digitado. -->
         <div v-if="podeLancar && alteradas.length" class="sticky bottom-20 lg:bottom-4 z-10 painel flex flex-wrap items-center gap-3 p-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]" role="region" aria-label="Notas por enviar">
-            <span class="flex-1 text-sm" aria-live="polite"><b class="numero">{{ plural(alteradas.length, 'nota digitada', 'notas digitadas') }}</b>, ainda não enviadas ao SIGAA</span>
+            <span class="flex-1 text-sm" aria-live="polite">
+                <template v-if="invalidas.length"><b class="numero text-[var(--ava-perigo)]">{{ plural(invalidas.length, 'nota fora de 0 a 10', 'notas fora de 0 a 10') }}</b>. Corrija antes de enviar.</template>
+                <template v-else><b class="numero">{{ plural(alteradas.length, 'nota digitada', 'notas digitadas') }}</b>, ainda não enviadas ao SIGAA</template>
+            </span>
             <Button label="Descartar" text severity="secondary" size="small" @click="reiniciar" />
-            <Button :label="`Enviar ${plural(alteradas.length, 'nota', 'notas')} ao SIGAA`" size="small" @click="confirmar = true" />
+            <Button :label="`Enviar ${plural(alteradas.length, 'nota', 'notas')} ao SIGAA`" size="small" :disabled="invalidas.length > 0" @click="confirmar = true" />
         </div>
 
+        <!-- O foco abre em "Voltar": dois Enter seguidos não gravam no SIGAA. -->
         <Dialog v-model:visible="confirmar" modal :header="`Enviar ao SIGAA · ${avaliacao?.nome}`" class="w-[min(28rem,calc(100vw-2rem))]">
             <p class="text-sm texto-2 mb-3">Confira antes de enviar.</p>
             <ul class="divisoria text-sm max-h-72 overflow-y-auto">
@@ -126,11 +182,37 @@ const erroDe = (matricula) => {
                     </span>
                 </li>
             </ul>
-            <Message v-if="Object.keys(form.errors).length" severity="error" size="small" class="mt-3">Algumas notas não foram aceitas. Corrija as marcadas em vermelho na lista.</Message>
+            <p v-if="semNotaDepois" class="text-xs texto-2 mt-3">{{ semNotaDepois === 1 ? '1 aluno continua' : `${semNotaDepois} alunos continuam` }} sem nota nesta avaliação.</p>
             <div class="flex justify-end gap-2 mt-4">
-                <Button label="Voltar" text severity="secondary" @click="confirmar = false" />
-                <Button :label="`Confirmar e enviar ${plural(alteradas.length, 'nota', 'notas')}`" :loading="form.processing" autofocus @click="enviar" />
+                <Button label="Voltar" text severity="secondary" autofocus @click="confirmar = false" />
+                <Button :label="`Confirmar e enviar ${plural(alteradas.length, 'nota', 'notas')}`" :loading="form.processing" @click="enviar" />
+            </div>
+        </Dialog>
+
+        <Dialog :visible="trocaPendente !== null" modal header="Trocar de avaliação?" class="w-[min(26rem,calc(100vw-2rem))]" @update:visible="(v) => !v && (trocaPendente = null)">
+            <p class="text-sm texto-2">{{ alteradas.length === 1 ? 'Há 1 nota digitada que ainda não foi enviada' : `Há ${alteradas.length} notas digitadas que ainda não foram enviadas` }} ao SIGAA. Se trocar de avaliação, elas serão descartadas.</p>
+            <div class="flex justify-end gap-2 mt-4">
+                <Button label="Continuar nesta avaliação" text severity="secondary" autofocus @click="trocaPendente = null" />
+                <Button label="Descartar e trocar" severity="secondary" outlined @click="confirmarTroca" />
             </div>
         </Dialog>
     </div>
 </template>
+
+<style scoped>
+.aviso-info,
+.aviso-ok {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    max-width: 65ch;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--ava-borda);
+    border-radius: 0.5rem;
+    background: var(--ava-suave);
+    color: var(--ava-texto-2);
+}
+.aviso-ok i {
+    color: var(--ava-sucesso);
+}
+</style>

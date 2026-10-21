@@ -48,8 +48,17 @@
     --ava-borda: var(--ava-texto);
 }
 
+/* Foco nunca embaixo do que é fixo (WCAG 2.4.11): no celular, cabeçalho em cima e menu + barra de envio embaixo. */
 html {
     background: var(--ava-fundo);
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 10rem;
+}
+@media (min-width: 1024px) {
+    html {
+        scroll-padding-top: 1rem;
+        scroll-padding-bottom: 6rem;
+    }
 }
 body {
     background: var(--ava-fundo);
@@ -136,4 +145,11 @@ h3 {
     .painel {
         break-inside: avoid;
     }
+}
+
+/* Toast de sucesso: o verde padrão do PrimeVue fica em 3,15:1 sobre o fundo do toast; usa o token de sucesso. */
+.p-toast-message-success .p-toast-summary,
+.p-toast-message-success .p-toast-detail,
+.p-toast-message-success .p-toast-message-icon {
+    color: var(--ava-sucesso);
 }

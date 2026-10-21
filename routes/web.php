@@ -12,6 +12,7 @@ use App\Http\Controllers\Docente\TurmaController;
 use App\Http\Controllers\EntrarController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\ParticipantesController;
 use App\Http\Controllers\SalaDeAulaController;
 use App\Http\Middleware\Administrador;
 use App\Http\Middleware\Autenticado;
@@ -25,6 +26,7 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::get('/', InicioController::class)->name('inicio');
 
     Route::get('/disciplinas/{turma}', [DisciplinaController::class, 'show'])->name('disciplina');
+    Route::get('/disciplinas/{turma}/participantes', [ParticipantesController::class, 'show'])->name('participantes');
     Route::get('/disciplinas/{turma}/aulas/{topico}', [SalaDeAulaController::class, 'show'])->name('sala');
     Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->name('forum.store');
 

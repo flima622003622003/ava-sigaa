@@ -14,7 +14,8 @@ import BotaoLink from '@/Components/BotaoLink.vue';
 import ConversaEquipe from '@/Components/ConversaEquipe.vue';
 import EncontrosTurma from '@/Components/EncontrosTurma.vue';
 import LancarNotas from '@/Components/LancarNotas.vue';
-import { nivelTag, nota, plural, relativo } from '@/formato';
+import Pessoa from '@/Components/Pessoa.vue';
+import { nivelTag, nota, plural, relativo, tipoAvaliacao } from '@/formato';
 
 const props = defineProps({
     turma: Object,
@@ -28,15 +29,28 @@ const props = defineProps({
     topicos: Array,
     encontros: Array,
     mensagens: Array,
+    participantes: Object, // aqui só a equipe, mostrada no topo; a lista de alunos é a aba Alunos
 });
 
+// Mesma lógica da disciplina: situação dos alunos, o que acontece nas aulas, o que registrar e, por fim, a conversa interna.
+const secoes = computed(() => [
+    { valor: 'acompanhamento', rotulo: 'Alunos' },
+    { valor: 'duvidas', rotulo: props.duvidas.length ? `Dúvidas (${props.duvidas.length})` : 'Dúvidas' },
+    { valor: 'presenca', rotulo: 'Presença' },
+    { valor: 'notas', rotulo: 'Notas' },
+    { valor: 'equipe', rotulo: 'Conversa da equipe' },
+]);
 const aba = ref('acompanhamento');
 const abas = ref(null);
+// A pendência leva à aba e põe o foco no painel aberto, para o leitor de tela saber onde está.
 const irPara = async (nome) => {
     aba.value = nome;
     await nextTick();
+    const painel = [...(abas.value?.$el?.querySelectorAll('[role="tabpanel"]') ?? [])].find((el) => el.offsetParent);
     abas.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    painel?.focus({ preventScroll: true });
 };
+const notasCurtas = (a) => a.resumo.notas.map((n) => `${n.tipo === 'regular' ? n.avaliacao.split(' ')[0] : tipoAvaliacao[n.tipo]} ${nota(n.nota)}`).join(' · ');
 
 // Sem polo fixo, quem vê a turma toda pode filtrar por polo.
 const poloFiltro = ref(null);
@@ -46,20 +60,26 @@ const atual = computed(() => props.topicos.find((t) => new Date(t.inicio) <= new
 const prazoResposta = computed(() => props.turma.oferta.prazo_resposta_horas);
 const foraDoPrazo = (d) => Date.now() - new Date(d.publicado_em) > prazoResposta.value * 3600e3;
 const respondeDuvidas = computed(() => ['regente', 'mediador', 'monitoria', 'interprete'].includes(props.papel));
-const equipe = computed(() => props.turma.docentes);
 
 // Pendências do papel de quem vê: o topo responde "o que eu faço agora" (DESIGN.md, Regra do Agora Primeiro).
 const atencao = computed(() => alunosVisiveis.value.filter((a) => a.nivel !== 'em_dia').length);
 const proximaAvaliacao = computed(() => props.avaliacoes.find((a) => a.tipo === 'regular' && alunosVisiveis.value.some((al) => !a.notas[al.matricula])));
 const notasPorLancar = computed(() => (proximaAvaliacao.value ? alunosVisiveis.value.filter((al) => !proximaAvaliacao.value.notas[al.matricula]).length : 0));
-const semPresenca = computed(() => props.encontros.filter((e) => new Date(e.prazo) <= new Date() && !Object.keys(e.presencas ?? {}).length).length);
+const semPresenca = computed(() => props.encontros.filter((e) => new Date(e.prazo) <= new Date() && !alunosVisiveis.value.some((a) => a.matricula in (e.presencas ?? {}))).length);
 const duvidasAtrasadas = computed(() => props.duvidas.filter(foraDoPrazo).length);
+// Quem não responde dúvidas só acompanha a fila: informação neutra, nunca em vermelho.
 const pendencias = computed(() => [
-    { aba: 'acompanhamento', icone: 'pi pi-user', n: atencao.value, texto: atencao.value === 1 ? 'aluno precisa de atenção' : 'alunos precisam de atenção', detalhe: atencao.value ? 'veja o motivo de cada um' : 'todos em dia' },
-    props.pode.lancar_notas && { aba: 'notas', icone: 'pi pi-pencil', n: notasPorLancar.value, texto: notasPorLancar.value === 1 ? 'nota por lançar' : 'notas por lançar', detalhe: proximaAvaliacao.value?.nome ?? 'todas lançadas' },
-    props.pode.registrar_presenca && { aba: 'presenca', icone: 'pi pi-check-square', n: semPresenca.value, texto: semPresenca.value === 1 ? 'presença por registrar' : 'presenças por registrar', detalhe: 'aulas on-line e encontros já realizados' },
-    { aba: 'duvidas', icone: 'pi pi-comments', n: props.duvidas.length, texto: props.duvidas.length === 1 ? 'dúvida sem resposta' : 'dúvidas sem resposta', detalhe: duvidasAtrasadas.value ? `${duvidasAtrasadas.value} fora do prazo de ${prazoResposta.value} h` : `meta: responder em até ${prazoResposta.value} h` },
+    { aba: 'acompanhamento', icone: 'pi pi-user', n: atencao.value, texto: atencao.value === 1 ? 'aluno precisa de atenção' : 'alunos precisam de atenção', detalhe: 'veja o motivo de cada um', emDia: 'todos os alunos em dia', alerta: true },
+    props.pode.lancar_notas && { aba: 'notas', icone: 'pi pi-pencil', n: notasPorLancar.value, texto: notasPorLancar.value === 1 ? 'nota por lançar' : 'notas por lançar', detalhe: proximaAvaliacao.value?.nome, emDia: 'notas lançadas' },
+    props.pode.registrar_presenca && { aba: 'presenca', icone: 'pi pi-check-square', n: semPresenca.value, texto: semPresenca.value === 1 ? 'presença por registrar' : 'presenças por registrar', detalhe: 'aulas on-line e encontros já realizados', emDia: 'presenças registradas' },
+    respondeDuvidas.value
+        ? { aba: 'duvidas', icone: 'pi pi-comments', n: props.duvidas.length, texto: props.duvidas.length === 1 ? 'dúvida sem resposta' : 'dúvidas sem resposta', detalhe: duvidasAtrasadas.value ? `${duvidasAtrasadas.value} fora do prazo de ${prazoResposta.value} h` : `meta: responder em até ${prazoResposta.value} h`, emDia: 'nenhuma dúvida esperando', alerta: duvidasAtrasadas.value > 0 }
+        : { aba: 'duvidas', icone: 'pi pi-comments', n: props.duvidas.length, texto: props.duvidas.length === 1 ? 'dúvida aguardando a mediação' : 'dúvidas aguardando a mediação', detalhe: 'você acompanha; quem responde é a mediação e o professor', emDia: 'nenhuma dúvida esperando' },
 ].filter(Boolean));
+// Zerado não ocupa célula: vai para uma linha "Em dia".
+const ativas = computed(() => pendencias.value.filter((p) => p.n));
+const emDia = computed(() => pendencias.value.filter((p) => !p.n));
+const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 </script>
 
 <template>
@@ -74,26 +94,34 @@ const pendencias = computed(() => [
                 <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }}</span> · {{ turma.oferta.curso_nome }}<template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
             </p>
             <p class="text-sm texto-2">Você atua como <b class="font-medium">{{ papel_rotulo.toLowerCase() }}</b><template v-if="polo"> do polo {{ polo }} · {{ plural(alunos.length, 'aluno', 'alunos') }}</template><template v-else> · {{ plural(alunos.length, 'aluno', 'alunos') }}</template></p>
+            <ul class="flex flex-wrap gap-x-5 gap-y-2 pt-2" aria-label="Equipe da turma">
+                <li v-for="p in participantes.equipe" :key="p.login"><Pessoa :nome="p.nome" :papel="p.papel" :rotulo="p.polo ? `${p.papel_rotulo} · polo ${p.polo}` : p.papel_rotulo" /></li>
+            </ul>
         </div>
         <BotaoLink v-if="papel === 'regente'" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="pi pi-external-link" icon-pos="right" size="small" severity="secondary" outlined />
     </header>
 
     <!-- Divisórias de 1px pela própria grade (gap sobre o fundo da borda), em qualquer número de colunas. -->
-    <section class="painel mb-6 grid grid-cols-2 gap-px overflow-hidden !bg-[var(--ava-borda)]" :class="pendencias.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'" aria-label="Pendências">
-        <button
-            v-for="(p, i) in pendencias"
-            :key="p.aba"
-            type="button"
-            class="pendencia"
-            :class="{ 'col-span-2 lg:col-span-1': pendencias.length % 2 && i === pendencias.length - 1 }"
-            @click="irPara(p.aba)"
-        >
-            <i :class="p.icone" class="texto-3 mt-1" aria-hidden="true" />
-            <span class="min-w-0">
-                <span class="block leading-snug"><b class="numero text-xl" :class="{ 'text-[var(--ava-perigo)]': p.aba === 'acompanhamento' && p.n }">{{ p.n }}</b> <span class="text-sm">{{ p.texto }}</span></span>
-                <span class="block text-xs texto-3" :class="{ '!text-[var(--ava-perigo)]': p.aba === 'duvidas' && duvidasAtrasadas }">{{ p.detalhe }}<span class="sr-only">. Abre a aba correspondente.</span></span>
-            </span>
-        </button>
+    <section class="mb-6" aria-label="Pendências">
+        <div v-if="ativas.length" class="painel grid grid-cols-2 gap-px overflow-hidden !bg-[var(--ava-borda)]" :class="colunasLg[ativas.length]">
+            <button
+                v-for="(p, i) in ativas"
+                :key="p.aba"
+                type="button"
+                class="pendencia"
+                :class="{ 'col-span-2 lg:col-span-1': ativas.length % 2 && i === ativas.length - 1 }"
+                @click="irPara(p.aba)"
+            >
+                <i :class="p.icone" class="texto-3 mt-1" aria-hidden="true" />
+                <span class="min-w-0">
+                    <span class="block leading-snug"><b class="numero text-xl" :class="{ 'text-[var(--ava-perigo)]': p.alerta && p.aba === 'acompanhamento' }">{{ p.n }}</b> <span class="text-sm">{{ p.texto }}</span></span>
+                    <span v-if="p.detalhe" class="block text-xs texto-3" :class="{ '!text-[var(--ava-perigo)]': p.alerta && p.aba === 'duvidas' }">{{ p.detalhe }}<span class="sr-only">. Abre a aba correspondente.</span></span>
+                </span>
+            </button>
+        </div>
+        <p v-if="emDia.length" class="text-xs texto-2" :class="{ 'mt-2': ativas.length }">
+            <i class="pi pi-check-circle text-[var(--ava-sucesso)] mr-1" aria-hidden="true" />Em dia: {{ emDia.map((p) => p.emDia).join(' · ') }}
+        </p>
     </section>
 
     <div v-if="turma.polos.length && !polo" class="flex flex-wrap items-center gap-3 mb-4">
@@ -102,13 +130,19 @@ const pendencias = computed(() => [
         <span class="text-xs texto-3">{{ alunosVisiveis.length }} de {{ alunos.length }} alunos</span>
     </div>
 
-    <Tabs ref="abas" v-model:value="aba" scrollable class="scroll-mt-4">
-        <TabList>
+    <!-- Celular: seis abas não cabem; um seletor mostra todas as seções sem cortar nenhuma. -->
+    <div class="md:hidden mb-3 grid gap-1">
+        <label for="secao" class="text-sm font-medium texto-2">Seção</label>
+        <Select input-id="secao" v-model="aba" :options="secoes" option-label="rotulo" option-value="valor" fluid />
+    </div>
+
+    <Tabs ref="abas" v-model:value="aba" scrollable>
+        <TabList class="max-md:!hidden">
             <Tab value="acompanhamento">Alunos</Tab>
-            <Tab value="notas">Notas</Tab>
+            <Tab value="duvidas">Dúvidas <Tag v-if="duvidas.length" :value="duvidas.length" :severity="respondeDuvidas ? 'warn' : 'secondary'" class="ml-1" /></Tab>
             <Tab value="presenca">Presença</Tab>
-            <Tab value="duvidas">Dúvidas <Tag v-if="duvidas.length" :value="duvidas.length" severity="warn" class="ml-1" /></Tab>
-            <Tab value="equipe">Equipe</Tab>
+            <Tab value="notas">Notas</Tab>
+            <Tab value="equipe">Conversa da equipe</Tab>
         </TabList>
         <TabPanels class="!px-0 !bg-transparent">
             <TabPanel value="acompanhamento">
@@ -133,8 +167,11 @@ const pendencias = computed(() => [
                         <Column header="Aulas on-line" sort-field="resumo.encontros_presente" sortable>
                             <template #body="{ data: a }"><span class="numero">{{ a.resumo.encontros_registrados ? `${a.resumo.encontros_presente} de ${a.resumo.encontros_registrados}` : '–' }}</span></template>
                         </Column>
-                        <Column header="Média parcial" sort-field="resumo.media_parcial" sortable>
-                            <template #body="{ data: a }"><span class="numero font-semibold">{{ nota(a.resumo.media_parcial) }}</span></template>
+                        <Column header="Notas no SIGAA" sort-field="resumo.avaliacoes_com_nota" sortable>
+                            <template #body="{ data: a }">
+                                <span class="numero">{{ a.resumo.notas.length ? notasCurtas(a) : '–' }}</span>
+                                <div class="text-xs texto-3">{{ a.resumo.avaliacoes_com_nota }} de {{ a.resumo.avaliacoes_regulares }} avaliações</div>
+                            </template>
                         </Column>
                     </DataTable>
                 </div>
@@ -143,22 +180,23 @@ const pendencias = computed(() => [
                 <ul class="painel divisoria md:hidden" aria-label="Alunos">
                     <li v-for="a in alunosVisiveis" :key="a.matricula" class="px-4 py-3 space-y-1.5">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0"><div class="font-medium">{{ a.nome }}</div><div v-if="a.polo && !polo" class="text-xs texto-3">{{ a.polo }}</div></div>
+                            <div class="min-w-0"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template></div></div>
                             <Tag :value="nivelTag[a.nivel].rotulo" :severity="nivelTag[a.nivel].severidade" class="shrink-0" />
                         </div>
                         <p v-if="a.motivos.length" class="text-xs texto-2">{{ a.motivos.join('; ') }}</p>
-                        <dl class="grid grid-cols-3 gap-2 text-xs">
+                        <dl class="grid grid-cols-2 gap-2 text-xs">
                             <div><dt class="texto-3">Entregas</dt><dd class="numero font-medium">{{ a.resumo.entregues }} de {{ a.resumo.total }}</dd></div>
                             <div><dt class="texto-3">Frequência</dt><dd class="numero font-medium">{{ a.resumo.frequencia }}%</dd></div>
-                            <div><dt class="texto-3">Média</dt><dd class="numero font-medium">{{ nota(a.resumo.media_parcial) }}</dd></div>
+                            <div><dt class="texto-3">Aulas on-line</dt><dd class="numero font-medium">{{ a.resumo.encontros_registrados ? `${a.resumo.encontros_presente} de ${a.resumo.encontros_registrados}` : '–' }}</dd></div>
+                            <div><dt class="texto-3">Notas no SIGAA</dt><dd class="numero font-medium">{{ a.resumo.notas.length ? notasCurtas(a) : '–' }}</dd></div>
                         </dl>
                     </li>
                 </ul>
 
                 <p class="mt-3 text-xs texto-3 max-w-prose">
-                    Tudo calculado a partir do SIGAA: entregas, diário de frequência e notas lançadas; a média parcial já considera a reposição.
-                    <b class="font-medium">Risco</b>: no limite de faltas ou média abaixo de 5.
-                    <b class="font-medium">Atenção</b>: frequência abaixo de {{ turma.oferta.atencao_frequencia }}%, {{ turma.oferta.atencao_atrasadas }} ou mais entregas atrasadas, ou média abaixo de {{ nota(turma.media_aprovacao) }}.
+                    Tudo lido do SIGAA: entregas, diário de frequência e notas como estão registradas. O AVA não calcula média; a consolidação é feita no SIGAA.
+                    <b class="font-medium">Risco</b>: no limite de faltas ou alguma nota registrada abaixo de 5.
+                    <b class="font-medium">Atenção</b>: frequência abaixo de {{ turma.oferta.atencao_frequencia }}%, {{ turma.oferta.atencao_atrasadas }} ou mais entregas atrasadas, ou alguma nota registrada abaixo de {{ nota(turma.media_aprovacao) }}.
                 </p>
             </TabPanel>
 
@@ -197,7 +235,7 @@ const pendencias = computed(() => [
             </TabPanel>
 
             <TabPanel value="equipe">
-                <ConversaEquipe :mensagens="mensagens" :equipe="equipe" :acao="`/turmas/${turma.id}/equipe`" />
+                <ConversaEquipe :mensagens="mensagens" :acao="`/turmas/${turma.id}/equipe`" />
             </TabPanel>
         </TabPanels>
     </Tabs>
@@ -218,6 +256,10 @@ const pendencias = computed(() => [
 }
 .pendencia:hover {
     background: var(--ava-suave);
+}
+/* Sobre o fundo suave, o texto 3 cai abaixo de 4,5:1; no hover ele sobe para o texto 2. */
+.pendencia:hover .texto-3 {
+    color: var(--ava-texto-2);
 }
 .pendencia:focus-visible {
     outline-offset: -2px;

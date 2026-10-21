@@ -58,7 +58,7 @@ defineProps({
     padding: 0.25rem 0;
 }
 .data small {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     color: var(--ava-texto-3);
 }

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Services\Acompanhamento;
+use App\Services\Participantes;
 use App\Sigaa\Contracts\SigaaGateway;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DisciplinaController extends Controller
 {
-    public function show(SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId): Response|\Illuminate\Http\RedirectResponse
+    public function show(SigaaGateway $sigaa, Acompanhamento $acomp, Participantes $participantes, string $turmaId): Response|\Illuminate\Http\RedirectResponse
     {
         $turma = $this->turmaDoUsuario($turmaId);
 
@@ -30,7 +31,7 @@ class DisciplinaController extends Controller
             'atividades' => $atividades,
             'avaliacoes' => $sigaa->avaliacoes($turmaId, $matricula),
             'frequencia' => $sigaa->frequencia($turmaId, $matricula),
-            'participantes' => count($sigaa->participantes($turmaId)),
+            'participantes' => $participantes->daTurma($turma, $this->usuario()),
             'avisos' => $sigaa->avisos([$turmaId]),
         ]);
     }
