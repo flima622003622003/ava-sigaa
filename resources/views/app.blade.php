@@ -11,7 +11,9 @@
                 const html = document.documentElement;
                 if (p.escuro ?? matchMedia('(prefers-color-scheme: dark)').matches) html.classList.add('app-dark');
                 if (p.contraste) html.classList.add('alto-contraste');
-                if (p.fonte) html.style.fontSize = p.fonte + '%';
+                if (p.espaco) html.classList.add('mais-espaco');
+                if (p.links) html.classList.add('links-sublinhados');
+                if (p.fonte && p.fonte !== 100) html.style.fontSize = p.fonte + '%';
             } catch (e) {}
         </script>
         @fonts

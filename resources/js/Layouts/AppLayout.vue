@@ -1,11 +1,12 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Drawer from 'primevue/drawer';
 import Toast from 'primevue/toast';
 import { useToast } from 'primevue/usetoast';
+import MenuAcessibilidade from '@/Components/MenuAcessibilidade.vue';
 import { iniciais } from '@/formato';
 
 const page = usePage();
@@ -34,26 +35,6 @@ watch(
     { immediate: true },
 );
 
-// Preferências de acessibilidade, guardadas só neste navegador.
-const pref = reactive((() => {
-    try {
-        return { escuro: document.documentElement.classList.contains('app-dark'), contraste: false, fonte: 100, ...JSON.parse(localStorage.getItem('ava-preferencias') || '{}') };
-    } catch {
-        return { escuro: false, contraste: false, fonte: 100 };
-    }
-})());
-
-watch(pref, (p) => {
-    const html = document.documentElement;
-    html.classList.toggle('app-dark', p.escuro);
-    html.classList.toggle('alto-contraste', p.contraste);
-    html.style.fontSize = p.fonte === 100 ? '' : `${p.fonte}%`;
-    try {
-        localStorage.setItem('ava-preferencias', JSON.stringify(p));
-    } catch {}
-}, { immediate: true });
-
-const fonte = (passo) => (pref.fonte = Math.min(130, Math.max(90, pref.fonte + passo)));
 const sair = () => router.post('/sair');
 const listaAberta = ref(false);
 router.on('navigate', () => (listaAberta.value = false));
@@ -88,13 +69,7 @@ router.on('navigate', () => (listaAberta.value = false));
                 </Link>
             </nav>
 
-            <div class="border-t border-[var(--ava-borda)] p-4 space-y-3">
-                <div class="flex gap-1.5" role="group" aria-label="Acessibilidade">
-                    <Button size="small" severity="secondary" outlined :aria-pressed="pref.contraste" @click="pref.contraste = !pref.contraste" v-tooltip.top="'Alto contraste'" aria-label="Alto contraste" icon="pi pi-eye" />
-                    <Button size="small" severity="secondary" outlined :aria-pressed="pref.escuro" @click="pref.escuro = !pref.escuro" v-tooltip.top="'Tema escuro'" aria-label="Tema escuro" :icon="pref.escuro ? 'pi pi-sun' : 'pi pi-moon'" />
-                    <Button size="small" severity="secondary" outlined @click="fonte(-10)" aria-label="A− diminuir texto" label="A−" />
-                    <Button size="small" severity="secondary" outlined @click="fonte(10)" aria-label="A+ aumentar texto" label="A+" />
-                </div>
+            <div class="border-t border-[var(--ava-borda)] p-4">
                 <div class="flex items-center gap-3">
                     <Avatar :label="iniciais(usuario.nome)" shape="circle" class="!bg-[var(--ava-marca-forte)] !text-white shrink-0" />
                     <div class="min-w-0 flex-1 leading-tight">
@@ -113,17 +88,23 @@ router.on('navigate', () => (listaAberta.value = false));
                 <img src="/img/marca-sted-escura.png" srcset="/img/marca-sted-escura.png 1x, /img/marca-sted-escura-grande.png 2x" alt="UFMA — STED · Ambiente Virtual" class="marca-escura h-10 w-auto" width="134" height="40">
             </Link>
             <div class="flex items-center gap-1">
-                <Button size="small" text severity="secondary" :aria-pressed="pref.contraste" @click="pref.contraste = !pref.contraste" aria-label="Alto contraste" icon="pi pi-eye" />
-                <Button size="small" text severity="secondary" @click="pref.escuro = !pref.escuro" aria-label="Tema escuro" :icon="pref.escuro ? 'pi pi-sun' : 'pi pi-moon'" />
+                <MenuAcessibilidade compacto />
                 <Button size="small" text severity="secondary" @click="sair" aria-label="Sair" icon="pi pi-sign-out" />
             </div>
         </header>
 
-        <main id="conteudo" class="min-w-0 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
-            <div class="mx-auto max-w-6xl">
-                <slot />
-            </div>
-        </main>
+        <div class="min-w-0">
+            <!-- Topo (desktop): tema e acessibilidade à direita, como no painel da Tutoria UAB. -->
+            <header class="hidden lg:flex justify-end border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Preferências de exibição">
+                <MenuAcessibilidade />
+            </header>
+
+            <main id="conteudo" class="min-w-0 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
+                <div class="mx-auto max-w-6xl">
+                    <slot />
+                </div>
+            </main>
+        </div>
 
         <!-- Abas (celular) -->
         <nav class="lg:hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-[var(--ava-borda)] bg-[var(--ava-painel)] pb-[env(safe-area-inset-bottom)]" aria-label="Menu">

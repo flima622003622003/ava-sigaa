@@ -41,6 +41,17 @@
     --ava-sucesso: var(--p-green-400);
     color-scheme: dark;
 }
+/* Mais espaço (WCAG 1.4.12): entrelinha, letras e palavras mais abertas. */
+.mais-espaco body {
+    line-height: 1.8;
+    letter-spacing: 0.03em;
+    word-spacing: 0.08em;
+}
+/* Links sempre sublinhados, para não depender só da cor. */
+.links-sublinhados main a:not(.p-button) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
 /* Alto contraste: texto secundário vira principal e as bordas ficam visíveis. */
 .alto-contraste {
     --ava-texto-2: var(--ava-texto);

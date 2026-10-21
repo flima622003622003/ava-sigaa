@@ -123,6 +123,7 @@ A marca é a assinatura UFMA/STED, com o selo e "sted". Ela aparece no topo do m
 - Inter em todo o sistema; números sempre tabulares.
 - Etiquetas de situação (Em dia, Atenção, Risco, Pendente, Enviado) como linguagem de cor funcional.
 - Três modos de leitura com o mesmo desenho: claro, escuro e alto contraste.
+- Preferências no topo, à direita, como no painel da Tutoria UAB: botão "Tema" (claro/escuro) e o menu "Acessibilidade" (símbolo de acesso universal), com tamanho do texto (Padrão, Maior, Muito maior), mais espaço entre linhas e letras, links sempre sublinhados, alto contraste e "Voltar ao padrão". Fica salvo só no navegador. No celular, os mesmos controles vão só com ícone na barra superior.
 
 ## Colors
 
