@@ -150,7 +150,7 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
                 <div class="painel overflow-hidden hidden md:block">
                     <DataTable :value="alunosVisiveis" data-key="matricula" size="small" striped-rows sort-mode="single" scrollable>
                         <Column field="nome" header="Aluno" sortable>
-                            <template #body="{ data: a }"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template></div></template>
+                            <template #body="{ data: a }"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template><template v-if="a.grupos.length"> · {{ a.grupos.join(', ') }}</template></div></template>
                         </Column>
                         <Column header="Situação" sort-field="nivel" sortable>
                             <template #body="{ data: a }">
@@ -180,7 +180,7 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
                 <ul class="painel divisoria md:hidden" aria-label="Alunos">
                     <li v-for="a in alunosVisiveis" :key="a.matricula" class="px-4 py-3 space-y-1.5">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template></div></div>
+                            <div class="min-w-0"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template><template v-if="a.grupos.length"> · {{ a.grupos.join(', ') }}</template></div></div>
                             <Tag :value="nivelTag[a.nivel].rotulo" :severity="nivelTag[a.nivel].severidade" class="shrink-0" />
                         </div>
                         <p v-if="a.motivos.length" class="text-xs texto-2">{{ a.motivos.join('; ') }}</p>

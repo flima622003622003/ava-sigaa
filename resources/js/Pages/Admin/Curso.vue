@@ -12,7 +12,7 @@ import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({ curso: Object, oferta: Object, padroes: Object, turmas_sigaa: Array });
 
-const campos = ['percentual_ead', 'polos', 'atencao_frequencia', 'atencao_atrasadas', 'prazo_resposta_horas'];
+const campos = ['percentual_ead', 'polos', 'grupos_atividade', 'atencao_frequencia', 'atencao_atrasadas', 'prazo_resposta_horas'];
 const form = useForm({
     tipo_oferta: props.oferta.tipo_oferta,
     ...Object.fromEntries(campos.map((c) => [c, props.oferta[c]])),
@@ -68,6 +68,10 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
                 <label class="flex items-center gap-3">
                     <ToggleSwitch v-model="form.polos" input-id="polos" />
                     <span><span class="font-medium">Usa polos</span><span class="block text-xs texto-3">Mostra o polo do aluno, o tutor presencial e o filtro por polo para a equipe.</span></span>
+                </label>
+                <label class="flex items-center gap-3">
+                    <ToggleSwitch v-model="form.grupos_atividade" input-id="grupos-atividade" />
+                    <span><span class="font-medium">Usa grupos de atividade</span><span class="block text-xs texto-3">Mostra as equipes que o professor monta no SIGAA para trabalhos em grupo. Padrão: ligado na EaD; no presencial, o curso decide. Desligado, a turma aparece toda junta.</span></span>
                 </label>
             </section>
 

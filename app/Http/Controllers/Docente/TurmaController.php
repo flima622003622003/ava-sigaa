@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Docente;
 use App\Http\Controllers\Controller;
 use App\Models\MensagemEquipe;
 use App\Services\Acompanhamento;
+use App\Services\Ofertas;
 use App\Services\Participantes;
 use App\Sigaa\Contracts\SigaaGateway;
 use Illuminate\Http\Request;
@@ -29,7 +30,13 @@ class TurmaController extends Controller
         $atividades = $sigaa->atividades($turmaId);
 
         // Quem atua em um polo (mediação, apoio, coordenação de polo) só recebe os alunos dele.
-        $alunos = collect($acomp->painelTurma($turma))->when($polo, fn ($c) => $c->where('polo', $polo))->values()->all();
+        // Grupos de atividade montados no SIGAA, mostrados junto de cada aluno.
+        $grupos = app(Ofertas::class)->gruposDeAtividade($turma);
+        $alunos = collect($acomp->painelTurma($turma))
+            ->when($polo, fn ($c) => $c->where('polo', $polo))
+            ->map(fn ($a) => $a + ['grupos' => array_values(array_map(fn ($g) => $g['nome'], array_filter($grupos, fn ($g) => in_array($a['matricula'], $g['membros'], true))))])
+            ->values()
+            ->all();
         $doPolo = array_column($alunos, 'matricula');
 
         return Inertia::render('Docente/Turma', [

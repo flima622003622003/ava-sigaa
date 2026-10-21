@@ -232,7 +232,7 @@ Discretos e firmes.
 ### Navigation
 - **Menu lateral:** itens com 40px de altura, cantos de 8px, Tinta Secundária e peso médio; hover em Realce Ardósia. O item ativo usa fundo Vermelho UFMA Suave e texto Vermelho UFMA Texto em peso semibold. Seções são separadas pelo Rótulo de Seção, e disciplinas aparecem com o código tabular antes do nome truncado.
 - **Abas:** abas do PrimeVue, com sublinhado vermelho na ativa e contagens em etiqueta ("Dúvidas 1"). A ordem segue o percurso do curso: disciplina = Visão geral · Plano de curso · Participantes · Aulas · Atividades · Notas e frequência; turma da equipe = Alunos · Dúvidas · Presença · Notas · Conversa da equipe. Abaixo de 768px, a lista de abas dá lugar a um seletor "Seção", para nenhuma aba ficar cortada.
-- **Equipe da turma:** sempre no topo da página (avatar, nome, papel e polo), nunca repetida em aba ou ao lado de listas. A aba Participantes lista só os alunos, com o grupo do SIGAA, busca e páginas de 25.
+- **Equipe da turma:** sempre no topo da página (avatar, nome, papel e polo), nunca repetida em aba ou ao lado de listas. A aba Participantes lista só os alunos, com busca, filtro de grupo e páginas de 10 com a navegação no topo ("Página X de Y"). O título diz de que grupo é a lista ("Alunos do polo Codó", "Equipe 2", "Todos os alunos"). Grupos vêm do SIGAA: o polo (recorta o que cada um vê) e os grupos de atividade (etiqueta ao lado do nome e "em grupo: …" na atividade). Grupos de atividade são opção do curso: ligados por padrão na EaD; no presencial, o curso decide. Turma sem grupos diz "todos os alunos trabalham juntos".
 - **Celular:** barra inferior com duas abas de ícone e rótulo; o item ativo fica em Vermelho UFMA Texto.
 
 ### Lista de prazos (assinatura)

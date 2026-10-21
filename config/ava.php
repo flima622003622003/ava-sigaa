@@ -20,6 +20,7 @@ return [
             'rotulo' => 'Presencial com carga a distância',
             'percentual_ead' => 30,
             'polos' => false,
+            'grupos_atividade' => false, // no presencial, cada curso decide no painel
             'rotulos' => [
                 'regente' => 'Professor regente',
                 'mediador' => 'Mediador pedagógico',
@@ -34,6 +35,7 @@ return [
             'rotulo' => 'A distância (UAB)',
             'percentual_ead' => null,
             'polos' => true,
+            'grupos_atividade' => true,
             'rotulos' => [
                 'regente' => 'Professor',
                 'mediador' => 'Mediador pedagógico',

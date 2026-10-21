@@ -12,6 +12,6 @@ class CursoConfig extends Model
 
     protected function casts(): array
     {
-        return ['rotulos' => 'array', 'polos' => 'boolean'];
+        return ['rotulos' => 'array', 'polos' => 'boolean', 'grupos_atividade' => 'boolean'];
     }
 }

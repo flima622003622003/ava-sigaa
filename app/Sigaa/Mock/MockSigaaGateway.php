@@ -141,6 +141,11 @@ class MockSigaaGateway implements SigaaGateway
             ->all();
     }
 
+    public function gruposDeAtividade(string $turmaId): array
+    {
+        return $this->dados['grupos'][$turmaId] ?? [];
+    }
+
     public function forum(string $turmaId, string $topicoId): array
     {
         $gravadas = collect($this->escritas()['forum'])

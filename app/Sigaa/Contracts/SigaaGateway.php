@@ -14,7 +14,10 @@ interface SigaaGateway
 {
     // --- Leitura -----------------------------------------------------------
 
-    /** Usuário pelo login institucional (o mesmo do LDAP). */
+    /**
+     * Usuário pelo login institucional (o mesmo do LDAP).
+     * O perfil vem do SIGAA, que cruza o login com as tabelas de servidor, discente e tutor.
+     */
     public function usuario(string $login): ?array;
 
     /** Turmas em que o usuário é discente, docente, mediador ou tutor no período atual. */
@@ -46,8 +49,14 @@ interface SigaaGateway
     /** Aulas registradas e presença do aluno. */
     public function frequencia(string $turmaId, string $matricula): array;
 
-    /** Discentes matriculados na turma (com o polo, nos cursos a distância). */
+    /** Discentes matriculados na turma (com o polo, nos cursos a distância: o grupo da turma). */
     public function participantes(string $turmaId): array;
+
+    /**
+     * Grupos de atividade da turma, montados no SIGAA: [{id, agrupamento, nome, atividades: [ids], membros: [matrículas]}].
+     * Turma sem grupos devolve []: todos trabalham juntos. Mudanças de grupo são feitas no SIGAA e aparecem aqui.
+     */
+    public function gruposDeAtividade(string $turmaId): array;
 
     /** Postagens do fórum vinculado a um tópico de aula. */
     public function forum(string $turmaId, string $topicoId): array;

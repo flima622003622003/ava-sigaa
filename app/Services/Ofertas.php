@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CursoConfig;
+use App\Sigaa\Contracts\SigaaGateway;
 
 /**
  * Como o AVA se comporta em cada curso. O tipo vem do SIGAA (modalidade do
@@ -11,6 +12,8 @@ use App\Models\CursoConfig;
 class Ofertas
 {
     private array $cache = [];
+
+    public function __construct(private SigaaGateway $sigaa) {}
 
     /** Configuração efetiva de um curso: padrão do tipo + ajustes gravados no painel. */
     public function doCurso(array $curso): array
@@ -39,6 +42,17 @@ class Ofertas
         return ['docentes' => $docentes, 'oferta' => $oferta] + $turma;
     }
 
+    /**
+     * Grupos de atividade montados no SIGAA, quando o curso usa (padrão: EaD sim, presencial não).
+     * Com a opção desligada, o AVA ignora esses grupos e a turma trabalha toda junta.
+     */
+    public function gruposDeAtividade(array|string $turma): array
+    {
+        $turma = is_string($turma) ? $this->sigaa->turma($turma) : $turma;
+
+        return $turma && $this->doCurso($turma['curso'])['grupos_atividade'] ? $this->sigaa->gruposDeAtividade($turma['id']) : [];
+    }
+
     private function montar(array $curso): array
     {
         $salvo = CursoConfig::firstWhere('curso_codigo', $curso['codigo']);
@@ -53,6 +67,7 @@ class Ofertas
             'configurado' => (bool) $salvo,
             'percentual_ead' => $salvo ? $salvo->percentual_ead : $padrao['percentual_ead'],
             'polos' => $salvo->polos ?? $padrao['polos'],
+            'grupos_atividade' => $salvo->grupos_atividade ?? $padrao['grupos_atividade'],
             'rotulos' => array_merge($padrao['rotulos'], $salvo->rotulos ?? [], ['discente' => 'Discente']),
             'atencao_frequencia' => $salvo->atencao_frequencia ?? $padrao['atencao_frequencia'],
             'atencao_atrasadas' => $salvo->atencao_atrasadas ?? $padrao['atencao_atrasadas'],

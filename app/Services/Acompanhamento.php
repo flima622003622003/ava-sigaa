@@ -34,8 +34,12 @@ class Acompanhamento
 
     public function atividadesComSituacao(string $turmaId, ?string $matricula): array
     {
+        // Atividade em grupo: o aluno vê o nome do seu grupo (montado no SIGAA).
+        $grupos = $matricula ? array_filter(app(Ofertas::class)->gruposDeAtividade($turmaId), fn ($g) => in_array($matricula, $g['membros'], true)) : [];
+        $grupoDe = fn ($id) => collect($grupos)->first(fn ($g) => in_array($id, $g['atividades'], true))['nome'] ?? null;
+
         return array_map(
-            fn ($a) => $a + ['situacao' => $this->situacao($a)],
+            fn ($a) => $a + ['situacao' => $this->situacao($a), 'grupo' => $grupoDe($a['id'])],
             $this->sigaa->atividades($turmaId, $matricula),
         );
     }

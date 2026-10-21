@@ -237,6 +237,7 @@ class DadosExemplo
                         ['id' => 'e1-i2', 'tipo' => 'material', 'titulo' => 'Guia do estudante UAB', 'formato' => 'PDF acessível'],
                         ['id' => 'e1-i3', 'tipo' => 'atividade', 'atividade_id' => 'e1'],
                         ['id' => 'e1-i4', 'tipo' => 'atividade', 'atividade_id' => 'e2'],
+                        ['id' => 'e1-i7', 'tipo' => 'atividade', 'atividade_id' => 'e5'],
                         ['id' => 'e1-i5', 'tipo' => 'atividade', 'atividade_id' => 'e4'],
                         ['id' => 'e1-i6', 'tipo' => 'atividade', 'atividade_id' => 'e3'],
                     ],
@@ -271,7 +272,8 @@ class DadosExemplo
             $atividade(['id' => 'a6', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
                 'titulo' => 'Tarefa: documento de requisitos', 'prazo' => $d(4), 'avaliacao' => 'Vale 3,0 na 2ª avaliação',
                 'descricao' => 'Envie em PDF o documento de requisitos do projeto da sua equipe.',
-                'entregas' => $entregues(['2024001101' => 1, '2024001105' => 1], $d(-1, '10:30'))]),
+                // Atividade em grupo: uma entrega da equipe vale para todos os membros (Equipe 1 já entregou).
+                'entregas' => $entregues([$joao => 1, '2024001101' => 1, '2024001105' => 1, '2024001108' => 1], $d(-1, '10:30'))]),
             $atividade(['id' => 'a5', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'tipo' => 'questionario', 'modalidade' => 'assincrona',
                 'titulo' => 'Questionário de fixação', 'prazo' => $d(5), 'avaliacao' => null,
                 'descricao' => 'Não vale nota. Correção automática com comentário.']),
@@ -303,6 +305,9 @@ class DadosExemplo
             $atividade(['id' => 'e2', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
                 'titulo' => 'Tarefa: meu plano de estudos', 'prazo' => $d(5), 'avaliacao' => 'Vale 3,0 na 1ª avaliação',
                 'descricao' => 'Monte sua rotina semanal de estudo e envie em PDF.']),
+            $atividade(['id' => 'e5', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
+                'titulo' => 'Tarefa em grupo: mapa do polo', 'prazo' => $d(9), 'avaliacao' => 'Vale 2,0 na 1ª avaliação',
+                'descricao' => 'Com seu grupo, mapeie os recursos do polo (laboratório, biblioteca, internet) e envie um PDF por grupo.']),
             $atividade(['id' => 'e3', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'encontro', 'modalidade' => 'presencial',
                 'titulo' => 'Encontro presencial no polo', 'prazo' => $d(4, '08:00'),
                 'descricao' => 'No laboratório do polo, com o tutor administrativo. Traga o plano de estudos.']),
@@ -403,8 +408,26 @@ class DadosExemplo
             'equipe.sted' => ['login' => 'equipe.sted', 'nome' => 'Equipe STED', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
         ];
 
+        // Grupos de atividade montados no SIGAA pelo professor (além do polo, que é o grupo da turma na EaD).
+        // Trocar alguém de grupo é feito no SIGAA; o AVA só lê.
+        $grupos = [
+            'comp301-01' => [
+                ['id' => 'g1', 'agrupamento' => 'Equipes do projeto', 'nome' => 'Equipe 1', 'atividades' => ['a6'], 'membros' => [$joao, '2024001101', '2024001105', '2024001108']],
+                ['id' => 'g2', 'agrupamento' => 'Equipes do projeto', 'nome' => 'Equipe 2', 'atividades' => ['a6'], 'membros' => ['2024001102', '2024001103', '2024001106', '2024001109']],
+                ['id' => 'g3', 'agrupamento' => 'Equipes do projeto', 'nome' => 'Equipe 3', 'atividades' => ['a6'], 'membros' => ['2024001104', '2024001107', '2024001110', '2024001111']],
+            ],
+            // Na EaD, os grupos de trabalho ficam dentro de cada polo.
+            'lc110-01' => [
+                ['id' => 'ga', 'agrupamento' => 'Grupos de trabalho', 'nome' => 'Grupo A', 'atividades' => ['e5'], 'membros' => [$bianca, '2025200102', '2025200103']],
+                ['id' => 'gb', 'agrupamento' => 'Grupos de trabalho', 'nome' => 'Grupo B', 'atividades' => ['e5'], 'membros' => ['2025200104', '2025200105']],
+                ['id' => 'gc', 'agrupamento' => 'Grupos de trabalho', 'nome' => 'Grupo C', 'atividades' => ['e5'], 'membros' => ['2025200106', '2025200107']],
+                ['id' => 'gd', 'agrupamento' => 'Grupos de trabalho', 'nome' => 'Grupo D', 'atividades' => ['e5'], 'membros' => ['2025200108', '2025200109']],
+            ],
+        ];
+
         return [
             'usuarios' => $usuarios,
+            'grupos' => $grupos,
             'alunos' => collect($alunos)->map(fn ($nome, $m) => ['matricula' => (string) $m, 'nome' => $nome, 'polo' => null])
                 ->union(collect($alunosEad)->map(fn ($a, $m) => ['matricula' => (string) $m, 'nome' => $a[0], 'polo' => $a[1]]))
                 ->all(),

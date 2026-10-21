@@ -23,6 +23,7 @@ defineProps({
             <span class="block text-xs texto-3 truncate">
                 <template v-if="mostrarTurma">{{ atividade.turma?.codigo }} · </template>
                 {{ atividade.tipo === 'encontro' ? hora(atividade.prazo) : `até ${hora(atividade.prazo)}` }}
+                <template v-if="atividade.grupo"> · em grupo: {{ atividade.grupo }}</template>
                 <template v-if="atividade.avaliacao"> · {{ atividade.avaliacao }}</template>
             </span>
         </span>

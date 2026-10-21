@@ -36,6 +36,7 @@ class CursoController extends Controller
             'tipo_oferta' => ['required', 'in:presencial,ead'],
             'percentual_ead' => ['nullable', 'required_if:tipo_oferta,presencial', 'integer', 'min:0', 'max:100'],
             'polos' => ['boolean'],
+            'grupos_atividade' => ['boolean'],
             'rotulos.regente' => ['required', 'string', 'max:40'],
             'rotulos.mediador' => ['required', 'string', 'max:40'],
             'rotulos.apoio_polo' => ['required', 'string', 'max:40'],
@@ -52,6 +53,7 @@ class CursoController extends Controller
             // Limite de carga a distância só se aplica ao presencial.
             'percentual_ead' => $dados['tipo_oferta'] === 'presencial' ? $dados['percentual_ead'] : null,
             'polos' => $request->boolean('polos'),
+            'grupos_atividade' => $request->boolean('grupos_atividade'),
             'atualizado_por' => $this->usuario()['login'],
         ]);
 
