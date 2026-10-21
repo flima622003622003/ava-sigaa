@@ -6,6 +6,7 @@ import ProgressBar from 'primevue/progressbar';
 import Tag from 'primevue/tag';
 import Forum from '@/Components/Forum.vue';
 import { data, hora, modalidadeRotulo, situacaoTag, statusTopicoTag, tipoIcone } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({
     turma: Object,
@@ -42,8 +43,8 @@ const embed = computed(() => {
             <span class="texto-2">{{ topico.titulo }}</span>
         </nav>
         <div class="flex gap-2">
-            <Link v-if="anterior" :href="`/disciplinas/${turma.id}/aulas/${anterior}`"><Button label="Unidade anterior" icon="pi pi-arrow-left" size="small" severity="secondary" outlined /></Link>
-            <Link v-if="proximo" :href="`/disciplinas/${turma.id}/aulas/${proximo}`"><Button label="Próxima unidade" icon="pi pi-arrow-right" icon-pos="right" size="small" severity="secondary" outlined /></Link>
+            <BotaoLink v-if="anterior" :href="`/disciplinas/${turma.id}/aulas/${anterior}`" label="Unidade anterior" icon="pi pi-arrow-left" size="small" severity="secondary" outlined />
+            <BotaoLink v-if="proximo" :href="`/disciplinas/${turma.id}/aulas/${proximo}`" label="Próxima unidade" icon="pi pi-arrow-right" icon-pos="right" size="small" severity="secondary" outlined />
         </div>
     </div>
 
@@ -65,13 +66,13 @@ const embed = computed(() => {
                 <div v-else class="painel p-6 flex items-center gap-4">
                     <i :class="tipoIcone[atual.tipo]" class="text-2xl texto-3" aria-hidden="true" />
                     <div class="flex-1"><div class="font-semibold">{{ atual.titulo }}</div><div class="text-xs texto-3">{{ atual.formato }}</div></div>
-                    <a :href="turma.url_sigaa" target="_blank" rel="noopener"><Button label="Abrir material" icon="pi pi-external-link" size="small" /></a>
+                    <BotaoLink :href="turma.url_sigaa" externo label="Abrir material" icon="pi pi-external-link" size="small" />
                 </div>
 
                 <div class="flex flex-wrap gap-2">
                     <Button v-if="atual.transcricao" :label="transcricaoAberta ? 'Ocultar transcrição' : 'Transcrição'" icon="pi pi-align-left" size="small" severity="secondary" outlined :aria-expanded="transcricaoAberta" aria-controls="transcricao" @click="transcricaoAberta = !transcricaoAberta" />
-                    <a v-if="atual.arquivo" :href="turma.url_sigaa" target="_blank" rel="noopener"><Button :label="atual.arquivo" icon="pi pi-download" size="small" severity="secondary" outlined /></a>
-                    <a v-if="atual.url" :href="atual.url" target="_blank" rel="noopener"><Button label="Abrir no YouTube" icon="pi pi-external-link" size="small" severity="secondary" text /></a>
+                    <BotaoLink v-if="atual.arquivo" :href="turma.url_sigaa" externo :label="atual.arquivo" icon="pi pi-download" size="small" severity="secondary" outlined />
+                    <BotaoLink v-if="atual.url" :href="atual.url" externo label="Abrir no YouTube" icon="pi pi-external-link" size="small" severity="secondary" text />
                 </div>
                 <div v-if="transcricaoAberta" id="transcricao" class="painel p-5 max-h-72 overflow-y-auto texto-2 space-y-3 max-w-prose">
                     <p>[00:00] Olá, pessoal. Nesta aula vamos ver o que é um processo de desenvolvimento de software e por que ele importa.</p>
@@ -105,13 +106,11 @@ const embed = computed(() => {
                         <Tag :value="situacaoTag[i.atividade.situacao].rotulo" :severity="situacaoTag[i.atividade.situacao].severidade" />
                         <template v-if="i.atividade.tipo === 'encontro'">
                             <Tag v-if="i.atividade.presenca !== null" :value="i.atividade.presenca ? 'Presente' : 'Falta'" :severity="i.atividade.presenca ? 'success' : 'danger'" />
-                            <a v-if="i.atividade.gravacao" :href="i.atividade.gravacao" target="_blank" rel="noopener"><Button label="Gravação" icon="pi pi-video" size="small" outlined /></a>
-                            <a v-else-if="i.atividade.link && i.atividade.situacao === 'agendada'" :href="i.atividade.link" target="_blank" rel="noopener"><Button label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" /></a>
+                            <BotaoLink v-if="i.atividade.gravacao" :href="i.atividade.gravacao" externo label="Gravação" icon="pi pi-video" size="small" outlined />
+                            <BotaoLink v-else-if="i.atividade.link && i.atividade.situacao === 'agendada'" :href="i.atividade.link" externo label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" />
                         </template>
-                        <a v-else-if="i.atividade.tipo === 'forum'" href="#duvidas"><Button label="Participar" size="small" /></a>
-                        <a v-else-if="['pendente', 'atrasada'].includes(i.atividade.situacao)" :href="turma.url_sigaa" target="_blank" rel="noopener">
-                            <Button :label="i.atividade.tipo === 'questionario' ? 'Responder no SIGAA' : 'Enviar no SIGAA'" icon="pi pi-external-link" icon-pos="right" size="small" />
-                        </a>
+                        <BotaoLink v-else-if="i.atividade.tipo === 'forum'" href="#duvidas" label="Participar" size="small" />
+                        <BotaoLink v-else-if="['pendente', 'atrasada'].includes(i.atividade.situacao)" :href="turma.url_sigaa" externo :label="i.atividade.tipo === 'questionario' ? 'Responder no SIGAA' : 'Enviar no SIGAA'" icon="pi pi-external-link" icon-pos="right" size="small" />
                     </li>
                 </ul>
             </section>
@@ -135,7 +134,7 @@ const embed = computed(() => {
                         :class="{ atual: atual?.id === i.id }"
                         :aria-current="atual?.id === i.id ? 'step' : undefined"
                     >
-                        <i :class="i.tipo === 'atividade' ? (i.atividade?.situacao === 'entregue' ? 'pi pi-check-circle text-[var(--p-green-600)]' : i.atividade?.situacao === 'nao_aberta' ? 'pi pi-lock texto-3' : tipoIcone[i.atividade?.tipo]) : tipoIcone[i.tipo]" class="mt-0.5" aria-hidden="true" />
+                        <i :class="i.tipo === 'atividade' ? (i.atividade?.situacao === 'entregue' ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : i.atividade?.situacao === 'nao_aberta' ? 'pi pi-lock texto-3' : tipoIcone[i.atividade?.tipo]) : tipoIcone[i.tipo]" class="mt-0.5" aria-hidden="true" />
                         <span class="min-w-0">
                             <span class="block font-medium leading-snug">{{ n + 1 }}. {{ i.titulo }}</span>
                             <span class="block text-xs texto-3">

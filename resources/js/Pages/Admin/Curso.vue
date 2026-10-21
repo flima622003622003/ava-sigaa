@@ -8,6 +8,7 @@ import Message from 'primevue/message';
 import SelectButton from 'primevue/selectbutton';
 import ToggleSwitch from 'primevue/toggleswitch';
 import { tipoOfertaRotulo } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({ curso: Object, oferta: Object, padroes: Object, turmas_sigaa: Array });
 
@@ -118,7 +119,7 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
 
             <div class="flex flex-wrap gap-2">
                 <Button type="submit" label="Salvar configuração" :loading="form.processing" />
-                <Link href="/admin"><Button label="Cancelar" text severity="secondary" /></Link>
+                <BotaoLink href="/admin" label="Cancelar" text severity="secondary" />
                 <Button v-if="oferta.configurado" label="Voltar ao padrão" text severity="secondary" class="ml-auto" @click="restaurar" />
             </div>
         </div>

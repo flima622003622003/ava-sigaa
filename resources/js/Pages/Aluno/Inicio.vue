@@ -68,7 +68,7 @@ const pendentes = computed(() => props.prazos.filter((p) => ['pendente', 'atrasa
                         <div class="space-y-1.5 text-xs">
                             <div class="flex justify-between"><span class="texto-2">Atividades entregues</span><b class="numero">{{ d.resumo.entregues }} de {{ d.resumo.total }}</b></div>
                             <ProgressBar :value="d.resumo.total ? Math.round(100 * d.resumo.entregues / d.resumo.total) : 0" :show-value="false" class="!h-1.5" :aria-label="`${d.resumo.entregues} de ${d.resumo.total} atividades entregues`" />
-                            <div class="flex justify-between"><span class="texto-2">Frequência</span><b class="numero" :class="{ 'text-[var(--p-orange-600)]': d.resumo.faltas_restantes <= 2 }">{{ d.resumo.frequencia }}%</b></div>
+                            <div class="flex justify-between"><span class="texto-2">Frequência</span><b class="numero" :class="{ 'text-[var(--ava-aviso)]': d.resumo.faltas_restantes <= 2 }">{{ d.resumo.frequencia }}%</b></div>
                         </div>
                     </Link>
                 </div>

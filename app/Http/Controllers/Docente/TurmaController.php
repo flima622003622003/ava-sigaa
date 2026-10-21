@@ -55,27 +55,34 @@ class TurmaController extends Controller
         ]);
     }
 
-    public function lancarNota(Request $request, SigaaGateway $sigaa, string $turmaId)
+    /** Envia ao SIGAA as notas digitadas na lista (uma avaliação, vários alunos). O AVA só faz a entrada; o resto é do SIGAA. */
+    public function lancarNotas(Request $request, SigaaGateway $sigaa, string $turmaId)
     {
         $turma = $this->turmaDoUsuario($turmaId);
         abort_unless($this->papelNaTurma($turma) === 'regente', 403, 'Só o professor responsável lança notas.');
 
+        $avaliacoes = collect($sigaa->avaliacoes($turmaId))->pluck('id')->all();
+        $alunos = collect($sigaa->participantes($turmaId))->pluck('matricula')->all();
+
         $dados = $request->validate([
-            'avaliacao_id' => ['required', 'string'],
-            'matricula' => ['required', 'string'],
-            'nota' => ['required', 'numeric', 'min:0', 'max:10'],
-            'comentario' => ['nullable', 'string', 'max:2000'],
+            'avaliacao_id' => ['required', Rule::in($avaliacoes)],
+            'notas' => ['required', 'array', 'min:1', 'max:500'],
+            'notas.*.matricula' => ['required', 'distinct', Rule::in($alunos)],
+            'notas.*.nota' => ['required', 'numeric', 'min:0', 'max:10'],
         ], [
-            'nota.max' => 'A nota vai de 0 a 10.',
-            'nota.min' => 'A nota vai de 0 a 10.',
+            'notas.required' => 'Digite ao menos uma nota antes de enviar.',
+            'notas.*.nota.required' => 'Preencha a nota ou apague o campo.',
+            'notas.*.nota.min' => 'A nota vai de 0 a 10.',
+            'notas.*.nota.max' => 'A nota vai de 0 a 10.',
         ]);
 
-        abort_unless(collect($sigaa->avaliacoes($turmaId))->contains('id', $dados['avaliacao_id']), 404);
-        abort_unless(collect($sigaa->participantes($turmaId))->contains('matricula', $dados['matricula']), 404);
+        foreach ($dados['notas'] as $n) {
+            $sigaa->lancarNota($turmaId, $dados['avaliacao_id'], $n['matricula'], (float) $n['nota'], null, $this->usuario());
+        }
 
-        $sigaa->lancarNota($turmaId, $dados['avaliacao_id'], $dados['matricula'], (float) $dados['nota'], $dados['comentario'] ?? null, $this->usuario());
+        $total = count($dados['notas']);
 
-        return back()->with('sucesso', 'Nota lançada no SIGAA.');
+        return back()->with('sucesso', $total === 1 ? '1 nota enviada ao SIGAA.' : "{$total} notas enviadas ao SIGAA.");
     }
 
     public function registrarPresenca(Request $request, SigaaGateway $sigaa, string $turmaId, string $atividadeId)

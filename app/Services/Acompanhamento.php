@@ -97,6 +97,22 @@ class Acompanhamento
         return 'em_dia';
     }
 
+    /** Por que o aluno está em risco ou em atenção, em frases curtas para a equipe. */
+    public function motivos(array $turma, array $resumo): array
+    {
+        $oferta = $turma['oferta'] ?? app(Ofertas::class)->doCurso($turma['curso']);
+        $media = $resumo['media_parcial'];
+        $nota = fn ($n) => number_format($n, 1, ',', '');
+
+        return array_values(array_filter([
+            $resumo['faltas_restantes'] <= 1 ? ($resumo['faltas_restantes'] === 0 ? 'no limite de faltas' : 'só 1 falta antes do limite') : null,
+            $media !== null && $media < 5 ? "média {$nota($media)}, abaixo de 5" : null,
+            $media !== null && $media >= 5 && $media < $turma['media_aprovacao'] ? "média {$nota($media)}, abaixo de {$nota($turma['media_aprovacao'])}" : null,
+            $resumo['faltas_restantes'] > 1 && $resumo['frequencia'] < $oferta['atencao_frequencia'] ? "frequência {$resumo['frequencia']}%, abaixo de {$oferta['atencao_frequencia']}%" : null,
+            $resumo['atrasadas'] >= $oferta['atencao_atrasadas'] ? ($resumo['atrasadas'] === 1 ? '1 entrega atrasada' : "{$resumo['atrasadas']} entregas atrasadas") : null,
+        ]));
+    }
+
     /** concluida | em_andamento | pendencias | nao_aberta */
     public function statusTopico(array $topico, array $atividades): array
     {
@@ -144,7 +160,7 @@ class Acompanhamento
             ->map(function ($aluno) use ($turma) {
                 $resumo = $this->resumoAluno($turma, $aluno['matricula']);
 
-                return $aluno + ['resumo' => $resumo, 'nivel' => $this->nivel($turma, $resumo)];
+                return $aluno + ['resumo' => $resumo, 'nivel' => $this->nivel($turma, $resumo), 'motivos' => $this->motivos($turma, $resumo)];
             })
             ->sortBy(fn ($a) => [$ordem[$a['nivel']], $a['nome']])
             ->values()

@@ -67,6 +67,6 @@ defineProps({
 }
 .data.atrasada {
     border-color: var(--p-red-400);
-    color: var(--p-red-600);
+    color: var(--ava-perigo);
 }
 </style>

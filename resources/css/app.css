@@ -21,6 +21,12 @@
     --ava-marca: var(--p-primary-color);
     --ava-marca-suave: var(--p-highlight-background);
     --ava-marca-texto: var(--p-highlight-color);
+    /* Vermelho sólido com texto branco (avatares): igual nos dois temas, contraste ≥ 4,5:1. */
+    --ava-marca-forte: var(--p-primary-600);
+    /* Números e textos de situação; cada tema tem o tom que passa AA sobre o seu painel. */
+    --ava-perigo: var(--p-red-600);
+    --ava-aviso: var(--p-orange-700);
+    --ava-sucesso: var(--p-green-700);
 }
 .app-dark {
     --ava-fundo: var(--p-surface-950);
@@ -30,6 +36,9 @@
     --ava-texto-2: var(--p-surface-300);
     --ava-texto-3: var(--p-surface-400);
     --ava-suave: var(--p-surface-800);
+    --ava-perigo: var(--p-red-400);
+    --ava-aviso: var(--p-orange-400);
+    --ava-sucesso: var(--p-green-400);
     color-scheme: dark;
 }
 /* Alto contraste: texto secundário vira principal e as bordas ficam visíveis. */

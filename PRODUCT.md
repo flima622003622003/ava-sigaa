@@ -33,6 +33,7 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 - Turma, alunos, aulas, materiais, atividades e notas são cadastrados no SIGAA. O professor monta a disciplina na Turma Virtual.
 - O AVA lê esses dados e grava no SIGAA só o que o usuário faz nele: resposta no fórum, lançamento de nota e registro de presença.
 - O mesmo frontend atende presencial e EaD. O que muda é configurado por curso no painel: tipo de oferta, nomes dos papéis, polos e critérios de acompanhamento.
+- **Elimina as integrações que o Moodle exige hoje:** o envio de notas do Moodle para o SIGAA e a importação de turmas, grupos e alunos do SIGAA para o Moodle. Turmas, grupos (polos) e alunos já são montados no SIGAA, e o AVA lê direto de lá. A nota digitada no AVA é só uma entrada gravada direto no SIGAA. Depois, o professor consolida as notas no próprio SIGAA.
 
 ## Operating Context
 

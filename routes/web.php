@@ -29,7 +29,7 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->name('forum.store');
 
     Route::get('/turmas/{turma}', [TurmaController::class, 'show'])->name('docente.turma');
-    Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNota'])->name('docente.notas');
+    Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->name('docente.notas');
     Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->name('docente.presenca');
     Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->name('docente.equipe');
 

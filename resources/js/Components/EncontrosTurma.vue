@@ -4,10 +4,12 @@ import { useForm } from '@inertiajs/vue3';
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
 import Dialog from 'primevue/dialog';
+import InputText from 'primevue/inputtext';
 import Tag from 'primevue/tag';
-import { data, hora, modalidadeRotulo } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
+import { data, diaMes, diaSemana, hora, modalidadeRotulo, plural } from '@/formato';
 
-// Aulas on-line e encontros presenciais da turma, com a lista de presença.
+// Aulas on-line e encontros presenciais da turma, com a lista de presença que vai para o diário do SIGAA.
 const props = defineProps({
     turmaId: String,
     encontros: Array,
@@ -29,32 +31,51 @@ const linhas = computed(() => props.encontros.map((e) => {
 
 const dialogo = ref(false);
 const encontro = ref(null);
+const busca = ref('');
 const form = useForm({ presentes: [] });
+const alfabetica = computed(() => [...props.alunos].sort((x, y) => x.nome.localeCompare(y.nome)));
+const visiveis = computed(() => {
+    const termo = busca.value.trim().toLocaleLowerCase('pt-BR');
+    return termo ? alfabetica.value.filter((a) => a.nome.toLocaleLowerCase('pt-BR').includes(termo)) : alfabetica.value;
+});
+const faltaram = computed(() => alfabetica.value.filter((a) => !form.presentes.includes(a.matricula)));
+
 const abrir = (e) => {
     encontro.value = e;
+    busca.value = '';
+    form.clearErrors();
     const lista = e.presencas ?? {};
-    // Sem registro ainda: todos marcados como presentes; quem registra desmarca as faltas.
-    form.presentes = props.alunos.filter((a) => (a.matricula in lista ? lista[a.matricula] : true)).map((a) => a.matricula);
+    // Sem registro ainda: todos marcados; quem registra desmarca as faltas e confere o resumo.
+    form.presentes = alfabetica.value.filter((a) => (a.matricula in lista ? lista[a.matricula] : true)).map((a) => a.matricula);
     dialogo.value = true;
 };
+const marcarTodos = (sim) => (form.presentes = sim ? alfabetica.value.map((a) => a.matricula) : []);
 const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.value.id}/presenca`, { preserveScroll: true, onSuccess: () => (dialogo.value = false) });
 </script>
 
 <template>
     <section class="painel p-5" aria-labelledby="encontros-titulo">
         <h2 id="encontros-titulo" class="font-semibold">Aulas on-line e encontros</h2>
-        <p class="text-xs texto-3 mb-3">A presença registrada aqui vai para o diário de frequência do SIGAA.</p>
+        <p class="text-xs texto-3 mb-2 max-w-prose">A presença registrada aqui vai para o diário de frequência do SIGAA.</p>
         <ul v-if="linhas.length" class="divisoria">
             <li v-for="e in linhas" :key="e.id" class="flex flex-wrap items-center gap-3 py-3">
-                <div class="min-w-0 flex-1 basis-[14rem]">
+                <span class="data-encontro" aria-hidden="true"><small>{{ diaSemana(e.prazo) }}</small><b class="numero">{{ diaMes(e.prazo) }}</b></span>
+                <div class="min-w-0 flex-1 basis-[12rem]">
                     <div class="font-medium">{{ e.titulo }}</div>
                     <div class="text-xs texto-3">{{ data(e.prazo) }} às {{ hora(e.prazo) }} · {{ modalidadeRotulo[e.modalidade] }}</div>
                 </div>
                 <template v-if="e.passou">
                     <span v-if="e.registrados" class="text-sm numero texto-2">{{ e.presentes }} de {{ e.registrados }} presentes</span>
                     <Tag v-else value="Presença não registrada" severity="warn" />
-                    <a v-if="e.gravacao" :href="e.gravacao" target="_blank" rel="noopener"><Button label="Gravação" icon="pi pi-video" size="small" text /></a>
-                    <Button v-if="podeRegistrar" :label="e.registrados ? 'Corrigir presença' : 'Registrar presença'" size="small" :outlined="!!e.registrados" @click="abrir(e)" />
+                    <BotaoLink v-if="e.gravacao" :href="e.gravacao" externo label="Gravação" icon="pi pi-video" size="small" text />
+                    <Button
+                        v-if="podeRegistrar"
+                        :label="e.registrados ? 'Corrigir presença' : 'Registrar presença'"
+                        :aria-label="`${e.registrados ? 'Corrigir' : 'Registrar'} presença: ${e.titulo}, ${data(e.prazo)}`"
+                        size="small"
+                        outlined
+                        @click="abrir(e)"
+                    />
                 </template>
                 <Tag v-else value="Agendado" severity="info" />
             </li>
@@ -62,15 +83,27 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
         <p v-else class="py-4 text-center texto-3">Nenhuma aula on-line ou encontro cadastrado no SIGAA.</p>
     </section>
 
-    <Dialog v-model:visible="dialogo" modal :header="encontro ? `Presença · ${encontro.titulo}` : ''" class="w-[min(30rem,calc(100vw-2rem))]">
-        <form class="space-y-4" @submit.prevent="salvar">
-            <p class="text-sm texto-2">Desmarque quem faltou. {{ form.presentes.length }} de {{ alunos.length }} presentes.</p>
-            <ul class="max-h-80 overflow-y-auto divisoria">
-                <li v-for="a in alunos" :key="a.matricula" class="flex items-center gap-3 py-2">
+    <Dialog v-model:visible="dialogo" modal :header="encontro ? `Presença · ${encontro.titulo}` : ''" class="w-[min(32rem,calc(100vw-2rem))]">
+        <form class="space-y-3" @submit.prevent="salvar">
+            <p class="text-sm texto-3">{{ encontro && `${data(encontro.prazo)} às ${hora(encontro.prazo)} · ${modalidadeRotulo[encontro.modalidade]}` }}</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <label for="busca-presenca" class="sr-only">Buscar aluno</label>
+                <InputText id="busca-presenca" v-model="busca" type="search" placeholder="Buscar aluno" size="small" class="flex-1 min-w-[10rem]" />
+                <Button label="Marcar todos" size="small" text @click="marcarTodos(true)" />
+                <Button label="Desmarcar todos" size="small" text severity="secondary" @click="marcarTodos(false)" />
+            </div>
+            <p class="text-sm texto-2" aria-live="polite"><b class="numero">{{ form.presentes.length }} de {{ alunos.length }}</b> presentes. Desmarque quem faltou.</p>
+            <ul class="max-h-72 overflow-y-auto divisoria">
+                <li v-for="a in visiveis" :key="a.matricula" class="flex items-center gap-3 py-2">
                     <Checkbox v-model="form.presentes" :input-id="`p-${a.matricula}`" :value="a.matricula" />
                     <label :for="`p-${a.matricula}`" class="flex-1 cursor-pointer">{{ a.nome }}<span v-if="a.polo" class="text-xs texto-3"> · {{ a.polo }}</span></label>
                 </li>
+                <li v-if="!visiveis.length" class="py-3 text-sm texto-3">Nenhum aluno com esse nome.</li>
             </ul>
+            <div class="rounded-lg bg-[var(--ava-suave)] p-3 text-sm" aria-live="polite">
+                <template v-if="faltaram.length"><b>{{ plural(faltaram.length, 'falta', 'faltas') }}:</b> {{ faltaram.map((a) => a.nome).join(', ') }}</template>
+                <template v-else><b>Nenhuma falta:</b> todos serão registrados como presentes.</template>
+            </div>
             <div class="flex justify-end gap-2">
                 <Button label="Cancelar" text severity="secondary" @click="dialogo = false" />
                 <Button type="submit" label="Registrar no SIGAA" :loading="form.processing" />
@@ -78,3 +111,25 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
         </form>
     </Dialog>
 </template>
+
+<style scoped>
+/* Mesma caixa de data da lista de prazos (DESIGN.md, componente assinatura). */
+.data-encontro {
+    display: grid;
+    width: 2.75rem;
+    flex: none;
+    text-align: center;
+    line-height: 1.1;
+    border: 1px solid var(--ava-borda);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0;
+}
+.data-encontro small {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: var(--ava-texto-3);
+}
+.data-encontro b {
+    font-size: 1rem;
+}
+</style>

@@ -8,7 +8,7 @@ import Pessoa from '@/Components/Pessoa.vue';
 import { relativo } from '@/formato';
 
 // Conversa da equipe da turma, fora da vista dos alunos (registro da interação, IACG 2.15).
-const props = defineProps({ mensagens: Array, acao: String });
+const props = defineProps({ mensagens: Array, acao: String, equipe: { type: Array, default: () => [] } });
 
 const fios = computed(() => props.mensagens
     .filter((m) => !m.resposta_a)
@@ -27,10 +27,17 @@ const responder = (fio) => {
 </script>
 
 <template>
+    <section v-if="equipe.length" class="painel p-5 mb-4" aria-labelledby="equipe-turma">
+        <h2 id="equipe-turma" class="font-semibold mb-3">Equipe da turma</h2>
+        <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            <li v-for="p in equipe" :key="p.login"><Pessoa :nome="p.nome" :papel="p.papel" :rotulo="p.polo ? `${p.papel_rotulo} · polo ${p.polo}` : p.papel_rotulo" /></li>
+        </ul>
+    </section>
+
     <section class="painel p-5 space-y-4" aria-labelledby="conversa-equipe">
         <div>
             <h2 id="conversa-equipe" class="font-semibold">Conversa da equipe</h2>
-            <p class="text-xs texto-3">Professor, mediação, apoio no polo e coordenação. Os alunos não veem. Fica registrada no AVA como evidência da interação da equipe.</p>
+            <p class="text-xs texto-3 max-w-prose">Os alunos não veem. Fica registrada no AVA como evidência da interação da equipe.</p>
         </div>
 
         <form class="space-y-2" @submit.prevent="enviar">
@@ -43,18 +50,19 @@ const responder = (fio) => {
         <ul v-if="fios.length" class="divisoria">
             <li v-for="f in fios" :key="f.id" class="py-4 space-y-2">
                 <div class="flex flex-wrap items-center gap-2"><Pessoa :nome="f.autor_nome" :rotulo="f.autor_papel" pequeno /><span class="text-xs texto-3">· {{ relativo(f.created_at) }}</span></div>
-                <p class="texto-2 pl-9">{{ f.texto }}</p>
+                <p class="texto-2 pl-9 max-w-prose">{{ f.texto }}</p>
                 <ul v-if="f.respostas.length" class="ml-9 space-y-3 border-l-2 border-[var(--ava-borda)] pl-4">
                     <li v-for="r in f.respostas" :key="r.id" class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2"><Pessoa :nome="r.autor_nome" :rotulo="r.autor_papel" pequeno /><span class="text-xs texto-3">· {{ relativo(r.created_at) }}</span></div>
-                        <p class="texto-2 pl-9">{{ r.texto }}</p>
+                        <p class="texto-2 pl-9 max-w-prose">{{ r.texto }}</p>
                     </li>
                 </ul>
                 <div class="pl-9">
-                    <Button v-if="respondendo !== f.id" label="Responder" size="small" text @click="respondendo = f.id; resposta.clearErrors()" />
+                    <Button v-if="respondendo !== f.id" label="Responder" :aria-label="`Responder a ${f.autor_nome}`" size="small" text @click="respondendo = f.id; resposta.clearErrors()" />
                     <form v-else class="space-y-2" @submit.prevent="responder(f)">
                         <label :for="`resp-${f.id}`" class="sr-only">Resposta</label>
                         <Textarea :id="`resp-${f.id}`" v-model="resposta.texto" rows="2" auto-resize fluid :invalid="!!resposta.errors.texto" />
+                        <Message v-if="resposta.errors.texto" severity="error" size="small" variant="simple">{{ resposta.errors.texto }}</Message>
                         <div class="flex gap-2">
                             <Button type="submit" label="Responder" size="small" :loading="resposta.processing" />
                             <Button label="Cancelar" size="small" text severity="secondary" @click="respondendo = null" />

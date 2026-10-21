@@ -1,12 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
+import { computed, nextTick, ref } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
-import Dialog from 'primevue/dialog';
-import InputNumber from 'primevue/inputnumber';
-import Message from 'primevue/message';
 import Select from 'primevue/select';
 import Tab from 'primevue/tab';
 import TabList from 'primevue/tablist';
@@ -14,10 +10,11 @@ import TabPanel from 'primevue/tabpanel';
 import TabPanels from 'primevue/tabpanels';
 import Tabs from 'primevue/tabs';
 import Tag from 'primevue/tag';
-import Textarea from 'primevue/textarea';
+import BotaoLink from '@/Components/BotaoLink.vue';
 import ConversaEquipe from '@/Components/ConversaEquipe.vue';
 import EncontrosTurma from '@/Components/EncontrosTurma.vue';
-import { nivelTag, nota, relativo, tipoAvaliacao } from '@/formato';
+import LancarNotas from '@/Components/LancarNotas.vue';
+import { nivelTag, nota, plural, relativo } from '@/formato';
 
 const props = defineProps({
     turma: Object,
@@ -34,36 +31,35 @@ const props = defineProps({
 });
 
 const aba = ref('acompanhamento');
+const abas = ref(null);
+const irPara = async (nome) => {
+    aba.value = nome;
+    await nextTick();
+    abas.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 // Sem polo fixo, quem vê a turma toda pode filtrar por polo.
 const poloFiltro = ref(null);
 const polos = computed(() => props.turma.polos.map((p) => ({ rotulo: p, valor: p })));
 const alunosVisiveis = computed(() => (poloFiltro.value ? props.alunos.filter((a) => a.polo === poloFiltro.value) : props.alunos));
-const atencao = computed(() => alunosVisiveis.value.filter((a) => a.nivel !== 'em_dia').length);
-const equipe = computed(() => props.turma.docentes.filter((d) => d.papel !== 'regente').map((d) => `${d.nome} (${d.papel_rotulo.toLowerCase()}${d.polo ? `, ${d.polo}` : ''})`).join(', '));
-const prazoResposta = computed(() => props.turma.oferta.prazo_resposta_horas);
 const atual = computed(() => props.topicos.find((t) => new Date(t.inicio) <= new Date() && new Date(t.fim + 'T23:59') >= new Date()));
+const prazoResposta = computed(() => props.turma.oferta.prazo_resposta_horas);
+const foraDoPrazo = (d) => Date.now() - new Date(d.publicado_em) > prazoResposta.value * 3600e3;
+const respondeDuvidas = computed(() => ['regente', 'mediador', 'monitoria', 'interprete'].includes(props.papel));
+const equipe = computed(() => props.turma.docentes);
+
+// Pendências do papel de quem vê: o topo responde "o que eu faço agora" (DESIGN.md, Regra do Agora Primeiro).
+const atencao = computed(() => alunosVisiveis.value.filter((a) => a.nivel !== 'em_dia').length);
+const proximaAvaliacao = computed(() => props.avaliacoes.find((a) => a.tipo === 'regular' && alunosVisiveis.value.some((al) => !a.notas[al.matricula])));
+const notasPorLancar = computed(() => (proximaAvaliacao.value ? alunosVisiveis.value.filter((al) => !proximaAvaliacao.value.notas[al.matricula]).length : 0));
 const semPresenca = computed(() => props.encontros.filter((e) => new Date(e.prazo) <= new Date() && !Object.keys(e.presencas ?? {}).length).length);
-
-// Notas: só o professor responsável grava no SIGAA. Abre na primeira avaliação regular com notas por lançar.
-const avaliacaoId = ref(props.avaliacoes.find((a) => a.tipo === 'regular' && Object.keys(a.notas).length < props.alunos.length)?.id ?? props.avaliacoes[0]?.id);
-const avaliacao = computed(() => props.avaliacoes.find((a) => a.id === avaliacaoId.value));
-const opcoesAvaliacao = computed(() => props.avaliacoes.map((a) => ({ ...a, rotulo: tipoAvaliacao[a.tipo] ? `${a.nome} (${tipoAvaliacao[a.tipo].toLowerCase()})` : a.nome })));
-const linhasNotas = computed(() => alunosVisiveis.value.map((a) => ({ ...a, lancada: avaliacao.value?.notas[a.matricula] ?? null })).sort((x, y) => x.nome.localeCompare(y.nome)));
-const lancadas = computed(() => linhasNotas.value.filter((l) => l.lancada).length);
-
-const dialogo = ref(false);
-const alunoNota = ref(null);
-const form = useForm({ avaliacao_id: null, matricula: null, nota: null, comentario: '' });
-const abrirNota = (aluno) => {
-    alunoNota.value = aluno;
-    form.clearErrors();
-    form.avaliacao_id = avaliacaoId.value;
-    form.matricula = aluno.matricula;
-    form.nota = aluno.lancada?.nota ?? null;
-    form.comentario = aluno.lancada?.comentario ?? '';
-    dialogo.value = true;
-};
-const salvarNota = () => form.post(`/turmas/${props.turma.id}/notas`, { preserveScroll: true, onSuccess: () => (dialogo.value = false) });
+const duvidasAtrasadas = computed(() => props.duvidas.filter(foraDoPrazo).length);
+const pendencias = computed(() => [
+    { aba: 'acompanhamento', icone: 'pi pi-user', n: atencao.value, texto: atencao.value === 1 ? 'aluno precisa de atenção' : 'alunos precisam de atenção', detalhe: atencao.value ? 'veja o motivo de cada um' : 'todos em dia' },
+    props.pode.lancar_notas && { aba: 'notas', icone: 'pi pi-pencil', n: notasPorLancar.value, texto: notasPorLancar.value === 1 ? 'nota por lançar' : 'notas por lançar', detalhe: proximaAvaliacao.value?.nome ?? 'todas lançadas' },
+    props.pode.registrar_presenca && { aba: 'presenca', icone: 'pi pi-check-square', n: semPresenca.value, texto: semPresenca.value === 1 ? 'presença por registrar' : 'presenças por registrar', detalhe: 'aulas on-line e encontros já realizados' },
+    { aba: 'duvidas', icone: 'pi pi-comments', n: props.duvidas.length, texto: props.duvidas.length === 1 ? 'dúvida sem resposta' : 'dúvidas sem resposta', detalhe: duvidasAtrasadas.value ? `${duvidasAtrasadas.value} fora do prazo de ${prazoResposta.value} h` : `meta: responder em até ${prazoResposta.value} h` },
+].filter(Boolean));
 </script>
 
 <template>
@@ -71,40 +67,32 @@ const salvarNota = () => form.post(`/turmas/${props.turma.id}/notas`, { preserve
 
     <nav class="text-xs texto-3 mb-3" aria-label="Caminho"><Link href="/" class="texto-3">Início</Link> / <span class="texto-2">{{ turma.codigo }} · Turma {{ turma.turma }}</span></nav>
 
-    <header class="flex flex-wrap items-start justify-between gap-4 mb-5">
-        <div class="space-y-1">
+    <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-5">
+        <div class="min-w-0 space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">{{ turma.nome }}</h1>
             <p class="text-sm texto-3">
-                <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }}</span> · {{ turma.oferta.curso_nome }}
-                · {{ alunos.length }} alunos<template v-if="polo"> do polo {{ polo }}</template>
-                <template v-if="equipe"> · equipe: {{ equipe }}</template>
-                <template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
-                · você atua como {{ papel_rotulo.toLowerCase() }}<template v-if="polo"> ({{ polo }})</template>
+                <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }}</span> · {{ turma.oferta.curso_nome }}<template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
             </p>
+            <p class="text-sm texto-2">Você atua como <b class="font-medium">{{ papel_rotulo.toLowerCase() }}</b><template v-if="polo"> do polo {{ polo }} · {{ plural(alunos.length, 'aluno', 'alunos') }}</template><template v-else> · {{ plural(alunos.length, 'aluno', 'alunos') }}</template></p>
         </div>
-        <a v-if="papel === 'regente'" :href="turma.url_sigaa" target="_blank" rel="noopener"><Button label="Editar conteúdo no SIGAA" icon="pi pi-external-link" icon-pos="right" size="small" severity="secondary" outlined /></a>
+        <BotaoLink v-if="papel === 'regente'" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="pi pi-external-link" icon-pos="right" size="small" severity="secondary" outlined />
     </header>
 
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6" aria-label="Resumo da turma">
-        <button type="button" class="painel p-4 text-left cursor-pointer hover:border-[var(--ava-marca)]" @click="aba = 'acompanhamento'">
-            <div class="text-xs texto-3">Precisam de atenção</div>
-            <div class="text-2xl font-bold numero" :class="{ 'text-[var(--p-red-600)]': atencao }">{{ atencao }} {{ atencao === 1 ? 'aluno' : 'alunos' }}</div>
-            <div class="text-xs texto-3">frequência, entregas atrasadas ou média abaixo de {{ nota(turma.media_aprovacao) }}</div>
-        </button>
-        <button type="button" class="painel p-4 text-left cursor-pointer hover:border-[var(--ava-marca)]" @click="aba = 'notas'">
-            <div class="text-xs texto-3">Notas lançadas · {{ avaliacao?.nome }}</div>
-            <div class="text-2xl font-bold numero">{{ lancadas }} de {{ alunosVisiveis.length }}</div>
-            <div class="text-xs texto-3">{{ avaliacao?.composicao }}</div>
-        </button>
-        <button type="button" class="painel p-4 text-left cursor-pointer hover:border-[var(--ava-marca)]" @click="aba = 'encontros'">
-            <div class="text-xs texto-3">Presença por registrar</div>
-            <div class="text-2xl font-bold numero" :class="{ 'text-[var(--p-orange-600)]': semPresenca }">{{ semPresenca }}</div>
-            <div class="text-xs texto-3">aulas on-line e encontros já realizados</div>
-        </button>
-        <button type="button" class="painel p-4 text-left cursor-pointer hover:border-[var(--ava-marca)]" @click="aba = 'duvidas'">
-            <div class="text-xs texto-3">Dúvidas sem resposta</div>
-            <div class="text-2xl font-bold numero" :class="{ 'text-[var(--p-orange-600)]': duvidas.length }">{{ duvidas.length }}</div>
-            <div class="text-xs texto-3">{{ duvidas.length ? `a mais antiga ${relativo(duvidas[0].publicado_em)}` : 'tudo respondido' }}</div>
+    <!-- Divisórias de 1px pela própria grade (gap sobre o fundo da borda), em qualquer número de colunas. -->
+    <section class="painel mb-6 grid grid-cols-2 gap-px overflow-hidden !bg-[var(--ava-borda)]" :class="pendencias.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'" aria-label="Pendências">
+        <button
+            v-for="(p, i) in pendencias"
+            :key="p.aba"
+            type="button"
+            class="pendencia"
+            :class="{ 'col-span-2 lg:col-span-1': pendencias.length % 2 && i === pendencias.length - 1 }"
+            @click="irPara(p.aba)"
+        >
+            <i :class="p.icone" class="texto-3 mt-1" aria-hidden="true" />
+            <span class="min-w-0">
+                <span class="block leading-snug"><b class="numero text-xl" :class="{ 'text-[var(--ava-perigo)]': p.aba === 'acompanhamento' && p.n }">{{ p.n }}</b> <span class="text-sm">{{ p.texto }}</span></span>
+                <span class="block text-xs texto-3" :class="{ '!text-[var(--ava-perigo)]': p.aba === 'duvidas' && duvidasAtrasadas }">{{ p.detalhe }}<span class="sr-only">. Abre a aba correspondente.</span></span>
+            </span>
         </button>
     </section>
 
@@ -114,27 +102,33 @@ const salvarNota = () => form.post(`/turmas/${props.turma.id}/notas`, { preserve
         <span class="text-xs texto-3">{{ alunosVisiveis.length }} de {{ alunos.length }} alunos</span>
     </div>
 
-    <Tabs v-model:value="aba" scrollable>
+    <Tabs ref="abas" v-model:value="aba" scrollable class="scroll-mt-4">
         <TabList>
-            <Tab value="acompanhamento">Acompanhamento</Tab>
-            <Tab value="notas">{{ pode.lancar_notas ? 'Lançar notas' : 'Notas' }}</Tab>
-            <Tab value="encontros">Aulas on-line e presença</Tab>
+            <Tab value="acompanhamento">Alunos</Tab>
+            <Tab value="notas">Notas</Tab>
+            <Tab value="presenca">Presença</Tab>
             <Tab value="duvidas">Dúvidas <Tag v-if="duvidas.length" :value="duvidas.length" severity="warn" class="ml-1" /></Tab>
-            <Tab value="equipe">Equipe <Tag v-if="mensagens.length" :value="mensagens.length" severity="secondary" class="ml-1" /></Tab>
+            <Tab value="equipe">Equipe</Tab>
         </TabList>
         <TabPanels class="!px-0 !bg-transparent">
             <TabPanel value="acompanhamento">
-                <div class="painel overflow-hidden">
+                <!-- Desktop: tabela ordenável. -->
+                <div class="painel overflow-hidden hidden md:block">
                     <DataTable :value="alunosVisiveis" data-key="matricula" size="small" striped-rows sort-mode="single" scrollable>
                         <Column field="nome" header="Aluno" sortable>
-                            <template #body="{ data: a }"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}</div></template>
+                            <template #body="{ data: a }"><div class="font-medium">{{ a.nome }}</div><div class="text-xs texto-3 numero">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template></div></template>
                         </Column>
-                        <Column v-if="turma.polos.length && !polo" field="polo" header="Polo" sortable />
+                        <Column header="Situação" sort-field="nivel" sortable>
+                            <template #body="{ data: a }">
+                                <Tag :value="nivelTag[a.nivel].rotulo" :severity="nivelTag[a.nivel].severidade" />
+                                <div v-if="a.motivos.length" class="text-xs texto-3 mt-1 max-w-56">{{ a.motivos.join('; ') }}</div>
+                            </template>
+                        </Column>
                         <Column header="Entregas" sort-field="resumo.entregues" sortable>
-                            <template #body="{ data: a }"><span class="numero">{{ a.resumo.entregues }} de {{ a.resumo.total }}</span><div v-if="a.resumo.atrasadas" class="text-xs text-[var(--p-red-600)]">{{ a.resumo.atrasadas }} atrasada(s)</div></template>
+                            <template #body="{ data: a }"><span class="numero">{{ a.resumo.entregues }} de {{ a.resumo.total }}</span><div v-if="a.resumo.atrasadas" class="text-xs text-[var(--ava-perigo)]">{{ plural(a.resumo.atrasadas, 'atrasada', 'atrasadas') }}</div></template>
                         </Column>
                         <Column header="Frequência" sort-field="resumo.frequencia" sortable>
-                            <template #body="{ data: a }"><span class="numero">{{ a.resumo.frequencia }}%</span><div class="text-xs texto-3">{{ a.resumo.faltas_restantes }} faltas restantes</div></template>
+                            <template #body="{ data: a }"><span class="numero">{{ a.resumo.frequencia }}%</span><div class="text-xs texto-3">{{ plural(a.resumo.faltas_restantes, 'falta restante', 'faltas restantes') }}</div></template>
                         </Column>
                         <Column header="Aulas on-line" sort-field="resumo.encontros_presente" sortable>
                             <template #body="{ data: a }"><span class="numero">{{ a.resumo.encontros_registrados ? `${a.resumo.encontros_presente} de ${a.resumo.encontros_registrados}` : '–' }}</span></template>
@@ -142,51 +136,60 @@ const salvarNota = () => form.post(`/turmas/${props.turma.id}/notas`, { preserve
                         <Column header="Média parcial" sort-field="resumo.media_parcial" sortable>
                             <template #body="{ data: a }"><span class="numero font-semibold">{{ nota(a.resumo.media_parcial) }}</span></template>
                         </Column>
-                        <Column header="Situação" sort-field="nivel" sortable>
-                            <template #body="{ data: a }"><Tag :value="nivelTag[a.nivel].rotulo" :severity="nivelTag[a.nivel].severidade" /></template>
-                        </Column>
                     </DataTable>
                 </div>
-                <p class="mt-3 text-xs texto-3">Tudo calculado a partir do SIGAA: entregas registradas, diário de frequência e notas lançadas. A média parcial já considera a reposição, que substitui a menor nota. Critérios de "atenção" deste curso: frequência abaixo de {{ turma.oferta.atencao_frequencia }}% ou {{ turma.oferta.atencao_atrasadas }} entregas atrasadas (ajustáveis pela administração do AVA).</p>
+
+                <!-- Celular: cada aluno vira um cartão, com a situação à vista. -->
+                <ul class="painel divisoria md:hidden" aria-label="Alunos">
+                    <li v-for="a in alunosVisiveis" :key="a.matricula" class="px-4 py-3 space-y-1.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0"><div class="font-medium">{{ a.nome }}</div><div v-if="a.polo && !polo" class="text-xs texto-3">{{ a.polo }}</div></div>
+                            <Tag :value="nivelTag[a.nivel].rotulo" :severity="nivelTag[a.nivel].severidade" class="shrink-0" />
+                        </div>
+                        <p v-if="a.motivos.length" class="text-xs texto-2">{{ a.motivos.join('; ') }}</p>
+                        <dl class="grid grid-cols-3 gap-2 text-xs">
+                            <div><dt class="texto-3">Entregas</dt><dd class="numero font-medium">{{ a.resumo.entregues }} de {{ a.resumo.total }}</dd></div>
+                            <div><dt class="texto-3">Frequência</dt><dd class="numero font-medium">{{ a.resumo.frequencia }}%</dd></div>
+                            <div><dt class="texto-3">Média</dt><dd class="numero font-medium">{{ nota(a.resumo.media_parcial) }}</dd></div>
+                        </dl>
+                    </li>
+                </ul>
+
+                <p class="mt-3 text-xs texto-3 max-w-prose">
+                    Tudo calculado a partir do SIGAA: entregas, diário de frequência e notas lançadas; a média parcial já considera a reposição.
+                    <b class="font-medium">Risco</b>: no limite de faltas ou média abaixo de 5.
+                    <b class="font-medium">Atenção</b>: frequência abaixo de {{ turma.oferta.atencao_frequencia }}%, {{ turma.oferta.atencao_atrasadas }} ou mais entregas atrasadas, ou média abaixo de {{ nota(turma.media_aprovacao) }}.
+                </p>
             </TabPanel>
 
             <TabPanel value="notas">
-                <div class="flex flex-wrap items-end gap-4 mb-4">
-                    <div class="space-y-1">
-                        <label for="avaliacao" class="text-xs font-medium texto-2">Avaliação</label>
-                        <Select input-id="avaliacao" v-model="avaliacaoId" :options="opcoesAvaliacao" option-label="rotulo" option-value="id" class="w-64" />
-                    </div>
-                    <p class="text-sm texto-2 pb-2">{{ avaliacao?.composicao }}</p>
-                </div>
-                <Message v-if="!pode.lancar_notas" severity="info" class="mb-4">Só o {{ turma.oferta.rotulos.regente.toLowerCase() }} lança notas. Você acompanha as notas já lançadas.</Message>
-                <div class="painel overflow-hidden">
-                    <DataTable :value="linhasNotas" data-key="matricula" size="small" scrollable>
-                        <Column field="nome" header="Aluno"><template #body="{ data: a }"><span class="font-medium">{{ a.nome }}</span></template></Column>
-                        <Column header="Nota"><template #body="{ data: a }"><span class="numero font-semibold">{{ a.lancada ? nota(a.lancada.nota) : '–' }}</span></template></Column>
-                        <Column header="Comentário ao aluno"><template #body="{ data: a }"><span class="texto-2 text-sm">{{ a.lancada?.comentario ?? '' }}</span></template></Column>
-                        <Column header="" class="w-32 text-right">
-                            <template #body="{ data: a }">
-                                <Button v-if="pode.lancar_notas" :label="a.lancada ? 'Alterar' : 'Lançar'" size="small" :outlined="!!a.lancada" @click="abrirNota(a)" />
-                            </template>
-                        </Column>
-                    </DataTable>
-                </div>
+                <LancarNotas :turma-id="turma.id" :avaliacoes="avaliacoes" :alunos="alunosVisiveis" :pode-lancar="pode.lancar_notas" :rotulo-responsavel="turma.oferta.rotulos.regente" />
             </TabPanel>
 
-            <TabPanel value="encontros">
+            <TabPanel value="presenca">
                 <EncontrosTurma :turma-id="turma.id" :encontros="encontros" :alunos="alunosVisiveis" :pode-registrar="pode.registrar_presenca" />
             </TabPanel>
 
             <TabPanel value="duvidas">
                 <div class="painel p-5">
-                    <p class="text-sm texto-2 mb-3">Toda a equipe da turma vê a mesma fila. Quem responder primeiro tira a dúvida da lista. Meta deste curso: responder em até {{ prazoResposta }} horas.</p>
+                    <p class="text-sm texto-2 mb-3 max-w-prose">Toda a equipe da turma vê a mesma fila. Quem responder primeiro tira a dúvida da lista. Meta deste curso: responder em até {{ prazoResposta }} horas.</p>
                     <ul v-if="duvidas.length" class="divisoria">
                         <li v-for="d in duvidas" :key="d.id" class="flex flex-wrap items-center gap-3 py-3">
-                            <div class="min-w-0 flex-1">
-                                <p class="font-medium">"{{ d.texto }}"</p>
-                                <p class="text-xs texto-3">{{ d.topico.titulo }} · {{ d.autor }} · <span :class="{ 'text-[var(--p-red-600)]': Date.now() - new Date(d.publicado_em) > prazoResposta * 3600e3 }">{{ relativo(d.publicado_em) }}</span></p>
+                            <div class="min-w-0 flex-1 basis-[14rem]">
+                                <p class="font-medium max-w-prose">"{{ d.texto }}"</p>
+                                <p class="text-xs texto-3">
+                                    {{ d.topico.titulo }} · {{ d.autor }} · {{ relativo(d.publicado_em) }}
+                                    <span v-if="foraDoPrazo(d)" class="font-medium text-[var(--ava-perigo)]"> · fora do prazo</span>
+                                </p>
                             </div>
-                            <Link :href="`/disciplinas/${turma.id}/aulas/${d.topico.id}#duvidas`"><Button label="Responder" size="small" /></Link>
+                            <BotaoLink
+                                :href="`/disciplinas/${turma.id}/aulas/${d.topico.id}#duvidas`"
+                                :label="respondeDuvidas ? 'Responder' : 'Ver dúvida'"
+                                :aria-label="`${respondeDuvidas ? 'Responder' : 'Ver'} dúvida de ${d.autor}`"
+                                size="small"
+                                :outlined="respondeDuvidas"
+                                :text="!respondeDuvidas"
+                            />
                         </li>
                     </ul>
                     <p v-else class="py-6 text-center texto-3">Nenhuma dúvida esperando resposta.</p>
@@ -194,26 +197,29 @@ const salvarNota = () => form.post(`/turmas/${props.turma.id}/notas`, { preserve
             </TabPanel>
 
             <TabPanel value="equipe">
-                <ConversaEquipe :mensagens="mensagens" :acao="`/turmas/${turma.id}/equipe`" />
+                <ConversaEquipe :mensagens="mensagens" :equipe="equipe" :acao="`/turmas/${turma.id}/equipe`" />
             </TabPanel>
         </TabPanels>
     </Tabs>
-
-    <Dialog v-model:visible="dialogo" modal :header="`${avaliacao?.nome} · ${alunoNota?.nome}`" class="w-[min(28rem,calc(100vw-2rem))]">
-        <form class="space-y-4" @submit.prevent="salvarNota">
-            <div class="space-y-1">
-                <label for="nota" class="font-medium">Nota (0 a 10)</label>
-                <InputNumber input-id="nota" v-model="form.nota" :min="0" :max="10" :min-fraction-digits="1" :max-fraction-digits="1" locale="pt-BR" fluid :invalid="!!form.errors.nota" autofocus />
-                <Message v-if="form.errors.nota" severity="error" size="small" variant="simple">{{ form.errors.nota }}</Message>
-            </div>
-            <div class="space-y-1">
-                <label for="comentario" class="font-medium">Comentário ao aluno <span class="texto-3 font-normal">(opcional)</span></label>
-                <Textarea id="comentario" v-model="form.comentario" rows="3" auto-resize fluid placeholder="O que foi bem e o que melhorar. O aluno vê junto da nota." />
-            </div>
-            <div class="flex justify-end gap-2">
-                <Button label="Cancelar" text severity="secondary" @click="dialogo = false" />
-                <Button type="submit" label="Lançar no SIGAA" :loading="form.processing" />
-            </div>
-        </form>
-    </Dialog>
 </template>
+
+<style scoped>
+.pendencia {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+    padding: 0.75rem 0.875rem;
+    text-align: left;
+    background: var(--ava-painel);
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.pendencia:hover {
+    background: var(--ava-suave);
+}
+.pendencia:focus-visible {
+    outline-offset: -2px;
+}
+</style>

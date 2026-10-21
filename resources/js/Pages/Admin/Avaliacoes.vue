@@ -1,8 +1,8 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import Button from 'primevue/button';
 import Tag from 'primevue/tag';
 import { data, situacaoCiclo } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 defineProps({ ciclos: Array });
 
@@ -19,7 +19,7 @@ const publico = { discentes: 'Alunos', equipe: 'Docentes, mediação e tutoria' 
             <h1 class="text-2xl font-semibold tracking-tight">Avaliação periódica</h1>
             <p class="texto-3 max-w-prose">A cada período, alunos avaliam o AVA e a tutoria; a equipe avalia o AVA, a interação e a formação. Cada resultado gera ações de melhoria registradas. É o que os conceitos 4 e 5 dos indicadores 1.14, 1.15, 1.17 e 2.15 pedem.</p>
         </div>
-        <Link href="/admin/avaliacoes/nova"><Button label="Nova avaliação" icon="pi pi-plus" size="small" /></Link>
+        <BotaoLink href="/admin/avaliacoes/nova" label="Nova avaliação" icon="pi pi-plus" size="small" />
     </header>
 
     <div class="painel">

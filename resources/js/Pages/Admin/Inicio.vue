@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
-import Button from 'primevue/button';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
 import Tag from 'primevue/tag';
 import { data, statusAcao, tipoOfertaRotulo } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({
     cursos: Array,
@@ -77,7 +77,7 @@ const evidencias = [
                 <Column header="Turmas"><template #body="{ data: c }"><span class="numero">{{ c.turmas }}</span> <span class="texto-3 text-xs">· {{ c.alunos }} matrículas</span></template></Column>
                 <Column header="Carga a distância">
                     <template #body="{ data: c }">
-                        <span class="numero font-semibold" :class="{ 'text-[var(--p-red-600)]': c.percentual_ead != null && c.carga_ead > c.percentual_ead }">{{ c.carga_ead }}%</span>
+                        <span class="numero font-semibold" :class="{ 'text-[var(--ava-perigo)]': c.percentual_ead != null && c.carga_ead > c.percentual_ead }">{{ c.carga_ead }}%</span>
                         <span v-if="c.percentual_ead != null" class="text-xs texto-3"> · limite no PPC {{ c.percentual_ead }}%</span>
                     </template>
                 </Column>
@@ -86,7 +86,7 @@ const evidencias = [
                         <div class="text-xs texto-3"><Link href="/admin/equipe">{{ c.vinculos }} vinculado(s) no AVA</Link> · {{ c.mensagens_equipe }} mensagens da equipe</div></template>
                 </Column>
                 <Column header="" class="w-28 text-right">
-                    <template #body="{ data: c }"><Link :href="`/admin/cursos/${c.curso_codigo}`"><Button label="Configurar" size="small" outlined /></Link></template>
+                    <template #body="{ data: c }"><BotaoLink :href="`/admin/cursos/${c.curso_codigo}`" label="Configurar" size="small" outlined /></template>
                 </Column>
             </DataTable>
         </div>

@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import Button from 'primevue/button';
 import Tag from 'primevue/tag';
 import { data, tipoOfertaRotulo } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 defineProps({ turmas: Array, avaliacao: Object });
 
@@ -24,7 +24,7 @@ const usuario = computed(() => usePage().props.usuario);
             <h2 id="avaliacao-equipe" class="font-semibold">{{ avaliacao.titulo }}</h2>
             <p class="text-xs texto-3">Anônima · cerca de 3 minutos · aberta até {{ data(avaliacao.fecha_em) }}. Avalia o AVA, a interação da equipe e a formação de que você precisa.</p>
         </div>
-        <Link :href="`/avaliacoes/${avaliacao.id}`"><Button label="Responder" size="small" /></Link>
+        <BotaoLink :href="`/avaliacoes/${avaliacao.id}`" label="Responder" size="small" />
     </section>
 
     <div class="grid gap-4 sm:grid-cols-2">
@@ -39,8 +39,8 @@ const usuario = computed(() => usePage().props.usuario);
             </div>
             <dl class="grid grid-cols-3 gap-3">
                 <div><dt class="text-xs texto-3">Alunos</dt><dd class="text-xl font-bold numero">{{ t.alunos }}</dd></div>
-                <div><dt class="text-xs texto-3">Precisam de atenção</dt><dd class="text-xl font-bold numero" :class="{ 'text-[var(--p-red-600)]': t.precisam_atencao }">{{ t.precisam_atencao }}</dd></div>
-                <div><dt class="text-xs texto-3">Dúvidas sem resposta</dt><dd class="text-xl font-bold numero" :class="{ 'text-[var(--p-orange-600)]': t.duvidas }">{{ t.duvidas }}</dd></div>
+                <div><dt class="text-xs texto-3">Precisam de atenção</dt><dd class="text-xl font-bold numero" :class="{ 'text-[var(--ava-perigo)]': t.precisam_atencao }">{{ t.precisam_atencao }}</dd></div>
+                <div><dt class="text-xs texto-3">Dúvidas sem resposta</dt><dd class="text-xl font-bold numero" :class="{ 'text-[var(--ava-aviso)]': t.duvidas }">{{ t.duvidas }}</dd></div>
             </dl>
         </Link>
     </div>

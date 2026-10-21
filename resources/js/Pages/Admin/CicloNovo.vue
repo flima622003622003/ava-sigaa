@@ -7,6 +7,7 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({ modelos: Object, blocos: Object, indicadores: Object, cursos: Array });
 
@@ -114,7 +115,7 @@ const salvar = () => form
 
         <div class="flex gap-2">
             <Button type="submit" label="Criar avaliação" :loading="form.processing" />
-            <Link href="/admin/avaliacoes"><Button label="Cancelar" text severity="secondary" /></Link>
+            <BotaoLink href="/admin/avaliacoes" label="Cancelar" text severity="secondary" />
         </div>
     </form>
 </template>

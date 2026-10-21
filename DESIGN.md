@@ -142,7 +142,11 @@ O sistema tem um único acento institucional sobre neutros frios: ardósia no cl
 - **Noite Fundo / Noite Painel / Noite Borda**: os mesmos papéis no tema escuro, na escala zinco.
 
 ### Cores de situação
-Vêm da semântica do PrimeVue: verde para sucesso, laranja para aviso, vermelho para perigo, cinza para secundário, azul para informação. São usadas só em etiquetas e números de situação: Em dia, Atenção, Risco, Pendente, Atrasada, Enviado, Agendado. Valores críticos, como faltas no limite e alunos em risco, recebem o vermelho 600 no próprio número.
+Vêm da semântica do PrimeVue: verde para sucesso, laranja para aviso, vermelho para perigo, cinza para secundário, azul para informação. São usadas só em etiquetas e números de situação: Em dia, Atenção, Risco, Pendente, Atrasada, Enviado, Agendado.
+
+Texto e números críticos fora das etiquetas (alunos em risco, entregas atrasadas, dúvida fora do prazo) usam os tokens `--ava-perigo`, `--ava-aviso` e `--ava-sucesso`. Eles valem vermelho 600, laranja 700 e verde 700 no claro, e os tons 400 no escuro, para passar AA nos dois temas.
+
+Avatares com iniciais brancas usam `--ava-marca-forte` (o Vermelho UFMA 600 nos dois temas), nunca o vermelho noturno, que não dá contraste com branco.
 
 ### Named Rules
 **A Regra do Vermelho Raro.** Cada área tem no máximo um botão cheio em Vermelho UFMA. As demais ações ficam contornadas ou só em texto. Se uma tela tem dois botões vermelhos disputando, um deles está errado.
@@ -206,6 +210,8 @@ Discretos e firmes.
 - **Secondary outlined:** borda neutra e Tinta Secundária, para navegação e utilitários ("Editar conteúdo no SIGAA", "Imprimir ou salvar PDF").
 - **Text:** só texto, para ações leves dentro de listas ("Responder", "Editar", "Cancelar").
 - **Hover / Focus:** o hover escurece o tom. O foco mostra um anel de 2px em Vermelho UFMA com 2px de afastamento, em todos os elementos interativos.
+- **Link com cara de botão:** sempre o componente `BotaoLink`, que gera um único `<a>` (navegação pelo Inertia ou `externo` para nova aba, com "(abre em nova aba)" no nome acessível). Nunca `<a><Button>` aninhados.
+- **Nome acessível:** botões repetidos numa lista levam o item no nome ("Lançar nota de Ana Lima", "Responder dúvida de Lucas Pereira"). Quando há texto visível, o nome acessível começa por ele.
 
 ### Etiquetas de situação
 - **Style:** pequenas, com cantos de 6px, fundo pálido e texto escuro da mesma cor semântica (sucesso, aviso, perigo, informação, secundário).
@@ -236,6 +242,14 @@ Cada item tem:
 - etiquetas de modalidade e situação alinhadas à direita.
 
 Quando a atividade está atrasada, a caixa de data fica com borda e texto vermelhos. É o padrão de "Para esta semana" e da aba Atividades.
+
+### Lançamento em lista (assinatura)
+O registro em massa é feito na própria lista, não em diálogo por item. Notas são digitadas na tabela, com Enter passando para o próximo aluno. O AVA só envia a nota: publicação, consolidação e média são do SIGAA, e a tela não promete nada sobre isso. A presença é marcada por caixas de seleção, com busca e "marcar todos".
+
+Uma barra fixa mostra quantos itens foram alterados, com "Descartar" e um único botão principal ("Enviar N notas ao SIGAA"). Antes de gravar, um diálogo de confirmação lista o que vai mudar: nota anterior → nova, ou quem faltou. Esse é o único botão vermelho cheio da área.
+
+### Pendências por papel (assinatura)
+O topo da tela de turma é uma faixa dividida por linhas de 1px (2 colunas no celular, até 4 no desktop). Ela mostra só as pendências do papel de quem vê, cada uma com número, frase e detalhe, e leva à aba correspondente. Não são cartões de indicador: quem não pode agir sobre algo não recebe aquela pendência.
 
 ### Escala de avaliação (assinatura)
 Opções em grade, com rádios nativos escondidos e caixas de 44px de altura e 8px de cantos. A opção selecionada fica em Vermelho UFMA Suave, com borda vermelha e texto em peso semibold. "Não se aplica" tem borda tracejada. Na escala de 10, as opções aparecem em uma linha de 10 no desktop e em 2 linhas de 5 no celular.

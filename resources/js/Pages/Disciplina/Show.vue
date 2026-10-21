@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
-import Button from 'primevue/button';
 import Tabs from 'primevue/tabs';
 import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
@@ -12,6 +11,7 @@ import ProgressBar from 'primevue/progressbar';
 import PrazoItem from '@/Components/PrazoItem.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 import { data, hora, nota, relativo, statusTopicoTag, tipoAvaliacao, tipoIcone, situacaoTag } from '@/formato';
+import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({
     turma: Object,
@@ -67,7 +67,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Pessoa v-for="p in turma.docentes" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.papel_rotulo" />
-            <Link :href="`/disciplinas/${turma.id}/aulas/${atual.id}#duvidas`"><Button label="Tirar dúvida" icon="pi pi-comments" size="small" outlined /></Link>
+            <BotaoLink :href="`/disciplinas/${turma.id}/aulas/${atual.id}#duvidas`" label="Tirar dúvida" icon="pi pi-comments" size="small" outlined />
         </div>
     </header>
 
@@ -94,7 +94,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                             <div class="flex items-baseline justify-between mb-2"><h2 id="unidades" class="text-base font-semibold">Unidades</h2><span class="text-xs texto-3">status calculado pelas entregas</span></div>
                             <ul class="divisoria">
                                 <li v-for="t in topicos" :key="t.id" class="flex flex-wrap items-center gap-3 py-3">
-                                    <i :class="{ concluida: 'pi pi-check-circle text-[var(--p-green-600)]', em_andamento: 'pi pi-circle text-[var(--p-orange-500)]', pendencias: 'pi pi-exclamation-circle text-[var(--p-red-600)]', nao_aberta: 'pi pi-lock texto-3' }[t.status]" aria-hidden="true" />
+                                    <i :class="{ concluida: 'pi pi-check-circle text-[var(--ava-sucesso)]', em_andamento: 'pi pi-circle text-[var(--ava-aviso)]', pendencias: 'pi pi-exclamation-circle text-[var(--ava-perigo)]', nao_aberta: 'pi pi-lock texto-3' }[t.status]" aria-hidden="true" />
                                     <div class="min-w-0 flex-1">
                                         <div class="font-medium">{{ t.titulo }}</div>
                                         <div class="text-xs texto-3">
@@ -104,9 +104,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                                         </div>
                                     </div>
                                     <Tag :value="statusTopicoTag[t.status].rotulo" :severity="statusTopicoTag[t.status].severidade" />
-                                    <Link v-if="t.status !== 'nao_aberta'" :href="`/disciplinas/${turma.id}/aulas/${t.id}`">
-                                        <Button :label="t.status === 'concluida' ? 'Revisar' : 'Continuar'" size="small" :outlined="t.status === 'concluida'" />
-                                    </Link>
+                                    <BotaoLink v-if="t.status !== 'nao_aberta'" :href="`/disciplinas/${turma.id}/aulas/${t.id}`" :label="t.status === 'concluida' ? 'Revisar' : 'Continuar'" size="small" :outlined="t.status === 'concluida'" />
                                 </li>
                             </ul>
                         </section>

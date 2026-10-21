@@ -92,11 +92,11 @@ router.on('navigate', () => (listaAberta.value = false));
                 <div class="flex gap-1.5" role="group" aria-label="Acessibilidade">
                     <Button size="small" severity="secondary" outlined :aria-pressed="pref.contraste" @click="pref.contraste = !pref.contraste" v-tooltip.top="'Alto contraste'" aria-label="Alto contraste" icon="pi pi-eye" />
                     <Button size="small" severity="secondary" outlined :aria-pressed="pref.escuro" @click="pref.escuro = !pref.escuro" v-tooltip.top="'Tema escuro'" aria-label="Tema escuro" :icon="pref.escuro ? 'pi pi-sun' : 'pi pi-moon'" />
-                    <Button size="small" severity="secondary" outlined @click="fonte(-10)" aria-label="Diminuir texto" label="A−" />
-                    <Button size="small" severity="secondary" outlined @click="fonte(10)" aria-label="Aumentar texto" label="A+" />
+                    <Button size="small" severity="secondary" outlined @click="fonte(-10)" aria-label="A− diminuir texto" label="A−" />
+                    <Button size="small" severity="secondary" outlined @click="fonte(10)" aria-label="A+ aumentar texto" label="A+" />
                 </div>
                 <div class="flex items-center gap-3">
-                    <Avatar :label="iniciais(usuario.nome)" shape="circle" class="!bg-[var(--ava-marca)] !text-white shrink-0" />
+                    <Avatar :label="iniciais(usuario.nome)" shape="circle" class="!bg-[var(--ava-marca-forte)] !text-white shrink-0" />
                     <div class="min-w-0 flex-1 leading-tight">
                         <div class="font-medium truncate">{{ usuario.nome }}</div>
                         <div class="text-xs texto-3 truncate">{{ usuario.matricula ?? (temTurmas ? 'Equipe' : 'Administração') }}</div>
