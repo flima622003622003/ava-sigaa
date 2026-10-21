@@ -23,7 +23,8 @@ export const nota = (n) => (n == null ? '–' : n.toLocaleString('pt-BR', { mini
 // "1 entrega atrasada" / "3 entregas atrasadas", sem "(s)".
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-export const iniciais =(nome) => nome.split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+// Sem as marcas invisíveis do de-para com o SIGAA (destaqueSigaa.js).
+export const iniciais =(nome) => nome.replace(/[⁡⁢]/g, '').split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
 // Rótulo padrão; nas telas de turma vale o nome configurado para o curso (papel_rotulo).
 export const papelRotulo = {

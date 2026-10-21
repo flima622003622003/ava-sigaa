@@ -164,3 +164,32 @@ h3 {
 .p-toast-message-success .p-toast-message-icon {
     color: var(--ava-sucesso);
 }
+
+/* TEMPORÁRIO: de-para com o SIGAA. Texto vindo do SIGAA (destaqueSigaa.js). O ::highlight não aceita
+   font-weight; o negrito sai de um contorno fino da própria cor. */
+::highlight(sigaa) {
+    color: #c00000;
+    text-shadow: 0.45px 0 0 #c00000, -0.45px 0 0 #c00000;
+}
+.app-dark ::highlight(sigaa) {
+    color: #ff6b6b;
+    text-shadow: 0.45px 0 0 #ff6b6b, -0.45px 0 0 #ff6b6b;
+}
+.faixa-sigaa {
+    padding: 0.375rem 2rem;
+    font-size: 0.75rem;
+    background: #fff1f1;
+    color: #7a0000;
+    border-bottom: 1px solid #f3c2c2;
+}
+.app-dark .faixa-sigaa {
+    background: #2a1414;
+    color: #ffb4b4;
+    border-color: #5a2424;
+}
+.destaque-exemplo {
+    color: #c00000;
+}
+.app-dark .destaque-exemplo {
+    color: #ff6b6b;
+}

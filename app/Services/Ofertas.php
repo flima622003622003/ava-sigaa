@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CursoConfig;
 use App\Sigaa\Contracts\SigaaGateway;
+use App\Sigaa\Destaque;
 
 /**
  * Como o AVA se comporta em cada curso. O tipo vem do SIGAA (modalidade do
@@ -34,8 +35,8 @@ class Ofertas
         $docentes = collect($turma['docentes'])
             // O aluno de EaD vê só a mediação e o apoio do seu polo.
             ->reject(fn ($d) => ($usuario['perfil'] ?? null) === 'discente' && isset($d['polo'], $usuario['polo']) && $d['polo'] !== $usuario['polo'])
-            // Cargos vinculados no AVA já têm nome; os do SIGAA usam o nome configurado no curso.
-            ->map(fn ($d) => $d + ['papel_rotulo' => $d['cargo'] ?? $oferta['rotulos'][$d['papel']] ?? $d['papel']])
+            // Cargos vinculados no AVA já têm nome; os do SIGAA usam o nome configurado no curso (destacado no de-para).
+            ->map(fn ($d) => $d + ['papel_rotulo' => $d['cargo'] ?? Destaque::marcar($oferta['rotulos'][$d['papel']] ?? $d['papel'])])
             ->values()
             ->all();
 

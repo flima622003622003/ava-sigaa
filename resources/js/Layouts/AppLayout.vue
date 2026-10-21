@@ -94,6 +94,10 @@ router.on('navigate', () => (listaAberta.value = false));
         </header>
 
         <div class="min-w-0">
+            <!-- TEMPORÁRIO: de-para com o SIGAA. -->
+            <p v-if="page.props.destacar_sigaa" class="faixa-sigaa" role="note">
+                Modo de-para: o texto em <b class="destaque-exemplo">vermelho e negrito</b> vem do SIGAA. O restante é do AVA.
+            </p>
             <!-- Topo (desktop): tema e acessibilidade à direita, como no painel da Tutoria UAB. -->
             <header class="hidden lg:flex justify-end border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Preferências de exibição">
                 <MenuAcessibilidade />

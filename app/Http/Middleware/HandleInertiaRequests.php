@@ -33,6 +33,8 @@ class HandleInertiaRequests extends Middleware
                     ])
                     ->all()
                 : [],
+            // TEMPORÁRIO: de-para com o SIGAA (faixa de aviso no topo).
+            'destacar_sigaa' => \App\Sigaa\Destaque::ativo(),
             'flash' => fn () => ['sucesso' => $request->session()->get('sucesso')],
         ];
     }

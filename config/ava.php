@@ -7,6 +7,9 @@
 */
 return [
 
+    // TEMPORÁRIO: de-para com o SIGAA. Texto vindo do SIGAA aparece em vermelho e negrito (App\Sigaa\Destaque).
+    'destacar_sigaa' => (bool) env('AVA_DESTACAR_SIGAA', false),
+
     // Logins com acesso ao painel. Com o LDAP, trocar por um grupo institucional.
     'administradores' => array_filter(explode(',', env('AVA_ADMINS', 'equipe.sted'))),
 

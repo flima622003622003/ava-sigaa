@@ -9,6 +9,7 @@ import Tooltip from 'primevue/tooltip';
 import TemaUfma from './tema';
 import { ptBR } from './locale';
 import AppLayout from './Layouts/AppLayout.vue';
+import { iniciarDestaqueSigaa } from './destaqueSigaa';
 
 createInertiaApp({
     title: (titulo) => (titulo ? `${titulo} · AVA UFMA` : 'AVA UFMA'),
@@ -32,3 +33,6 @@ createInertiaApp({
     },
     progress: { color: '#C8161D' },
 });
+
+// TEMPORÁRIO: de-para com o SIGAA (sem marcas na página, não faz nada).
+iniciarDestaqueSigaa();

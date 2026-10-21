@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Sigaa\Contracts\SigaaGateway;
+use App\Sigaa\Destaque;
 
 /**
  * Participantes da turma, como no Moodle: equipe com o papel e alunos com os grupos.
@@ -32,7 +33,7 @@ class Participantes
             ->map(fn ($a) => [
                 'matricula' => $discente ? null : $a['matricula'], // matrícula só para a equipe
                 'nome' => $a['nome'],
-                'polo' => $a['polo'],
+                'polo' => Destaque::marcar($a['polo']),
                 'grupos' => $gruposDe($a['matricula']),
                 'voce' => $discente && $a['matricula'] === $usuario['matricula'],
             ])
@@ -42,9 +43,9 @@ class Participantes
         $visiveis = collect($this->sigaa->participantes($turma['id']))->when($grupo, fn ($c) => $c->where('polo', $grupo))->pluck('matricula')->all();
 
         return [
-            'grupo' => $grupo,
+            'grupo' => Destaque::marcar($grupo),
             'discente' => $discente,
-            'polos' => $turma['polos'],
+            'polos' => array_map(Destaque::marcar(...), $turma['polos']),
             // Agrupamentos de atividade: nome, atividades que usam e grupos (só os nomes; os membros vêm em cada aluno).
             'agrupamentos' => collect($gruposAtividade)
                 ->filter(fn ($g) => array_intersect($g['membros'], $visiveis))
@@ -59,7 +60,7 @@ class Participantes
                 'nome' => $d['nome'],
                 'papel' => $d['papel'],
                 'papel_rotulo' => $d['papel_rotulo'],
-                'polo' => $d['polo'] ?? null,
+                'polo' => Destaque::marcar($d['polo'] ?? null),
                 'voce' => $d['login'] === $usuario['login'],
             ], $turma['docentes']),
             'alunos' => $alunos,
