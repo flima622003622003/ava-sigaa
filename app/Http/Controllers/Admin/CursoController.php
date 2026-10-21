@@ -39,7 +39,6 @@ class CursoController extends Controller
             'grupos_atividade' => ['boolean'],
             'rotulos.regente' => ['required', 'string', 'max:40'],
             'rotulos.mediador' => ['required', 'string', 'max:40'],
-            'rotulos.apoio_polo' => ['required', 'string', 'max:40'],
             'atencao_frequencia' => ['required', 'integer', 'min:50', 'max:100'],
             'atencao_atrasadas' => ['required', 'integer', 'min:1', 'max:20'],
             'prazo_resposta_horas' => ['required', 'integer', 'min:1', 'max:240'],

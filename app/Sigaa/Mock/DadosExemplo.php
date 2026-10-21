@@ -49,9 +49,22 @@ class DadosExemplo
         ];
         $turmaEad = array_map('strval', array_keys($alunosEad));
 
+        // Segundo curso UAB, com outros polos: a mesma equipe atua nos dois cursos (professor em ambos,
+        // mediadora em Codó num curso e em Grajaú no outro).
+        $alunosLm = [
+            '2025300101' => ['Lara Gomes', 'Grajaú'],
+            '2025300102' => ['Mateus Sá', 'Grajaú'],
+            '2025300103' => ['Nina Prates', 'Grajaú'],
+            '2025300104' => ['Otávio Brito', 'Pinheiro'],
+            '2025300105' => ['Paula Dias', 'Pinheiro'],
+            '2025300106' => ['Quésia Lopes', 'Pinheiro'],
+        ];
+        $turmaLm = array_map('strval', array_keys($alunosLm));
+
         $cursos = [
             'CC' => ['codigo' => 'CC', 'nome' => 'Ciência da Computação', 'modalidade' => 'presencial'],
             'LC-EAD' => ['codigo' => 'LC-EAD', 'nome' => 'Licenciatura em Computação (UAB)', 'modalidade' => 'ead'],
+            'LM-EAD' => ['codigo' => 'LM-EAD', 'nome' => 'Licenciatura em Matemática (UAB)', 'modalidade' => 'ead'],
         ];
 
         $docente = fn ($login, $nome, $papel, $polo = null) => array_filter([
@@ -84,7 +97,8 @@ class DadosExemplo
                 'horario' => 'Seg e Qua, 14h às 15h40',
                 'docentes' => [
                     $docente('davi.viana', 'Davi Viana', 'regente'),
-                    $docente('marina.costa', 'Marina Costa', 'mediador'),
+                    // Presencial: mediadora da turma, sem polo. A Marina fica só nos exemplos da EaD.
+                    $docente('silvia.andrade', 'Sílvia Andrade', 'mediador'),
                 ],
                 'matriculados' => $turmaComp301,
                 'ementa' => 'Conceitos de Engenharia de Software. Processo de desenvolvimento de software. Levantamento, especificação e análise de requisitos. Métodos de desenvolvimento. Verificação, validação e manutenção de software. Planejamento e gestão de projetos.',
@@ -127,7 +141,7 @@ class DadosExemplo
             'comp320-01' => $turma([
                 'id' => 'comp320-01', 'codigo' => 'COMP-320', 'nome' => 'Interação Humano-Computador',
                 'ch_total' => 60, 'ch_presencial' => 42, 'ch_distancia' => 18, 'horario' => 'Ter, 14h às 17h30',
-                'docentes' => [$docente('lia.prado', 'Lia Prado', 'regente'), $docente('marina.costa', 'Marina Costa', 'mediador')],
+                'docentes' => [$docente('lia.prado', 'Lia Prado', 'regente'), $docente('silvia.andrade', 'Sílvia Andrade', 'mediador')],
                 'matriculados' => [$joao, '2024001105'],
             ]),
             'lc110-01' => $turma([
@@ -136,11 +150,9 @@ class DadosExemplo
                 'ch_total' => 60, 'ch_presencial' => 12, 'ch_distancia' => 48, 'horario' => 'Encontros no polo aos sábados, 8h às 12h',
                 'docentes' => [
                     $docente('paulo.ramos', 'Paulo Ramos', 'regente'),
-                    // Na UAB, mediação e apoio são por polo (no Moodle, um grupo por polo).
+                    // Na UAB, a mediação é por polo (no Moodle, um grupo por polo). Tutor administrativo: retirado por enquanto.
                     $docente('marina.costa', 'Marina Costa', 'mediador', 'Codó'),
                     $docente('joana.reis', 'Joana Reis', 'mediador', 'Grajaú'),
-                    $docente('renata.alves', 'Renata Alves', 'apoio_polo', 'Codó'),
-                    $docente('tiago.lopes', 'Tiago Lopes', 'apoio_polo', 'Grajaú'),
                 ],
                 'matriculados' => $turmaEad,
                 'ementa' => 'Histórico e fundamentos da educação a distância. Ambientes virtuais de aprendizagem. Papéis de professor, tutor e estudante. Estratégias de estudo autônomo.',
@@ -148,6 +160,25 @@ class DadosExemplo
                 'bibliografia' => [
                     'basica' => [['referencia' => 'MOORE, M.; KEARSLEY, G. Educação a distância: uma visão integrada. São Paulo: Cengage, 2007.', 'virtual' => true]],
                     'complementar' => [['referencia' => 'BELLONI, M. L. Educação a distância. 5. ed. Campinas: Autores Associados, 2008.', 'virtual' => false]],
+                ],
+            ]),
+            'lm120-01' => $turma([
+                'id' => 'lm120-01', 'codigo' => 'LM-120', 'nome' => 'Tecnologias Digitais no Ensino de Matemática',
+                'curso' => $cursos['LM-EAD'], 'polos' => ['Grajaú', 'Pinheiro'],
+                'ch_total' => 60, 'ch_presencial' => 12, 'ch_distancia' => 48, 'horario' => 'Encontros no polo aos sábados, 14h às 18h',
+                'docentes' => [
+                    // O mesmo professor de LC-110, em outro curso.
+                    $docente('paulo.ramos', 'Paulo Ramos', 'regente'),
+                    // A mesma mediadora de LC-110 (lá no polo Codó), aqui no polo Grajaú.
+                    $docente('marina.costa', 'Marina Costa', 'mediador', 'Grajaú'),
+                    $docente('joana.reis', 'Joana Reis', 'mediador', 'Pinheiro'),
+                ],
+                'matriculados' => $turmaLm,
+                'ementa' => 'Softwares de geometria dinâmica, planilhas e calculadoras no ensino de Matemática. Planejamento de aulas com tecnologias digitais.',
+                'objetivos' => ['Usar geometria dinâmica para explorar propriedades', 'Planejar uma aula de Matemática com tecnologia digital'],
+                'bibliografia' => [
+                    'basica' => [['referencia' => 'BORBA, M. C.; PENTEADO, M. G. Informática e Educação Matemática. 6. ed. Belo Horizonte: Autêntica, 2019.', 'virtual' => true]],
+                    'complementar' => [],
                 ],
             ]),
         ];
@@ -243,6 +274,19 @@ class DadosExemplo
                     ],
                 ],
             ],
+            'lm120-01' => [
+                [
+                    'id' => 'u1', 'ordem' => 1, 'titulo' => 'Unidade 1: Geometria dinâmica',
+                    'inicio' => $dia(-4), 'fim' => $dia(10),
+                    'descricao' => 'Construções no GeoGebra e o que elas mostram que o papel não mostra.',
+                    'objetivos' => ['Fazer construções robustas no GeoGebra'],
+                    'itens' => [
+                        ['id' => 'm1-i1', 'tipo' => 'video', 'titulo' => 'Primeiros passos no GeoGebra', 'duracao' => '12 min', 'url' => $video, 'transcricao' => true],
+                        ['id' => 'm1-i2', 'tipo' => 'atividade', 'atividade_id' => 'm1'],
+                        ['id' => 'm1-i3', 'tipo' => 'atividade', 'atividade_id' => 'm2'],
+                    ],
+                ],
+            ],
             'comp320-01' => [
                 ['id' => 'u1', 'ordem' => 1, 'titulo' => 'Unidade 1: Usabilidade', 'inicio' => $dia(-14), 'fim' => $dia(7),
                     'descricao' => 'Heurísticas de Nielsen.', 'objetivos' => [], 'itens' => [['id' => 'h1-i1', 'tipo' => 'atividade', 'atividade_id' => 'a13']]],
@@ -305,6 +349,12 @@ class DadosExemplo
             $atividade(['id' => 'e2', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
                 'titulo' => 'Tarefa: meu plano de estudos', 'prazo' => $d(5), 'avaliacao' => 'Vale 3,0 na 1ª avaliação',
                 'descricao' => 'Monte sua rotina semanal de estudo e envie em PDF.']),
+            $atividade(['id' => 'm1', 'turma_id' => 'lm120-01', 'topico_id' => 'u1', 'tipo' => 'forum', 'modalidade' => 'assincrona',
+                'titulo' => 'Fórum: uma construção que surpreendeu você', 'prazo' => $d(6), 'avaliacao' => 'Participação (1,0)',
+                'entregas' => array_fill_keys(['2025300101', '2025300104'], $d(-1, '20:00'))]),
+            $atividade(['id' => 'm2', 'turma_id' => 'lm120-01', 'topico_id' => 'u1', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
+                'titulo' => 'Tarefa: triângulo que não se desmancha', 'prazo' => $d(9), 'avaliacao' => 'Vale 3,0 na 1ª avaliação',
+                'descricao' => 'Construa um triângulo equilátero que continue equilátero ao arrastar os vértices e envie o arquivo .ggb.']),
             $atividade(['id' => 'e5', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'tipo' => 'tarefa', 'modalidade' => 'assincrona',
                 'titulo' => 'Tarefa em grupo: mapa do polo', 'prazo' => $d(9), 'avaliacao' => 'Vale 2,0 na 1ª avaliação',
                 'descricao' => 'Com seu grupo, mapeie os recursos do polo (laboratório, biblioteca, internet) e envie um PDF por grupo.']),
@@ -352,6 +402,9 @@ class DadosExemplo
                 ['id' => 'rep', 'tipo' => 'reposicao', 'nome' => 'Reposição', 'composicao' => 'Prova presencial no polo (10,0), substitui a menor nota', 'data' => $dia(30), 'presencial' => true, 'discursiva' => true, 'notas' => []],
                 ['id' => 'fin', 'tipo' => 'final', 'nome' => 'Avaliação final', 'composicao' => 'Prova presencial no polo (10,0)', 'data' => $dia(35), 'presencial' => true, 'discursiva' => true, 'notas' => []],
             ],
+            'lm120-01' => [
+                ['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Prova presencial no polo (7,0) + Tarefa no GeoGebra (3,0)', 'data' => $dia(20), 'presencial' => true, 'discursiva' => true, 'notas' => []],
+            ],
             'comp320-01' => [['id' => 'av1', 'nome' => '1ª avaliação', 'composicao' => 'Avaliação heurística em dupla (10,0)', 'data' => $dia(8), 'presencial' => false, 'discursiva' => true, 'notas' => []]],
         ];
 
@@ -368,20 +421,22 @@ class DadosExemplo
             'comp320-01' => ['aulas_previstas' => 15, 'aulas' => $aulas(6), 'faltas' => []],
             // Na EaD o diário registra os encontros presenciais no polo.
             'lc110-01' => ['aulas_previstas' => 12, 'aulas' => [$dia(-3)], 'faltas' => ['2025200104' => [0], '2025200108' => [0]]],
+            'lm120-01' => ['aulas_previstas' => 12, 'aulas' => [$dia(-3)], 'faltas' => ['2025300106' => [0]]],
         ];
 
         $avisos = [
             ['id' => 'n1', 'turma_id' => 'comp301-01', 'titulo' => 'Material da Unidade 2 disponível', 'texto' => 'Os vídeos e a leitura da Unidade 2 já estão no ar.', 'autor' => 'Davi Viana', 'publicado_em' => $d(0, '08:10')],
             ['id' => 'n2', 'turma_id' => 'mat204-01', 'titulo' => 'Prova 1 remarcada', 'texto' => 'A prova 1 passa para a semana que vem, no mesmo horário.', 'autor' => 'Ana Ribeiro', 'publicado_em' => $d(-1, '17:30')],
-            ['id' => 'n3', 'turma_id' => 'comp301-01', 'titulo' => 'Encontro síncrono amanhã', 'texto' => 'Tragam as dúvidas sobre modelos de processo.', 'autor' => 'Marina Costa', 'publicado_em' => $d(0, '07:45')],
+            ['id' => 'n3', 'turma_id' => 'comp301-01', 'titulo' => 'Encontro síncrono amanhã', 'texto' => 'Tragam as dúvidas sobre modelos de processo.', 'autor' => 'Sílvia Andrade', 'publicado_em' => $d(0, '07:45')],
             ['id' => 'n5', 'turma_id' => 'lc110-01', 'titulo' => 'Bem-vindos ao curso', 'texto' => 'O primeiro encontro no polo é neste sábado.', 'autor' => 'Paulo Ramos', 'publicado_em' => $d(-2, '09:00')],
+            ['id' => 'n6', 'turma_id' => 'lm120-01', 'titulo' => 'Instalem o GeoGebra', 'texto' => 'Os computadores dos polos já têm o GeoGebra; em casa, use a versão on-line.', 'autor' => 'Paulo Ramos', 'publicado_em' => $d(-1, '10:00')],
             ['id' => 'n4', 'turma_id' => 'comp320-01', 'titulo' => 'Duplas da avaliação heurística', 'texto' => 'A lista de duplas está no plano de curso.', 'autor' => 'Lia Prado', 'publicado_em' => $d(-4, '11:00')],
         ];
 
         $forum = [
             ['id' => 'f1', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'resposta_a' => null, 'autor' => 'Lucas Pereira', 'papel' => 'discente',
                 'texto' => 'No modelo incremental, cada incremento precisa ser entregue ao cliente?', 'publicado_em' => $d(-1, '14:20')],
-            ['id' => 'f2', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'resposta_a' => 'f1', 'autor' => 'Marina Costa', 'papel' => 'mediador',
+            ['id' => 'f2', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'resposta_a' => 'f1', 'autor' => 'Sílvia Andrade', 'papel' => 'mediador',
                 'texto' => 'Não precisa. O incremento pode ser só interno, para validação da equipe. O vídeo fala disso em 12:30.', 'publicado_em' => $d(-1, '16:05')],
             ['id' => 'f3', 'turma_id' => 'comp301-01', 'topico_id' => 'u2', 'resposta_a' => null, 'autor' => 'Rafael Monteiro', 'papel' => 'discente',
                 'texto' => 'Posso entregar a tarefa de requisitos em .docx em vez de PDF?', 'publicado_em' => $hoje->copy()->subHours(4)->toIso8601String()],
@@ -389,7 +444,7 @@ class DadosExemplo
                 'texto' => 'O questionário 1 considera o capítulo 3 também?', 'publicado_em' => $d(-3, '09:12')],
             ['id' => 'f5', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => null, 'autor' => 'Hugo Batista', 'papel' => 'discente',
                 'texto' => 'Quem não puder ir ao encontro do polo no sábado perde a frequência?', 'publicado_em' => $d(-2, '20:40')],
-            ['id' => 'f6', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => 'f5', 'autor' => 'Marina Costa', 'papel' => 'mediador',
+            ['id' => 'f6', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => 'f5', 'autor' => 'Joana Reis', 'papel' => 'mediador',
                 'texto' => 'Conta como falta, mas há reposição. Combine com o tutor presencial do seu polo.', 'publicado_em' => $d(-1, '08:15')],
             ['id' => 'f7', 'turma_id' => 'lc110-01', 'topico_id' => 'u1', 'resposta_a' => null, 'autor' => 'Débora Lins', 'papel' => 'discente',
                 'texto' => 'O plano de estudos pode ser feito à mão e fotografado?', 'publicado_em' => $d(-2, '11:30')],
@@ -399,12 +454,13 @@ class DadosExemplo
             'joao.silva' => ['login' => 'joao.silva', 'nome' => 'João Silva', 'perfil' => 'discente', 'matricula' => $joao, 'curso' => $cursos['CC'], 'polo' => null],
             'bianca.sousa' => ['login' => 'bianca.sousa', 'nome' => 'Bianca Sousa', 'perfil' => 'discente', 'matricula' => $bianca, 'curso' => $cursos['LC-EAD'], 'polo' => 'Codó'],
             'davi.viana' => ['login' => 'davi.viana', 'nome' => 'Davi Viana', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
+            'silvia.andrade' => ['login' => 'silvia.andrade', 'nome' => 'Sílvia Andrade', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             'marina.costa' => ['login' => 'marina.costa', 'nome' => 'Marina Costa', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
-            'joana.reis' => ['login' => 'joana.reis', 'nome' => 'Joana Reis', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => 'Grajaú'],
+            'joana.reis' => ['login' => 'joana.reis', 'nome' => 'Joana Reis', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             // Pessoas sem vínculo de turma no SIGAA: entram pelo cadastro de equipe do AVA.
             'helena.moura' => ['login' => 'helena.moura', 'nome' => 'Helena Moura', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
             'ines.duarte' => ['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
-            'renata.alves' => ['login' => 'renata.alves', 'nome' => 'Renata Alves', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => 'Codó'],
+            'paulo.ramos' => ['login' => 'paulo.ramos', 'nome' => 'Paulo Ramos', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             'equipe.sted' => ['login' => 'equipe.sted', 'nome' => 'Equipe STED', 'perfil' => 'tecnico', 'matricula' => null, 'curso' => null, 'polo' => null],
         ];
 
@@ -430,6 +486,7 @@ class DadosExemplo
             'grupos' => $grupos,
             'alunos' => collect($alunos)->map(fn ($nome, $m) => ['matricula' => (string) $m, 'nome' => $nome, 'polo' => null])
                 ->union(collect($alunosEad)->map(fn ($a, $m) => ['matricula' => (string) $m, 'nome' => $a[0], 'polo' => $a[1]]))
+                ->union(collect($alunosLm)->map(fn ($a, $m) => ['matricula' => (string) $m, 'nome' => $a[0], 'polo' => $a[1]]))
                 ->all(),
             'cursos' => $cursos,
             'turmas' => $turmas,

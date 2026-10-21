@@ -10,6 +10,9 @@ use Inertia\Response;
 
 class SalaDeAulaController extends Controller
 {
+    /** Quem responde dúvidas no fórum da aula (o mesmo critério da tela da turma). */
+    private const RESPONDE = ['regente', 'mediador', 'monitoria', 'interprete'];
+
     public function show(Request $request, SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId, string $topicoId): Response
     {
         $turma = $this->turmaDoUsuario($turmaId);
@@ -36,6 +39,18 @@ class SalaDeAulaController extends Controller
 
         $posicao = array_search($topicoId, array_column($topicos, 'id'), true);
 
+        $papel = $this->papelNaTurma($turma);
+        $equipe = $papel !== 'discente';
+        $polo = $equipe ? ($this->vinculo($turma)['polo'] ?? null) : ($this->usuario()['polo'] ?? null);
+
+        // Polos separados (como os grupos da UAB): perguntas de alunos de outro polo não aparecem, nem as respostas a elas.
+        $posts = collect($sigaa->forum($turmaId, $topicoId));
+        if ($polo) {
+            $doPolo = collect($sigaa->participantes($turmaId))->where('polo', $polo)->pluck('matricula')->all();
+            $foraDoPolo = $posts->where('papel', 'discente')->reject(fn ($p) => in_array($p['matricula'] ?? null, $doPolo, true))->pluck('id')->all();
+            $posts = $posts->reject(fn ($p) => in_array($p['id'], $foraDoPolo, true) || in_array($p['resposta_a'], $foraDoPolo, true));
+        }
+
         return Inertia::render('SalaDeAula/Show', [
             'turma' => $turma,
             'topico' => array_diff_key($topico, ['itens' => 1]) + $acomp->statusTopico($topico, $atividades->values()->all()),
@@ -44,11 +59,14 @@ class SalaDeAulaController extends Controller
             'anterior' => $topicos[$posicao - 1]['id'] ?? null,
             'proximo' => $topicos[$posicao + 1]['id'] ?? null,
             'total_topicos' => count($topicos),
-            'forum' => array_map(
+            'forum' => $posts->map(
                 fn ($p) => ['papel_rotulo' => $p['papel_rotulo'] ?? $turma['oferta']['rotulos'][$p['papel']] ?? null] + $p,
-                $sigaa->forum($turmaId, $topicoId),
-            ),
-            'papel' => $this->papelNaTurma($turma),
+            )->values()->all(),
+            'papel' => $papel,
+            // Modo equipe: sem progresso nem botões de entrega; o fórum vira a fila de dúvidas.
+            'equipe' => $equipe,
+            'responde' => in_array($papel, self::RESPONDE, true),
+            'polo' => $polo,
         ]);
     }
 }

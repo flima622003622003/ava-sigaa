@@ -82,7 +82,7 @@ const evidencias = [
                     </template>
                 </Column>
                 <Column header="Papéis">
-                    <template #body="{ data: c }"><span class="text-xs texto-2">{{ c.rotulos.regente }}, {{ c.rotulos.mediador }}<template v-if="c.polos">, {{ c.rotulos.apoio_polo }}</template></span>
+                    <template #body="{ data: c }"><span class="text-xs texto-2">{{ c.rotulos.regente }}, {{ c.rotulos.mediador }}</span>
                         <div class="text-xs texto-3"><Link href="/admin/equipe">{{ c.vinculos }} vinculado(s) no AVA</Link> · {{ c.mensagens_equipe }} mensagens da equipe</div></template>
                 </Column>
                 <Column header="" class="w-28 text-right">
@@ -97,7 +97,7 @@ const evidencias = [
         <section class="painel p-5" aria-labelledby="acoes">
             <div class="flex items-baseline justify-between gap-3 mb-2">
                 <h2 id="acoes" class="text-base font-semibold">Ações de melhoria em aberto</h2>
-                <Link href="/admin/avaliacoes" class="text-xs font-semibold">Ver avaliações</Link>
+                <Link href="/admin/avaliacoes" class="inline-flex min-h-6 items-center text-xs font-semibold">Ver avaliações</Link>
             </div>
             <ul v-if="acoes.length" class="divisoria">
                 <li v-for="a in acoes" :key="a.id" class="py-3 flex gap-3 items-start">

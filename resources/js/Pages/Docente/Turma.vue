@@ -15,7 +15,7 @@ import ConversaEquipe from '@/Components/ConversaEquipe.vue';
 import EncontrosTurma from '@/Components/EncontrosTurma.vue';
 import LancarNotas from '@/Components/LancarNotas.vue';
 import Pessoa from '@/Components/Pessoa.vue';
-import { nivelTag, nota, plural, relativo, tipoAvaliacao } from '@/formato';
+import { nivelTag, nota, plural, relativo, rolagem, tipoAvaliacao } from '@/formato';
 
 const props = defineProps({
     turma: Object,
@@ -47,7 +47,7 @@ const irPara = async (nome) => {
     aba.value = nome;
     await nextTick();
     const painel = [...(abas.value?.$el?.querySelectorAll('[role="tabpanel"]') ?? [])].find((el) => el.offsetParent);
-    abas.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    abas.value?.$el?.scrollIntoView({ behavior: rolagem(), block: 'start' });
     painel?.focus({ preventScroll: true });
 };
 const notasCurtas = (a) => a.resumo.notas.map((n) => `${n.tipo === 'regular' ? n.avaliacao.split(' ')[0] : tipoAvaliacao[n.tipo]} ${nota(n.nota)}`).join(' · ');
@@ -91,7 +91,7 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
         <div class="min-w-0 space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">{{ turma.nome }}</h1>
             <p class="text-sm texto-3">
-                <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }}</span> · {{ turma.oferta.curso_nome }}<template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
+                <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }}</span> · {{ turma.oferta.curso_nome }} · <span class="etiqueta-modalidade">{{ turma.modalidade.rotulo }}</span><template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
             </p>
             <p class="text-sm texto-2">Você atua como <b class="font-medium">{{ papel_rotulo.toLowerCase() }}</b><template v-if="polo"> do polo {{ polo }} · {{ plural(alunos.length, 'aluno', 'alunos') }}</template><template v-else> · {{ plural(alunos.length, 'aluno', 'alunos') }}</template></p>
             <ul class="flex flex-wrap gap-x-5 gap-y-2 pt-2" aria-label="Equipe da turma">
@@ -201,7 +201,7 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
             </TabPanel>
 
             <TabPanel value="notas">
-                <LancarNotas :turma-id="turma.id" :avaliacoes="avaliacoes" :alunos="alunosVisiveis" :pode-lancar="pode.lancar_notas" :rotulo-responsavel="turma.oferta.rotulos.regente" />
+                <LancarNotas :turma-id="turma.id" :avaliacoes="avaliacoes" :alunos="alunosVisiveis" :pode-lancar="pode.lancar_notas" :rotulo-responsavel="turma.oferta.rotulos.regente" :rotulo-mediacao="turma.oferta.rotulos.mediador" :polo="polo" />
             </TabPanel>
 
             <TabPanel value="presenca">

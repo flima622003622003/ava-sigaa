@@ -102,10 +102,11 @@ const salvar = () => form
                         <InputText v-model="p.texto" fluid :aria-label="`Texto da pergunta ${i + 1}`" :invalid="!!form.errors[`perguntas.${i}.texto`]" />
                         <Button icon="pi pi-trash" text severity="danger" :aria-label="`Remover pergunta ${i + 1}`" @click="remover(i)" />
                     </div>
-                    <div class="grid gap-2 sm:grid-cols-3 pl-7">
-                        <Select v-model="p.bloco" :options="opcoesBloco" option-label="rotulo" option-value="valor" size="small" :aria-label="`Bloco da pergunta ${i + 1}`" />
-                        <Select v-model="p.tipo" :options="tipos" option-label="rotulo" option-value="valor" size="small" :aria-label="`Tipo da pergunta ${i + 1}`" />
-                        <Select v-model="p.indicador" :options="opcoesIndicador" option-label="rotulo" option-value="valor" size="small" :aria-label="`Indicador da pergunta ${i + 1}`" />
+                    <!-- min-w-0 + fluid: no celular o rótulo longo encurta em vez de empurrar a página para o lado. -->
+                    <div class="grid gap-2 sm:grid-cols-3 pl-7 [&>*]:min-w-0">
+                        <Select v-model="p.bloco" :options="opcoesBloco" option-label="rotulo" option-value="valor" size="small" fluid :aria-label="`Bloco da pergunta ${i + 1}`" />
+                        <Select v-model="p.tipo" :options="tipos" option-label="rotulo" option-value="valor" size="small" fluid :aria-label="`Tipo da pergunta ${i + 1}`" />
+                        <Select v-model="p.indicador" :options="opcoesIndicador" option-label="rotulo" option-value="valor" size="small" fluid :aria-label="`Indicador da pergunta ${i + 1}`" />
                     </div>
                 </li>
             </ol>

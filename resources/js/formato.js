@@ -4,6 +4,8 @@ const fuso = 'America/Sao_Paulo';
 const quando = (iso) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso);
 
 export const diaSemana = (iso) => quando(iso).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: fuso }).replace('.', '');
+export const mesCurto = (iso) => quando(iso).toLocaleDateString('pt-BR', { month: 'short', timeZone: fuso }).replace('.', '');
+export const dataExtenso = (iso) => quando(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: fuso });
 export const diaMes = (iso) => quando(iso).toLocaleDateString('pt-BR', { day: '2-digit', timeZone: fuso });
 export const data = (iso) => quando(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: fuso });
 export const hora = (iso) => quando(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso }).replace(':', 'h');
@@ -24,13 +26,15 @@ export const nota = (n) => (n == null ? '–' : n.toLocaleString('pt-BR', { mini
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // Sem as marcas invisíveis do de-para com o SIGAA (destaqueSigaa.js).
+// Rolagem suave respeita "reduzir movimento" do sistema.
+export const rolagem = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 export const iniciais =(nome) => nome.replace(/[⁡⁢]/g, '').split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
 // Rótulo padrão; nas telas de turma vale o nome configurado para o curso (papel_rotulo).
 export const papelRotulo = {
     regente: 'Professor',
     mediador: 'Mediador pedagógico',
-    apoio_polo: 'Apoio no polo',
     acompanhamento: 'Acompanhamento',
     interprete: 'Intérprete de Libras',
     monitoria: 'Monitoria',
@@ -40,7 +44,6 @@ export const papelRotulo = {
 
 export const papelCor = {
     mediador: '!bg-[var(--p-blue-600)]',
-    apoio_polo: '!bg-[var(--p-teal-700)]',
     acompanhamento: '!bg-[var(--p-violet-700)]',
     interprete: '!bg-[var(--p-amber-700)]',
     monitoria: '!bg-[var(--p-cyan-700)]',
@@ -100,7 +103,7 @@ export const situacaoTag = {
 
 export const statusTopicoTag = {
     concluida: { rotulo: 'Concluída', severidade: 'success' },
-    em_andamento: { rotulo: 'Em andamento', severidade: 'warn' },
+    em_andamento: { rotulo: 'Em andamento', severidade: 'info' },
     pendencias: { rotulo: 'Com pendências', severidade: 'danger' },
     nao_aberta: { rotulo: 'Ainda não aberta', severidade: 'secondary' },
 };

@@ -11,9 +11,9 @@ web
 Todos os perfis têm o mesmo peso; nenhum é prioridade sobre os outros. Quando houver conflito, a decisão é tomada caso a caso, considerando quem faz a tarefa em questão.
 
 - **Discentes** de cursos presenciais da UFMA com parte da carga horária a distância e de cursos a distância do Sistema UAB. Na UAB, cada aluno está vinculado a um polo e frequenta encontros presenciais nele.
-- **Professor responsável pela disciplina** (regente no presencial, "Professor" na UAB): monta a disciplina na Turma Virtual do SIGAA, lança notas e acompanha a turma no AVA.
-- **Mediação pedagógica** (antigo tutor a distância), por turma no presencial ou por polo na UAB: responde dúvidas, acompanha alunos, registra presença.
-- **Apoio no polo** (tutor administrativo na UAB): encontros presenciais e presença dos alunos do seu polo.
+- **Professor responsável pela disciplina** (regente no presencial, "Professor" na UAB): monta a disciplina na Turma Virtual do SIGAA, lança notas, responde o fórum e acompanha a turma no AVA.
+- **Mediação pedagógica** (antigo tutor a distância), por turma no presencial ou por polo na UAB: responde dúvidas no fórum, lança notas, acompanha alunos e registra presença. Na UAB, tudo isso só para os alunos do seu polo.
+- **Tutor administrativo** (apoio no polo): retirado por enquanto (decisão de 21/10/2026).
 - **Acompanhamento**: coordenações de curso, de tutoria e de polo, pedagogia, supervisão EaD, secretaria e pesquisa. Só acompanham, sem lançar notas.
 - **Intérprete de Libras e monitoria**, vinculados a turmas.
 - **Equipe da STED**, que administra o AVA: configuração por curso, equipe, apoio ao estudante e avaliação periódica.
@@ -40,7 +40,7 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 - **Login:** institucional pelo LDAP, com o mesmo usuário e senha do SIGAA. Ainda não está ligado; hoje há perfis de demonstração.
 - **Acesso a dados:** um único gateway (`SigaaGateway`). Hoje o driver é mock, porque a API ou as views do SIGAA dependem da TI (ver `../email_TI_integracao_SIGAA_V3.md`).
 - **Papéis por função:**
-  - professor, mediação e apoio no polo vêm do SIGAA;
+  - professor e mediação vêm do SIGAA;
   - coordenações, pedagogia, supervisão, secretaria, intérprete e monitoria são vinculados no painel do AVA, uma exceção aceita pela STED.
 - **Rotina da disciplina**, igual ao modelo que já existe nos Moodles da UFMA:
   - unidades com período e carga horária;

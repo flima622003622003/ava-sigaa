@@ -11,11 +11,20 @@ import { papelRotulo, relativo } from '@/formato';
 const props = defineProps({
     posts: Array,
     acao: String,
+    equipe: Boolean, // quem é da equipe vê a fila: sem resposta primeiro, com destaque
+    responde: { type: Boolean, default: true },
+    polo: String,
+    prazoHoras: Number,
 });
 
-const perguntas = computed(() => props.posts.filter((p) => !p.resposta_a));
 const respostas = (id) => props.posts.filter((p) => p.resposta_a === id);
-const semResposta = computed(() => perguntas.value.filter((p) => !respostas(p.id).length).length);
+const aguardando = (p) => !respostas(p.id).length;
+const perguntas = computed(() => {
+    const lista = props.posts.filter((p) => !p.resposta_a);
+    return props.equipe ? [...lista].sort((a, b) => aguardando(b) - aguardando(a)) : lista;
+});
+const semResposta = computed(() => perguntas.value.filter(aguardando).length);
+const foraDoPrazo = (p) => props.prazoHoras && Date.now() - new Date(p.publicado_em) > props.prazoHoras * 3600e3;
 
 const nova = useForm({ texto: '', resposta_a: null });
 const resposta = useForm({ texto: '', resposta_a: null });
@@ -32,26 +41,33 @@ const abrirResposta = (id) => {
 <template>
     <section id="duvidas" class="painel p-5 scroll-mt-20" aria-labelledby="duvidas-titulo">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 id="duvidas-titulo" class="text-base font-semibold">Dúvidas sobre esta aula</h2>
-            <span class="text-xs texto-3">{{ perguntas.length }} {{ perguntas.length === 1 ? 'pergunta' : 'perguntas' }}<template v-if="perguntas.length"> · {{ semResposta ? `${semResposta} sem resposta` : 'todas respondidas' }}</template></span>
+            <h2 id="duvidas-titulo" class="text-base font-semibold">{{ equipe ? 'Dúvidas desta unidade' : 'Dúvidas sobre esta aula' }}</h2>
+            <span class="text-xs" :class="equipe && semResposta ? 'font-medium text-[var(--ava-aviso)]' : 'texto-3'">
+                {{ perguntas.length }} {{ perguntas.length === 1 ? 'pergunta' : 'perguntas' }}<template v-if="perguntas.length"> · {{ semResposta ? `${semResposta} sem resposta` : 'todas respondidas' }}</template><template v-if="equipe && polo"> · polo {{ polo }}</template>
+            </span>
         </div>
+        <p v-if="equipe && prazoHoras" class="mb-4 text-xs texto-3">Meta do curso: responder em até {{ prazoHoras }} horas. Quem responder primeiro tira a dúvida da fila.</p>
 
         <ol class="space-y-5 mb-5">
             <li v-for="p in perguntas" :key="p.id" class="space-y-3">
                 <article class="space-y-1.5">
-                    <div class="flex items-center gap-2"><Pessoa :nome="p.autor" :papel="p.papel" :rotulo="p.papel_rotulo ?? undefined" pequeno /><span class="text-xs texto-3">· {{ relativo(p.publicado_em) }}</span></div>
-                    <p class="pl-9 whitespace-pre-line">{{ p.texto }}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Pessoa :nome="p.autor" :papel="p.papel" :rotulo="p.papel_rotulo ?? undefined" pequeno /><span class="text-xs texto-3">· {{ relativo(p.publicado_em) }}</span>
+                        <Tag v-if="equipe && aguardando(p)" :value="foraDoPrazo(p) ? 'Aguardando · fora do prazo' : 'Aguardando resposta'" :severity="foraDoPrazo(p) ? 'danger' : 'warn'" />
+                    </div>
+                    <p class="pl-9 whitespace-pre-line max-w-prose">{{ p.texto }}</p>
                 </article>
-                <article v-for="r in respostas(p.id)" :key="r.id" class="ml-9 space-y-1.5 border-l-2 border-[var(--ava-borda)] pl-4">
+                <article v-for="r in respostas(p.id)" :key="r.id" class="ml-9 space-y-1.5 border-l border-[var(--ava-borda)] pl-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <Pessoa :nome="r.autor" pequeno />
                         <Tag v-if="r.papel !== 'discente'" :value="r.papel_rotulo ?? papelRotulo[r.papel]" severity="info" />
                         <span class="text-xs texto-3">{{ relativo(r.publicado_em) }}</span>
                     </div>
-                    <p class="whitespace-pre-line">{{ r.texto }}</p>
+                    <p class="whitespace-pre-line max-w-prose">{{ r.texto }}</p>
                 </article>
-                <div class="ml-9">
-                    <Button v-if="respondendo !== p.id" label="Responder" icon="pi pi-reply" text size="small" @click="abrirResposta(p.id)" />
+                <div v-if="responde" class="ml-9">
+                    <!-- Para a equipe, responder a uma dúvida que espera é a ação principal. -->
+                    <Button v-if="respondendo !== p.id" label="Responder" icon="pi pi-reply" :text="!(equipe && aguardando(p))" size="small" :aria-label="`Responder ${p.autor}`" @click="abrirResposta(p.id)" />
                     <form v-else class="space-y-2" @submit.prevent="enviar(resposta, () => (respondendo = null))">
                         <label :for="`resp-${p.id}`" class="sr-only">Sua resposta</label>
                         <Textarea :id="`resp-${p.id}`" v-model="resposta.texto" rows="2" auto-resize fluid :invalid="!!resposta.errors.texto" placeholder="Escreva sua resposta" />
@@ -63,10 +79,11 @@ const abrirResposta = (id) => {
                     </form>
                 </div>
             </li>
-            <li v-if="!perguntas.length" class="texto-3">Ninguém perguntou nada ainda. Sua dúvida pode ser a de outros colegas.</li>
+            <li v-if="!perguntas.length" class="texto-3">{{ equipe ? 'Nenhuma dúvida nesta unidade por enquanto.' : 'Ninguém perguntou nada ainda. Sua dúvida pode ser a de outros colegas.' }}</li>
         </ol>
 
-        <form class="space-y-2" @submit.prevent="enviar(nova)">
+        <!-- Nova dúvida é do aluno; a equipe responde na fila acima. -->
+        <form v-if="!equipe" class="space-y-2" @submit.prevent="enviar(nova)">
             <label for="nova-duvida" class="font-medium">Nova dúvida</label>
             <Textarea id="nova-duvida" v-model="nova.texto" rows="3" auto-resize fluid :invalid="!!nova.errors.texto" placeholder="Escreva sua dúvida. O professor e a mediação são avisados." />
             <Message v-if="nova.errors.texto" severity="error" size="small" variant="simple">{{ nova.errors.texto }}</Message>

@@ -12,6 +12,12 @@ const props = defineProps({
 });
 
 const form = useForm({ login: '', senha: '' });
+
+// Sem o painel de força da senha (feedback desligado), o campo não abre nada: tira os atributos de popup.
+const vSemPopup = {
+    mounted: (el) => ['aria-expanded', 'aria-haspopup'].forEach((a) => el.querySelector('input')?.removeAttribute(a)),
+    updated: (el) => ['aria-expanded', 'aria-haspopup'].forEach((a) => el.querySelector('input')?.removeAttribute(a)),
+};
 const entrarComo = (login) => {
     form.login = login;
     form.post('/entrar');
@@ -38,7 +44,7 @@ const entrarComo = (login) => {
                 </div>
                 <div class="space-y-1.5">
                     <label for="senha" class="font-medium">Senha</label>
-                    <Password input-id="senha" v-model="form.senha" :feedback="false" toggle-mask autocomplete="current-password" fluid />
+                    <Password v-sem-popup input-id="senha" v-model="form.senha" :feedback="false" toggle-mask autocomplete="current-password" fluid />
                 </div>
                 <Message v-if="form.errors.login" severity="error" size="small" variant="simple">{{ form.errors.login }}</Message>
                 <Button type="submit" label="Entrar" fluid :loading="form.processing" />

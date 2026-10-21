@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import Tag from 'primevue/tag';
-import { data, tipoOfertaRotulo } from '@/formato';
+import { data } from '@/formato';
 import BotaoLink from '@/Components/BotaoLink.vue';
 
 defineProps({ turmas: Array, avaliacao: Object });
@@ -35,7 +35,7 @@ const usuario = computed(() => usePage().props.usuario);
             </div>
             <div>
                 <h2 class="font-semibold text-base">{{ t.nome }}</h2>
-                <p class="text-xs texto-3">{{ t.curso }} · {{ tipoOfertaRotulo[t.tipo_oferta] }}</p>
+                <p class="text-xs texto-3">{{ t.curso }} · <span class="etiqueta-modalidade">{{ t.modalidade.rotulo }}</span></p>
             </div>
             <dl class="grid grid-cols-3 gap-3">
                 <div><dt class="text-xs texto-3">Alunos</dt><dd class="text-xl font-bold numero">{{ t.alunos }}</dd></div>

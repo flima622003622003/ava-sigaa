@@ -5,7 +5,7 @@ import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
 import Select from 'primevue/select';
-import { hora, nota, plural, tipoAvaliacao } from '@/formato';
+import { hora, nota, plural, rolagem, tipoAvaliacao } from '@/formato';
 
 // O AVA só envia as notas ao SIGAA. Publicação, consolidação e média ficam a cargo do SIGAA.
 const props = defineProps({
@@ -14,6 +14,8 @@ const props = defineProps({
     alunos: Array, // já recortados pelo polo de quem vê
     podeLancar: Boolean,
     rotuloResponsavel: String,
+    rotuloMediacao: String,
+    polo: String, // a mediação do polo lança só para os seus alunos
 });
 
 const avaliacaoId = ref(props.avaliacoes.find((a) => a.tipo === 'regular' && props.alunos.some((al) => !a.notas[al.matricula]))?.id ?? props.avaliacoes[0]?.id);
@@ -25,6 +27,8 @@ const opcoes = computed(() => props.avaliacoes.map((a) => {
 }));
 const linhas = computed(() => [...props.alunos].sort((x, y) => x.nome.localeCompare(y.nome)));
 const noSigaa = (m) => avaliacao.value?.notas[m]?.nota ?? null;
+
+const envio = ref(null); // { quando, matriculas }: comprovante na tela depois do envio; declarado antes do watch imediato
 
 // Rascunho por matrícula: só é enviado o que foi digitado ou mudado.
 const rascunho = reactive({});
@@ -67,7 +71,7 @@ const confirmarTroca = () => {
 const focar = (el) => {
     if (!el) return;
     el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.scrollIntoView({ block: 'center', behavior: rolagem() });
 };
 const proximo = async (i) => {
     await nextTick();
@@ -75,7 +79,6 @@ const proximo = async (i) => {
 };
 
 const confirmar = ref(false);
-const envio = ref(null); // { quando, matriculas }: comprovante na tela depois do envio
 const form = useForm({ avaliacao_id: null, notas: [] });
 const enviar = () => {
     const matriculas = alteradas.value.map((a) => a.matricula);
@@ -115,8 +118,8 @@ const registradaAgora = (m) => envio.value?.matriculas.includes(m) && rascunho[m
         </div>
 
         <!-- Informação estática: sem role="alert", para o leitor de tela não interromper a cada carregamento. -->
-        <p v-if="!podeLancar" class="aviso-info text-sm"><i class="pi pi-info-circle" aria-hidden="true" /> Só o {{ rotuloResponsavel.toLowerCase() }} envia notas ao SIGAA. Aqui você vê as notas que já estão registradas lá.</p>
-        <p v-else class="text-xs texto-3 max-w-prose">Digite as notas (Enter passa para o próximo aluno) e envie todas de uma vez ao SIGAA. A consolidação continua sendo feita por você, no SIGAA.</p>
+        <p v-if="!podeLancar" class="aviso-info text-sm"><i class="pi pi-info-circle" aria-hidden="true" /> Só o {{ rotuloResponsavel.toLowerCase() }} e a {{ rotuloMediacao.toLowerCase() }} enviam notas ao SIGAA. Aqui você vê as notas que já estão registradas lá.</p>
+        <p v-else class="text-xs texto-3 max-w-prose">Digite as notas<template v-if="polo"> dos alunos do polo {{ polo }}</template> (Enter passa para o próximo aluno) e envie todas de uma vez ao SIGAA. A consolidação continua sendo feita pelo {{ rotuloResponsavel.toLowerCase() }}, no SIGAA.</p>
 
         <!-- Comprovante do envio: fica na tela até trocar de avaliação. -->
         <p v-if="envio" class="aviso-ok text-sm" role="status">

@@ -8,7 +8,7 @@ use Illuminate\Support\Arr;
 
 /**
  * Turmas que cada pessoa vê no AVA: as do SIGAA (discente, docente, mediação,
- * apoio no polo) mais as dos cargos vinculados no painel (coordenações,
+ * por polo na EaD) mais as dos cargos vinculados no painel (coordenações,
  * pedagogia, intérprete...), já com a configuração do curso.
  */
 class Turmas

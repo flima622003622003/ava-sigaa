@@ -23,7 +23,7 @@ abstract class Controller
         return app(Turmas::class)->daTurma($this->usuario(), $turmaId) ?? abort(404);
     }
 
-    /** discente, regente, mediador, apoio_polo, acompanhamento, interprete ou monitoria. */
+    /** discente, regente, mediador, acompanhamento, interprete ou monitoria. */
     protected function papelNaTurma(array $turma): string
     {
         return $this->usuario()['perfil'] === 'discente' ? 'discente' : $this->vinculo($turma)['papel'];

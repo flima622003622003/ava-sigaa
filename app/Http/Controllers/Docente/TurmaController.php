@@ -13,11 +13,13 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Visão da equipe da turma: professor, mediação, apoio no polo, acompanhamento, intérprete e monitoria. */
+/** Visão da equipe da turma: professor, mediação, acompanhamento, intérprete e monitoria. */
 class TurmaController extends Controller
 {
-    /** Quem pode registrar presença em aula on-line ou encontro. */
-    private const REGISTRA_PRESENCA = ['regente', 'mediador', 'apoio_polo'];
+    /** Quem lança notas e registra presença: o professor e a mediação pedagógica (a do polo, só no seu polo). */
+    private const LANCA_NOTAS = ['regente', 'mediador'];
+
+    private const REGISTRA_PRESENCA = ['regente', 'mediador'];
 
     public function show(SigaaGateway $sigaa, Acompanhamento $acomp, Participantes $participantes, string $turmaId): Response
     {
@@ -45,11 +47,11 @@ class TurmaController extends Controller
             'papel_rotulo' => $vinculo['papel_rotulo'],
             'polo' => $polo,
             'pode' => [
-                'lancar_notas' => $papel === 'regente',
+                'lancar_notas' => in_array($papel, self::LANCA_NOTAS, true),
                 'registrar_presenca' => in_array($papel, self::REGISTRA_PRESENCA, true),
             ],
             'alunos' => $alunos,
-            'duvidas' => $acomp->duvidasSemResposta($turmaId),
+            'duvidas' => $acomp->duvidasSemResposta($turmaId, $polo),
             'avaliacoes' => array_map(
                 fn ($av) => ['notas' => array_intersect_key($av['notas'], array_flip($doPolo))] + $av,
                 $sigaa->avaliacoes($turmaId),
@@ -68,10 +70,15 @@ class TurmaController extends Controller
     public function lancarNotas(Request $request, SigaaGateway $sigaa, string $turmaId)
     {
         $turma = $this->turmaDoUsuario($turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente', 403, 'Só o professor responsável lança notas.');
+        $vinculo = $this->vinculo($turma);
+        abort_unless(in_array($vinculo['papel'], self::LANCA_NOTAS, true), 403, 'Seu papel nesta turma não lança notas.');
 
         $avaliacoes = collect($sigaa->avaliacoes($turmaId))->pluck('id')->all();
-        $alunos = collect($sigaa->participantes($turmaId))->pluck('matricula')->all();
+        // Quem atua em um polo lança só para os alunos dele.
+        $alunos = collect($sigaa->participantes($turmaId))
+            ->when($vinculo['polo'] ?? null, fn ($c, $polo) => $c->where('polo', $polo))
+            ->pluck('matricula')
+            ->all();
 
         $dados = $request->validate([
             'avaliacao_id' => ['required', Rule::in($avaliacoes)],

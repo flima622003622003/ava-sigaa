@@ -243,7 +243,15 @@ Cada item tem:
 - uma linha de metadados com disciplina, horário e quanto vale;
 - etiquetas de modalidade e situação alinhadas à direita.
 
-Quando a atividade está atrasada, a caixa de data fica com borda e texto vermelhos. É o padrão de "Para esta semana" e da aba Atividades.
+A caixa de data mostra dia da semana, dia e mês ("SEG / 26 / OUT"), para a virada de mês ficar visível. Ela é só visual: a linha de metadados leva a data por extenso para leitor de tela ("segunda-feira, 26 de outubro").
+
+Quando a atividade está atrasada, a caixa de data fica com borda e texto vermelhos. É o padrão de "Para esta semana", do "Próximo passo" da disciplina e da aba Atividades.
+
+### Próximo passo (assinatura)
+A Visão geral da disciplina abre pelo que fazer agora, não por números: até 3 prazos da disciplina (atrasados primeiro, depois o que vence ou acontece nos próximos 7 dias), no padrão da lista de prazos, com o "Continuar Unidade N" ao lado do título. É o único botão vermelho cheio da área; os botões das unidades são contornados ("Abrir", "Revisar"). A situação registrada no SIGAA (avaliações com nota, frequência, entregas) vem logo abaixo, em uma linha de texto, sem cartão de número grande.
+
+### Modalidade da turma
+Toda tela de turma ou disciplina mostra como ela é oferecida, numa etiqueta neutra de contorno: "Presencial · 25% a distância" (percentual da própria turma, pelas horas do SIGAA) ou "100% a distância (UAB)".
 
 ### Lançamento em lista (assinatura)
 O registro em massa é feito na própria lista, não em diálogo por item. Notas são digitadas na tabela, com Enter passando para o próximo aluno. O AVA só envia a nota: publicação, consolidação e média são do SIGAA, e a tela não promete nada sobre isso. Nota fora de 0 a 10 não é ajustada: fica marcada no campo e trava o envio. O campo focado rola para o meio da tela, nunca para baixo da barra fixa. A presença é marcada por caixas de seleção, com busca e "marcar todos".
@@ -262,6 +270,7 @@ Opções em grade, com rádios nativos escondidos e caixas de 44px de altura e 8
 - **Do** usar os tokens `--ava-*` (fundo, painel, borda, texto, texto-2, texto-3, suave, marca, marca-suave, marca-texto) e as variáveis `--p-*` do PrimeVue em vez de cores literais.
 - **Do** manter um único botão primário vermelho por área e usar contornado ou texto para o resto.
 - **Do** separar itens de lista com divisória de 1px em vez de cartões empilhados.
+- **Do** usar a cor semântica só para o que pede atenção: "Em andamento" é informação (azul), não aviso; a barra de frequência é verde com folga, aviso perto do mínimo e perigo abaixo dele. A nota recebida mantém verde (acima da média de aprovação) ou aviso (abaixo), por decisão do produto.
 - **Do** usar algarismos tabulares em notas, frequências, datas, matrículas e contagens.
 - **Do** testar cada tela nos três modos (claro, escuro, alto contraste), no celular a 390px e no desktop.
 - **Do** manter o anel de foco de 2px em Vermelho UFMA visível em tudo que é interativo.

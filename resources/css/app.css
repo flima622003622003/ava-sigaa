@@ -16,7 +16,8 @@
     --ava-borda: var(--p-surface-200);
     --ava-texto: var(--p-surface-900);
     --ava-texto-2: var(--p-surface-600);
-    --ava-texto-3: var(--p-surface-500);
+    /* Entre o slate 500 e o 600: passa de 4,5:1 também sobre os fundos suaves (Realce Ardósia, Vermelho UFMA Suave). */
+    --ava-texto-3: #5f6b7d;
     --ava-suave: var(--p-surface-100);
     --ava-marca: var(--p-primary-color);
     --ava-marca-suave: var(--p-highlight-background);
@@ -165,6 +166,24 @@ h3 {
     color: var(--ava-sucesso);
 }
 
+/* Aviso amarelo do PrimeVue: o texto padrão (amarelo 600) fica em 2,84:1 sobre o fundo pálido; no claro usa o 800. */
+:root:not(.app-dark) .p-message-warn .p-message-text,
+:root:not(.app-dark) .p-message-warn .p-message-icon {
+    color: var(--p-yellow-800);
+}
+
+/* Como a turma é oferecida ("Presencial · 25% a distância" ou "100% a distância (UAB)"), em todas as telas. */
+.etiqueta-modalidade {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border: 1px solid var(--ava-borda);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--ava-texto-2);
+    white-space: nowrap;
+}
+
 /* TEMPORÁRIO: de-para com o SIGAA. Texto vindo do SIGAA (destaqueSigaa.js). O ::highlight não aceita
    font-weight; o negrito sai de um contorno fino da própria cor. */
 ::highlight(sigaa) {
@@ -192,4 +211,14 @@ h3 {
 }
 .app-dark .destaque-exemplo {
     color: #ff6b6b;
+}
+
+/* Seletor de opções (PrimeVue ToggleButton): a opção não escolhida usa o texto secundário do AVA;
+   o cinza padrão do Aura fica em 4,34:1 sobre o fundo do componente. O "html" vence o estilo que o
+   PrimeVue injeta depois desta folha. */
+html .p-togglebutton {
+    color: var(--ava-texto-2);
+}
+html.alto-contraste .p-togglebutton {
+    color: var(--ava-texto);
 }

@@ -58,7 +58,7 @@ const pendentes = computed(() => props.prazos.filter((p) => ['pendente', 'atrasa
                 <div class="grid gap-4 sm:grid-cols-2">
                     <Link v-for="d in disciplinas" :key="d.id" :href="`/disciplinas/${d.id}`" class="painel p-4 grid gap-3 no-underline text-inherit hover:border-[var(--ava-marca)] transition-colors">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="codigo text-xs">{{ d.codigo }}</span>
+                            <span class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1"><span class="codigo text-xs">{{ d.codigo }}</span><span class="etiqueta-modalidade">{{ d.modalidade.rotulo }}</span></span>
                             <Tag v-if="d.nivel !== 'em_dia'" :value="d.nivel === 'risco' ? 'Risco' : 'Atenção'" :severity="d.nivel === 'risco' ? 'danger' : 'warn'" />
                         </div>
                         <h3 class="font-semibold text-[0.95rem] leading-snug">{{ d.nome }}</h3>
@@ -103,7 +103,7 @@ const pendentes = computed(() => props.prazos.filter((p) => ['pendente', 'atrasa
                 <h2 id="avaliar" class="font-semibold flex items-center gap-2"><i class="pi pi-star texto-3" aria-hidden="true" />{{ avaliacao ? 'Como está sendo usar o AVA?' : 'O que mudou com a sua avaliação' }}</h2>
                 <template v-if="avaliacao">
                     <p class="text-xs texto-2">{{ avaliacao.titulo }} · 3 minutos · anônima · até {{ data(avaliacao.fecha_em) }}. Inclui a avaliação da mediação e da tutoria.</p>
-                    <Link :href="`/avaliacoes/${avaliacao.id}`" class="inline-block text-sm font-semibold text-[var(--ava-marca-texto)]">Responder</Link>
+                    <Link :href="`/avaliacoes/${avaliacao.id}`" class="inline-flex min-h-6 items-center text-sm font-semibold text-[var(--ava-marca-texto)]">Responder</Link>
                 </template>
                 <p v-if="avaliacao && melhorias.length" class="text-xs font-medium texto-2 pt-1">Já mudou por causa das avaliações anteriores:</p>
                 <ul v-if="melhorias.length" class="text-xs texto-2 list-disc pl-4 space-y-1">

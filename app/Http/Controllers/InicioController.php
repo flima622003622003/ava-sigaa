@@ -42,12 +42,13 @@ class InicioController extends Controller
                         'turma' => $t['turma'],
                         'curso' => $t['oferta']['curso_nome'],
                         'tipo_oferta' => $t['oferta']['tipo_oferta'],
+                        'modalidade' => $t['modalidade'],
                         'papel' => $papel,
                         'papel_rotulo' => $this->vinculo($t)['papel_rotulo'],
                         'polo' => $this->vinculo($t)['polo'] ?? null,
                         'alunos' => count($painel),
                         'precisam_atencao' => count(array_filter($painel, fn ($a) => $a['nivel'] !== 'em_dia')),
-                        'duvidas' => count($acomp->duvidasSemResposta($t['id'])),
+                        'duvidas' => count($acomp->duvidasSemResposta($t['id'], $this->vinculo($t)['polo'] ?? null)),
                     ];
                 }, $turmas),
             ]);
@@ -58,6 +59,7 @@ class InicioController extends Controller
             'id' => $t['id'],
             'codigo' => $t['codigo'],
             'nome' => $t['nome'],
+            'modalidade' => $t['modalidade'],
             'docentes' => $t['docentes'],
             'resumo' => $resumo = $acomp->resumoAluno($t, $matricula),
             'nivel' => $acomp->nivel($t, $resumo),

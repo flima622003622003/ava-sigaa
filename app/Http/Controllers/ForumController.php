@@ -23,6 +23,7 @@ class ForumController extends Controller
         $sigaa->responderForum($turmaId, $topicoId, [
             'nome' => $this->usuario()['nome'],
             'papel' => $this->papelNaTurma($turma),
+            'matricula' => $this->usuario()['matricula'] ?? null, // recorte da fila de dúvidas por polo
             'papel_rotulo' => $this->usuario()['perfil'] === 'discente' ? null : $this->vinculo($turma)['papel_rotulo'],
         ], $dados['texto'], $dados['resposta_a'] ?? null);
 

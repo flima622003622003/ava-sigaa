@@ -78,7 +78,7 @@ class DatabaseSeeder extends Seeder
         EquipeVinculo::create(['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'cargo' => 'interprete', 'curso_codigo' => 'CC', 'turma_id' => 'comp301-01', 'criado_por' => 'equipe.sted']);
 
         // Conversa da equipe (fora da vista dos alunos).
-        $m = MensagemEquipe::create(['turma_id' => 'comp301-01', 'autor_login' => 'marina.costa', 'autor_nome' => 'Marina Costa', 'autor_papel' => 'Mediador pedagógico',
+        $m = MensagemEquipe::create(['turma_id' => 'comp301-01', 'autor_login' => 'silvia.andrade', 'autor_nome' => 'Sílvia Andrade', 'autor_papel' => 'Mediador pedagógico',
             'texto' => 'Pedro e Carla não entregaram o questionário 1. Posso abrir a reposição para os dois?', 'created_at' => now()->subDays(2)]);
         MensagemEquipe::create(['turma_id' => 'comp301-01', 'resposta_a' => $m->id, 'autor_login' => 'davi.viana', 'autor_nome' => 'Davi Viana', 'autor_papel' => 'Professor regente',
             'texto' => 'Pode, até sexta. Eu lanço a nota depois.', 'created_at' => now()->subDays(2)->addHours(3)]);
@@ -109,7 +109,7 @@ class DatabaseSeeder extends Seeder
                 $turma = 'COMP-301 · Desenvolvimento de Software';
                 $pessoas[$pessoa('comp301-01', 'davi.viana', 'docente')] = ['bloco' => 'docente', 'nome' => 'Davi Viana', 'papel' => 'Professor regente', 'turma' => $turma,
                     'respostas' => array_map(fn () => $nota(), array_flip($ids('docente')))];
-                $pessoas[$pessoa('comp301-01', 'marina.costa', 'tutoria')] = ['bloco' => 'tutoria', 'nome' => 'Marina Costa', 'papel' => 'Mediador pedagógico', 'turma' => $turma,
+                $pessoas[$pessoa('comp301-01', 'silvia.andrade', 'tutoria')] = ['bloco' => 'tutoria', 'nome' => 'Sílvia Andrade', 'papel' => 'Mediador pedagógico', 'turma' => $turma,
                     'respostas' => array_map(fn () => $nota(), array_flip($ids('tutoria')))];
             }
 

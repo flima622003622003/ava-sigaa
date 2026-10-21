@@ -176,11 +176,16 @@ class Acompanhamento
             ->all();
     }
 
-    /** Postagens de discentes que ainda não tiveram resposta, em todos os tópicos. */
-    public function duvidasSemResposta(string $turmaId): array
+    /**
+     * Postagens de discentes que ainda não tiveram resposta, em todos os tópicos.
+     * Com $polo, só as dos alunos desse polo: a mediação de um polo não vê nome nem texto de alunos de outro.
+     */
+    public function duvidasSemResposta(string $turmaId, ?string $polo = null): array
     {
+        $doPolo = $polo ? collect($this->sigaa->participantes($turmaId))->where('polo', $polo)->pluck('matricula')->all() : null;
+
         return collect($this->sigaa->topicos($turmaId))
-            ->flatMap(function ($topico) use ($turmaId) {
+            ->flatMap(function ($topico) use ($turmaId, $doPolo) {
                 $posts = collect($this->sigaa->forum($turmaId, $topico['id']));
                 $respondidos = $posts->pluck('resposta_a')->filter()->all();
 
@@ -188,6 +193,7 @@ class Acompanhamento
                     ->where('papel', 'discente')
                     ->whereNull('resposta_a')
                     ->reject(fn ($p) => in_array($p['id'], $respondidos, true))
+                    ->when($doPolo !== null, fn ($c) => $c->filter(fn ($p) => in_array($p['matricula'] ?? null, $doPolo, true)))
                     ->map(fn ($p) => $p + ['topico' => ['id' => $topico['id'], 'titulo' => $topico['titulo']]]);
             })
             ->sortBy('publicado_em')

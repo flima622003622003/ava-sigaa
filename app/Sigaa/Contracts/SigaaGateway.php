@@ -58,7 +58,7 @@ interface SigaaGateway
      */
     public function gruposDeAtividade(string $turmaId): array;
 
-    /** Postagens do fórum vinculado a um tópico de aula. */
+    /** Postagens do fórum vinculado a um tópico de aula. Postagem de discente traz a matrícula do autor (para o recorte por polo). */
     public function forum(string $turmaId, string $topicoId): array;
 
     // --- Escrita -----------------------------------------------------------

@@ -16,7 +16,7 @@ const campos = ['percentual_ead', 'polos', 'grupos_atividade', 'atencao_frequenc
 const form = useForm({
     tipo_oferta: props.oferta.tipo_oferta,
     ...Object.fromEntries(campos.map((c) => [c, props.oferta[c]])),
-    rotulos: { regente: props.oferta.rotulos.regente, mediador: props.oferta.rotulos.mediador, apoio_polo: props.oferta.rotulos.apoio_polo },
+    rotulos: { regente: props.oferta.rotulos.regente, mediador: props.oferta.rotulos.mediador },
 });
 
 const tipos = Object.entries(tipoOfertaRotulo).map(([valor, rotulo]) => ({ valor, rotulo }));
@@ -66,11 +66,11 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
                     <Message v-if="form.errors.percentual_ead" severity="error" size="small" variant="simple">{{ form.errors.percentual_ead }}</Message>
                 </div>
                 <label class="flex items-center gap-3">
-                    <ToggleSwitch v-model="form.polos" input-id="polos" />
+                    <ToggleSwitch v-model="form.polos" input-id="polos" class="shrink-0" />
                     <span><span class="font-medium">Usa polos</span><span class="block text-xs texto-3">Mostra o polo do aluno, o tutor presencial e o filtro por polo para a equipe.</span></span>
                 </label>
                 <label class="flex items-center gap-3">
-                    <ToggleSwitch v-model="form.grupos_atividade" input-id="grupos-atividade" />
+                    <ToggleSwitch v-model="form.grupos_atividade" input-id="grupos-atividade" class="shrink-0" />
                     <span><span class="font-medium">Usa grupos de atividade</span><span class="block text-xs texto-3">Mostra as equipes que o professor monta no SIGAA para trabalhos em grupo. Padrão: ligado na EaD; no presencial, o curso decide. Desligado, a turma aparece toda junta.</span></span>
                 </label>
             </section>
@@ -84,17 +84,12 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
                     <div class="space-y-1">
                         <label for="r-regente" class="font-medium">Responsável pela disciplina</label>
                         <InputText id="r-regente" v-model="form.rotulos.regente" fluid :invalid="!!form.errors['rotulos.regente']" />
-                        <p class="text-xs texto-3">Lança as notas.</p>
+                        <p class="text-xs texto-3">Monta a disciplina no SIGAA e lança as notas.</p>
                     </div>
                     <div class="space-y-1">
                         <label for="r-mediador" class="font-medium">Mediação a distância</label>
                         <InputText id="r-mediador" v-model="form.rotulos.mediador" fluid :invalid="!!form.errors['rotulos.mediador']" />
-                        <p class="text-xs texto-3">Responde dúvidas e acompanha os alunos.</p>
-                    </div>
-                    <div v-if="form.polos" class="space-y-1">
-                        <label for="r-tutor" class="font-medium">Apoio no polo</label>
-                        <InputText id="r-tutor" v-model="form.rotulos.apoio_polo" fluid :invalid="!!form.errors['rotulos.apoio_polo']" />
-                        <p class="text-xs texto-3">Encontros presenciais no polo.</p>
+                        <p class="text-xs texto-3">Responde dúvidas, acompanha os alunos e lança notas (na EaD, as do seu polo).</p>
                     </div>
                 </div>
                 <Message v-if="Object.keys(form.errors).some((k) => k.startsWith('rotulos'))" severity="error" size="small" variant="simple">Dê um nome a cada papel.</Message>

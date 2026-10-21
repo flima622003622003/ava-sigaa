@@ -88,7 +88,7 @@ const mudarPagina = (e) => {
         <li v-if="temPolos && !grupo">Polos: {{ polos.join(', ') }}</li>
         <li v-for="ag in agrupamentos" :key="ag.nome">
             <b class="font-medium">{{ ag.nome }}</b>: {{ ag.grupos.join(', ') }}
-            <span v-if="ag.atividades.length" class="texto-3"> · usados em {{ ag.atividades.join(', ') }}</span>
+            <span v-if="ag.atividades.length" class="texto-3"> · {{ ag.atividades.length === 1 ? 'na atividade' : 'nas atividades' }} {{ ag.atividades.map((t) => `“${t}”`).join(', ') }}</span>
             <template v-if="discente && meus_grupos.length"> · <b class="font-medium">seu grupo: {{ meus_grupos.join(', ') }}</b></template>
         </li>
         <li v-if="!grupo && !temPolos && !temGruposAtividade" class="texto-3">Turma sem grupos: todos os alunos trabalham juntos.</li>
@@ -124,7 +124,7 @@ const mudarPagina = (e) => {
         </ul>
         <p v-else class="px-5 pb-5 text-sm texto-3">Nenhum aluno com esse nome neste grupo.</p>
         <p class="px-5 py-3 text-xs texto-3 border-t border-[var(--ava-borda)]">
-            {{ plural(alunos.length, 'aluno', 'alunos') }}<template v-if="grupo"> no polo {{ grupo }}</template>. Turma, alunos e grupos são montados no SIGAA; quem muda alguém de grupo faz isso lá, e o AVA mostra no próximo acesso.
+            {{ plural(alunos.length, 'aluno', 'alunos') }}<template v-if="grupo"> no polo {{ grupo }}</template>. <template v-if="discente">A turma e os grupos vêm do SIGAA.</template><template v-else>Turma, alunos e grupos são montados no SIGAA; quem muda alguém de grupo faz isso lá, e o AVA mostra no próximo acesso.</template>
         </p>
     </section>
 </template>

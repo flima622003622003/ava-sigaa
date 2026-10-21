@@ -18,12 +18,12 @@ class EntrarController extends Controller
         'Presencial com carga a distância' => [
             'joao.silva' => ['discente', 'Discente · Ciência da Computação'],
             'davi.viana' => ['regente', 'Professor regente de COMP-301'],
-            'marina.costa' => ['mediador', 'Mediadora pedagógica de COMP-301 e COMP-320'],
+            'silvia.andrade' => ['mediador', 'Mediadora pedagógica de COMP-301 e COMP-320'],
         ],
         'A distância (UAB)' => [
             'bianca.sousa' => ['discente', 'Discente · Licenciatura em Computação, polo Codó'],
-            'marina.costa' => ['mediador', 'Mediadora pedagógica do polo Codó'],
-            'renata.alves' => ['apoio_polo', 'Tutora administrativa do polo Codó'],
+            'marina.costa' => ['mediador', 'Mediadora pedagógica em dois cursos: polo Codó (LC-110) e polo Grajaú (LM-120)'],
+            'paulo.ramos' => ['regente', 'Professor em dois cursos UAB: LC-110 e LM-120'],
             'helena.moura' => ['acompanhamento', 'Coordenação de tutoria (vinculada no AVA)'],
         ],
         'Administração' => [

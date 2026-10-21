@@ -1,7 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import Tag from 'primevue/tag';
-import { diaMes, diaSemana, hora, modalidadeRotulo, situacaoTag, tipoIcone } from '@/formato';
+import { dataExtenso, diaMes, diaSemana, hora, mesCurto, modalidadeRotulo, situacaoTag, tipoIcone } from '@/formato';
 
 defineProps({
     atividade: { type: Object, required: true },
@@ -14,6 +14,7 @@ defineProps({
         <span class="data" :class="{ atrasada: atividade.situacao === 'atrasada' }" aria-hidden="true">
             <small>{{ diaSemana(atividade.prazo) }}</small>
             <b class="numero">{{ diaMes(atividade.prazo) }}</b>
+            <small class="mes">{{ mesCurto(atividade.prazo) }}</small>
         </span>
         <span class="min-w-0 flex-1 basis-[11rem]">
             <span class="flex items-center gap-2 font-medium">
@@ -21,6 +22,8 @@ defineProps({
                 <span class="truncate">{{ atividade.titulo }}</span>
             </span>
             <span class="block text-xs texto-3 truncate">
+                <!-- A caixa de data é só visual; quem usa leitor de tela ouve a data completa aqui. -->
+                <span class="sr-only">{{ dataExtenso(atividade.prazo) }}, </span>
                 <template v-if="mostrarTurma">{{ atividade.turma?.codigo }} · </template>
                 {{ atividade.tipo === 'encontro' ? hora(atividade.prazo) : `até ${hora(atividade.prazo)}` }}
                 <template v-if="atividade.grupo"> · em grupo: {{ atividade.grupo }}</template>
@@ -65,6 +68,10 @@ defineProps({
 }
 .data b {
     font-size: 1rem;
+}
+.data .mes {
+    font-size: 0.7rem;
+    color: var(--ava-texto-3);
 }
 .data.atrasada {
     border-color: var(--p-red-400);

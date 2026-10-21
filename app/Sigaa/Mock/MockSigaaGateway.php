@@ -152,10 +152,14 @@ class MockSigaaGateway implements SigaaGateway
             ->where('turma_id', $turmaId)
             ->where('topico_id', $topicoId);
 
+        // Os dados de exemplo trazem só o nome do autor; a matrícula vem do cadastro de alunos.
+        $matriculaDe = collect($this->dados['alunos'])->pluck('matricula', 'nome');
+
         return collect($this->dados['forum'])
             ->where('turma_id', $turmaId)
             ->where('topico_id', $topicoId)
             ->concat($gravadas)
+            ->map(fn ($p) => $p + ['matricula' => $p['papel'] === 'discente' ? ($matriculaDe[$p['autor']] ?? null) : null])
             ->sortBy('publicado_em')
             ->values()
             ->all();
@@ -171,6 +175,7 @@ class MockSigaaGateway implements SigaaGateway
             'autor' => $autor['nome'],
             'papel' => $autor['papel'],
             'papel_rotulo' => $autor['papel_rotulo'] ?? null,
+            'matricula' => $autor['matricula'] ?? null,
             'texto' => $texto,
             'publicado_em' => now()->toIso8601String(),
         ];

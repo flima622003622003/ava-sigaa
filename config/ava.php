@@ -27,7 +27,6 @@ return [
             'rotulos' => [
                 'regente' => 'Professor regente',
                 'mediador' => 'Mediador pedagógico',
-                'apoio_polo' => 'Tutor presencial',
             ],
             'atencao_frequencia' => 80,
             'atencao_atrasadas' => 2,
@@ -42,7 +41,7 @@ return [
             'rotulos' => [
                 'regente' => 'Professor',
                 'mediador' => 'Mediador pedagógico',
-                'apoio_polo' => 'Tutor administrativo',
+                // Tutor administrativo (apoio no polo): retirado por enquanto (21/10/2026).
             ],
             'atencao_frequencia' => 75,
             'atencao_atrasadas' => 2,

@@ -21,7 +21,7 @@ const texto = computed(() => props.rotulo ?? papelRotulo[props.papel]);
             shape="circle"
             :size="pequeno ? null : 'normal'"
             class="shrink-0 !text-white"
-            :class="[papelCor[papel] ?? '!bg-[var(--ava-marca-forte)]', pequeno ? '!size-7 !text-[0.65rem]' : '']"
+            :class="[papelCor[papel] ?? '!bg-[var(--ava-marca-forte)]', pequeno ? '!size-7 !text-[0.7rem]' : '']"
             aria-hidden="true"
         />
         <span class="min-w-0 leading-tight">

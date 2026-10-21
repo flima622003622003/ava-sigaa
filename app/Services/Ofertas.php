@@ -40,7 +40,21 @@ class Ofertas
             ->values()
             ->all();
 
-        return ['docentes' => $docentes, 'oferta' => $oferta] + $turma;
+        return ['docentes' => $docentes, 'oferta' => $oferta, 'modalidade' => $this->modalidade($turma, $oferta)] + $turma;
+    }
+
+    /**
+     * Como a turma é oferecida, para mostrar em toda tela: presencial com o percentual a distância da própria
+     * turma (horas do SIGAA) ou curso 100% a distância.
+     */
+    public function modalidade(array $turma, array $oferta): array
+    {
+        $total = (int) ($turma['ch_total'] ?? 0);
+        $percentual = $total ? (int) round(100 * ($turma['ch_distancia'] ?? 0) / $total) : 0;
+
+        return $oferta['tipo_oferta'] === 'ead'
+            ? ['tipo' => 'ead', 'percentual_ead' => 100, 'rotulo' => '100% a distância (UAB)']
+            : ['tipo' => 'presencial', 'percentual_ead' => $percentual, 'rotulo' => $percentual ? "Presencial · {$percentual}% a distância" : 'Presencial'];
     }
 
     /**
