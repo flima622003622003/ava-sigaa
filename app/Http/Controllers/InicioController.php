@@ -78,7 +78,10 @@ class InicioController extends Controller
             'alertas' => array_values(array_filter(array_map(fn ($d) => $d['resumo']['faltas_restantes'] <= 2
                 ? ['turma_id' => $d['id'], 'codigo' => $d['codigo'], 'frequencia' => $d['resumo']['frequencia'], 'faltas_restantes' => $d['resumo']['faltas_restantes'], 'minimo' => $d['frequencia_minima']]
                 : null, $disciplinas))),
-            'apoio' => LinkApoio::paraCursos(array_filter([$usuario['curso']['codigo'] ?? null])),
+            'apoio' => LinkApoio::paraCurso(
+                $usuario['curso']['codigo'] ?? null,
+                isset($usuario['curso']) ? app(\App\Services\Ofertas::class)->doCurso($usuario['curso'])['tipo_oferta'] : null,
+            ),
             'avaliacao' => $avaliacao,
             'melhorias' => AcaoMelhoria::where('status', 'concluida')->latest('updated_at')->take(2)->pluck('acao'),
         ]);

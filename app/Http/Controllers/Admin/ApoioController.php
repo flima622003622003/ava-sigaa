@@ -43,13 +43,24 @@ class ApoioController extends Controller
 
     private function validar(Request $request, SigaaGateway $sigaa): array
     {
-        return $request->validate([
+        // "Mostrar para": todos, presencial, ead ou um curso. Grava só o campo que vale.
+        $dados = $request->validate([
             'rotulo' => ['required', 'string', 'max:60'],
             'url' => ['required', 'url:https,http', 'max:500'],
             'icone' => ['required', 'string', 'starts_with:pi pi-', 'max:40'],
-            'curso_codigo' => ['nullable', 'in:'.implode(',', array_column($sigaa->cursos(), 'codigo'))],
+            'para' => ['required', 'in:todos,presencial,ead,curso'],
+            'curso_codigo' => ['nullable', 'required_if:para,curso', 'in:'.implode(',', array_column($sigaa->cursos(), 'codigo'))],
         ], [
             'url.url' => 'Use um endereço completo, começando com https://',
+            'curso_codigo.required_if' => 'Escolha o curso.',
         ]);
+
+        return [
+            'rotulo' => $dados['rotulo'],
+            'url' => $dados['url'],
+            'icone' => $dados['icone'],
+            'curso_codigo' => $dados['para'] === 'curso' ? $dados['curso_codigo'] : null,
+            'tipo_oferta' => in_array($dados['para'], ['presencial', 'ead'], true) ? $dados['para'] : null,
+        ];
     }
 }

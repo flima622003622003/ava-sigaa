@@ -22,17 +22,29 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'usuario' => $usuario,
-            'turmas' => fn () => $usuario
+            // Menu lateral (curso > período > disciplina) e barra do topo (curso e polo). Chave própria:
+            // algumas páginas (o Início da equipe) têm uma prop "turmas" que substitui a compartilhada.
+            'menu_turmas' => fn () => $usuario
                 ? collect(app(Turmas::class)->doUsuario($usuario))
                     ->map(fn ($t) => [
                         'id' => $t['id'],
                         'codigo' => $t['codigo'],
                         'nome' => $t['nome'],
-                        'turma' => $t['turma'],
                         'periodo' => $t['periodo'],
+                        'curso_codigo' => $t['curso']['codigo'],
+                        'curso_nome' => $t['oferta']['curso_nome'],
+                        'tipo_oferta' => $t['oferta']['tipo_oferta'],
+                        // Polo de quem vê: o do aluno, ou aquele em que a pessoa da equipe atua nesta turma.
+                        'polo' => ($usuario['perfil'] ?? null) === 'discente'
+                            ? ($usuario['polo'] ?? null)
+                            : (collect($t['docentes'])->firstWhere('login', $usuario['login'])['polo'] ?? null),
                     ])
                     ->all()
                 : [],
+            // Curso do aluno (um só), com o tipo de oferta configurado no painel.
+            'curso_usuario' => fn () => ($usuario['perfil'] ?? null) === 'discente' && isset($usuario['curso'])
+                ? ['nome' => $usuario['curso']['nome'], 'tipo_oferta' => app(\App\Services\Ofertas::class)->doCurso($usuario['curso'])['tipo_oferta'], 'polo' => $usuario['polo'] ?? null]
+                : null,
             // TEMPORÁRIO: de-para com o SIGAA (faixa de aviso no topo).
             'destacar_sigaa' => \App\Sigaa\Destaque::ativo(),
             'flash' => fn () => ['sucesso' => $request->session()->get('sucesso')],

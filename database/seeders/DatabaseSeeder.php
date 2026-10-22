@@ -25,9 +25,10 @@ class DatabaseSeeder extends Seeder
             [null, 'Monitoria das disciplinas', 'pi pi-users'],
             [null, 'Apoio psicopedagógico', 'pi pi-comment'],
             [null, 'Nivelamento: matemática básica', 'pi pi-book'],
-            ['LC-EAD', 'Coordenação do polo', 'pi pi-map-marker'],
-        ] as $i => [$curso, $rotulo, $icone]) {
-            LinkApoio::create(['curso_codigo' => $curso, 'rotulo' => $rotulo, 'icone' => $icone, 'url' => 'https://www.ufma.br', 'ordem' => $i]);
+            ['ead', 'Coordenação do polo', 'pi pi-map-marker'],
+        ] as $i => [$tipo, $rotulo, $icone]) {
+            // Tipo de oferta: null = todos; 'ead' = só os cursos a distância (UAB).
+            LinkApoio::create(['tipo_oferta' => $tipo, 'rotulo' => $rotulo, 'icone' => $icone, 'url' => 'https://www.ufma.br', 'ordem' => $i]);
         }
 
         $discentes = config('ava.questionarios.discentes');

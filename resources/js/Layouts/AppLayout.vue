@@ -7,13 +7,15 @@ import Drawer from 'primevue/drawer';
 import Toast from 'primevue/toast';
 import { useToast } from 'primevue/usetoast';
 import MenuAcessibilidade from '@/Components/MenuAcessibilidade.vue';
+import MenuTurmas from '@/Components/MenuTurmas.vue';
 import { iniciais } from '@/formato';
 
 const page = usePage();
 const toast = useToast();
 
 const usuario = computed(() => page.props.usuario);
-const turmas = computed(() => page.props.turmas);
+// Turmas do menu: chave própria, porque o Início da equipe tem uma prop "turmas" diferente.
+const turmas = computed(() => page.props.menu_turmas ?? []);
 // Equipe: docentes do SIGAA e cargos vinculados no AVA (coordenação, pedagogia, intérprete...).
 const docente = computed(() => usuario.value?.perfil !== 'discente');
 const temTurmas = computed(() => turmas.value.length > 0);
@@ -25,6 +27,24 @@ const menuAdmin = [
     { url: '/admin/apoio', rotulo: 'Apoio ao estudante', icone: 'pi pi-heart' },
 ];
 const urlAtual = computed(() => page.url.split('?')[0]);
+
+// Contexto na barra do topo: em que curso a pessoa está (o aluno tem um; a equipe pode ter vários).
+const tipoRotulo = { presencial: 'Presencial', ead: 'A distância (UAB)' };
+const contexto = computed(() => {
+    if (urlAtual.value.startsWith('/admin')) return { texto: 'Administração do AVA' };
+    const aluno = page.props.curso_usuario;
+    if (aluno) return { texto: aluno.nome, detalhe: tipoRotulo[aluno.tipo_oferta], polo: aluno.polo };
+    const lista = turmas.value;
+    const id = urlAtual.value.match(/^\/(?:turmas|disciplinas)\/([^/]+)/)?.[1];
+    const daTurma = lista.find((t) => t.id === id);
+    if (daTurma) return { texto: daTurma.curso_nome, detalhe: `${tipoRotulo[daTurma.tipo_oferta]} · ${daTurma.codigo}`, polo: daTurma.polo };
+    const cursos = [...new Map(lista.map((t) => [t.curso_codigo, t])).values()];
+    if (!cursos.length) return null;
+    // Um curso só: o polo aparece se for o mesmo em todas as turmas.
+    const polos = [...new Set(lista.map((t) => t.polo))];
+    if (cursos.length === 1) return { texto: cursos[0].curso_nome, detalhe: tipoRotulo[cursos[0].tipo_oferta], polo: polos.length === 1 ? polos[0] : null };
+    return { texto: cursos[0].curso_nome, detalhe: `e mais ${cursos.length - 1 === 1 ? '1 curso' : `${cursos.length - 1} cursos`}`, todos: cursos.map((c) => c.curso_nome).join(' · ') };
+});
 
 const ativo = (url) => (url === '/' ? urlAtual.value === '/' : urlAtual.value.startsWith(url));
 const urlTurma = (t) => (docente.value ? `/turmas/${t.id}` : `/disciplinas/${t.id}`);
@@ -60,14 +80,8 @@ router.on('navigate', () => (listaAberta.value = false));
                     <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
                 </template>
 
-                <div v-if="temTurmas" class="px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">
-                    {{ docente ? 'Minhas turmas' : 'Disciplinas' }} {{ turmas[0]?.periodo }}
-                </div>
-                <!-- O nome longo é cortado no menu; o tooltip mostra o nome inteiro. -->
-                <Link v-for="t in turmas" :key="t.id" v-tooltip.right="{ value: `${t.codigo} · ${t.nome}`, showDelay: 300 }" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
-                    <span class="codigo text-[0.7rem] w-[4.6rem] shrink-0 whitespace-nowrap">{{ t.codigo }}</span>
-                    <span class="truncate">{{ t.nome }}</span>
-                </Link>
+                <!-- Curso > período > disciplina; o nome longo é cortado e o tooltip mostra o nome inteiro. -->
+                <MenuTurmas v-if="temTurmas" :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :rotulo="docente ? 'Minhas turmas' : 'Disciplinas'" />
             </nav>
 
             <div class="border-t border-[var(--ava-borda)] p-4">
@@ -99,7 +113,12 @@ router.on('navigate', () => (listaAberta.value = false));
                 Modo de-para: o texto em <b class="destaque-exemplo">vermelho e negrito</b> vem do SIGAA. O restante é do AVA.
             </p>
             <!-- Topo (desktop): tema, acessibilidade e sair à direita, como no painel da Tutoria UAB. -->
-            <header class="hidden lg:flex items-center justify-end gap-2 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Preferências e saída">
+            <header class="hidden lg:flex items-center justify-end gap-2 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Curso, preferências e saída">
+                <!-- Em que curso a pessoa está; quem atua em vários vê o primeiro e quantos mais (lista completa no tooltip). -->
+                <p v-if="contexto" v-tooltip.bottom="contexto.todos ? { value: contexto.todos, showDelay: 300 } : null" class="mr-auto min-w-0 truncate text-sm" :tabindex="contexto.todos ? 0 : undefined">
+                    <span class="font-medium">{{ contexto.texto }}</span><span v-if="contexto.detalhe" class="texto-3"> · {{ contexto.detalhe }}</span>
+                    <span v-if="contexto.polo" class="etiqueta-modalidade ml-2 align-middle">polo {{ contexto.polo }}</span>
+                </p>
                 <MenuAcessibilidade />
                 <span class="h-5 w-px bg-[var(--ava-borda)]" aria-hidden="true" />
                 <Button label="Sair" icon="pi pi-sign-out" size="small" text severity="secondary" @click="sair" />
@@ -123,11 +142,7 @@ router.on('navigate', () => (listaAberta.value = false));
                 <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
             </nav>
             <nav class="space-y-0.5">
-                <!-- O nome longo é cortado no menu; o tooltip mostra o nome inteiro. -->
-                <Link v-for="t in turmas" :key="t.id" v-tooltip.right="{ value: `${t.codigo} · ${t.nome}`, showDelay: 300 }" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
-                    <span class="codigo text-[0.7rem] w-[4.6rem] shrink-0 whitespace-nowrap">{{ t.codigo }}</span>
-                    <span class="truncate">{{ t.nome }}</span>
-                </Link>
+                <MenuTurmas v-if="temTurmas" :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :rotulo="docente ? 'Minhas turmas' : 'Disciplinas'" />
             </nav>
         </Drawer>
 

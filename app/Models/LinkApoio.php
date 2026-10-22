@@ -10,11 +10,17 @@ class LinkApoio extends Model
 
     protected $guarded = ['id'];
 
-    /** Links de um curso mais os que valem para todos. */
-    public static function paraCursos(array $codigos): array
+    /**
+     * Links que o aluno do curso vê: os de todos, os do tipo de oferta do curso (presencial ou
+     * a distância) e os do próprio curso. O tipo vem da configuração do curso no painel.
+     */
+    public static function paraCurso(?string $codigo, ?string $tipoOferta): array
     {
         return static::query()
-            ->where(fn ($q) => $q->whereNull('curso_codigo')->orWhereIn('curso_codigo', $codigos))
+            ->where(fn ($q) => $q
+                ->where(fn ($t) => $t->whereNull('curso_codigo')->whereNull('tipo_oferta'))
+                ->orWhere(fn ($t) => $t->whereNull('curso_codigo')->where('tipo_oferta', $tipoOferta))
+                ->orWhere('curso_codigo', $codigo))
             ->orderBy('ordem')
             ->get(['id', 'rotulo', 'url', 'icone'])
             ->all();

@@ -5,6 +5,7 @@ import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
+import RadioButton from 'primevue/radiobutton';
 import Select from 'primevue/select';
 
 const props = defineProps({ links: Array, cursos: Array });
@@ -19,18 +20,25 @@ const icones = [
     { valor: 'pi pi-globe', rotulo: 'Intercâmbio' },
     { valor: 'pi pi-link', rotulo: 'Outro' },
 ];
-// Sem curso = vale para todos (o Select mostra isso como placeholder).
-const opcoesCurso = props.cursos;
-const nomeCurso = (codigo) => props.cursos.find((c) => c.codigo === codigo)?.nome ?? 'Todos os cursos';
+// Mostrar para: todos, os presenciais, os a distância (UAB) ou um curso.
+const opcoesPara = [
+    { valor: 'todos', rotulo: 'Todos os alunos' },
+    { valor: 'presencial', rotulo: 'Cursos presenciais' },
+    { valor: 'ead', rotulo: 'Cursos a distância (UAB)' },
+    { valor: 'curso', rotulo: 'Um curso' },
+];
+const paraDe = (l) => (l.curso_codigo ? 'curso' : l.tipo_oferta ?? 'todos');
+const valePara = (l) => ({ todos: 'Todos os alunos', presencial: 'Cursos presenciais', ead: 'Cursos a distância (UAB)' })[paraDe(l)] ?? props.cursos.find((c) => c.codigo === l.curso_codigo)?.nome ?? l.curso_codigo;
 
 const dialogo = ref(false);
 const editando = ref(null);
-const form = useForm({ rotulo: '', url: 'https://', icone: 'pi pi-link', curso_codigo: null });
+const vazio = { rotulo: '', url: 'https://', icone: 'pi pi-link', para: 'todos', curso_codigo: null };
+const form = useForm({ ...vazio });
 
 const abrir = (link = null) => {
     editando.value = link;
     form.clearErrors();
-    form.defaults(link ? { rotulo: link.rotulo, url: link.url, icone: link.icone, curso_codigo: link.curso_codigo } : { rotulo: '', url: 'https://', icone: 'pi pi-link', curso_codigo: null });
+    form.defaults(link ? { rotulo: link.rotulo, url: link.url, icone: link.icone, para: paraDe(link), curso_codigo: link.curso_codigo } : { ...vazio });
     form.reset();
     dialogo.value = true;
 };
@@ -60,9 +68,10 @@ const remover = (link) => router.delete(`/admin/apoio/${link.id}`, { preserveScr
                 <i :class="l.icone" class="texto-3" aria-hidden="true" />
                 <div class="flex-1 min-w-[12rem]">
                     <div class="font-medium">{{ l.rotulo }}</div>
-                    <div class="text-xs texto-3 truncate">{{ nomeCurso(l.curso_codigo) }} · {{ l.url }}</div>
+                    <div class="text-xs texto-3 truncate">{{ l.url }}</div>
                 </div>
-                <Button label="Editar" size="small" text @click="abrir(l)" />
+                <span class="etiqueta-modalidade">Vale para: {{ valePara(l) }}</span>
+                <Button label="Editar" size="small" text :aria-label="`Editar ${l.rotulo}`" @click="abrir(l)" />
                 <Button icon="pi pi-trash" size="small" text severity="danger" :aria-label="`Remover ${l.rotulo}`" @click="remover(l)" />
             </li>
         </ul>
@@ -81,18 +90,24 @@ const remover = (link) => router.delete(`/admin/apoio/${link.id}`, { preserveScr
                 <InputText id="url" v-model="form.url" type="url" fluid :invalid="!!form.errors.url" />
                 <Message v-if="form.errors.url" severity="error" size="small" variant="simple">{{ form.errors.url }}</Message>
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div class="space-y-1">
-                    <label for="icone" class="font-medium">Ícone</label>
-                    <Select input-id="icone" v-model="form.icone" :options="icones" option-label="rotulo" option-value="valor" fluid>
-                        <template #option="{ option }"><i :class="option.valor" class="mr-2" aria-hidden="true" />{{ option.rotulo }}</template>
-                    </Select>
-                </div>
-                <div class="space-y-1">
-                    <label for="curso" class="font-medium">Aparece para</label>
-                    <Select input-id="curso" v-model="form.curso_codigo" :options="opcoesCurso" option-label="nome" option-value="codigo" placeholder="Todos os cursos" show-clear fluid />
-                </div>
+            <div class="space-y-1">
+                <label for="icone" class="font-medium">Ícone</label>
+                <Select input-id="icone" v-model="form.icone" :options="icones" option-label="rotulo" option-value="valor" fluid>
+                    <template #option="{ option }"><i :class="option.valor" class="mr-2" aria-hidden="true" />{{ option.rotulo }}</template>
+                </Select>
             </div>
+            <fieldset class="space-y-2">
+                <legend class="font-medium mb-1">Mostrar para</legend>
+                <label v-for="o in opcoesPara" :key="o.valor" class="flex items-center gap-2">
+                    <RadioButton v-model="form.para" :value="o.valor" name="para" /> {{ o.rotulo }}
+                </label>
+                <div v-if="form.para === 'curso'" class="pl-7 space-y-1">
+                    <label for="curso" class="sr-only">Curso</label>
+                    <Select input-id="curso" v-model="form.curso_codigo" :options="cursos" option-label="nome" option-value="codigo" placeholder="Escolha o curso" fluid :invalid="!!form.errors.curso_codigo" />
+                    <Message v-if="form.errors.curso_codigo" severity="error" size="small" variant="simple">{{ form.errors.curso_codigo }}</Message>
+                </div>
+                <p class="text-xs texto-3">O tipo de cada curso (presencial ou a distância) vem da configuração do curso no painel.</p>
+            </fieldset>
             <div class="flex justify-end gap-2">
                 <Button label="Cancelar" text severity="secondary" @click="dialogo = false" />
                 <Button type="submit" label="Salvar" :loading="form.processing" />
