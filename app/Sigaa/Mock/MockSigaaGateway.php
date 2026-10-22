@@ -207,9 +207,25 @@ class MockSigaaGateway implements SigaaGateway
         });
     }
 
+    public function registrarFrequenciaPercentual(string $turmaId, array $percentuais, array $registradoPor): void
+    {
+        $this->gravar(function (array $e) use ($turmaId, $percentuais) {
+            foreach ($percentuais as $m => $pct) {
+                $e['frequencia_pct'][$turmaId][$m] = ['percentual' => $pct, 'em' => now()->toIso8601String()];
+            }
+
+            return $e;
+        });
+    }
+
+    public function frequenciaPercentual(string $turmaId): array
+    {
+        return $this->escritas()['frequencia_pct'][$turmaId] ?? [];
+    }
+
     private function escritas(): array
     {
-        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'notas' => [], 'presencas' => []];
+        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'notas' => [], 'presencas' => [], 'frequencia_pct' => []];
     }
 
     private function gravar(callable $alterar): void

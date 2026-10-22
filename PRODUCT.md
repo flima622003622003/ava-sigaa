@@ -59,11 +59,14 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
   - ciclos e respostas anônimas de avaliação;
   - ações de melhoria;
   - vínculos de equipe;
-  - conversa da equipe por turma.
+  - conversa da equipe por turma;
+  - regras de liberação por conclusão ou nota (o SIGAA só tem data no questionário);
+  - subgrupos de um polo grande divididos entre mediadores (SLZ1, SLZ2);
+  - avisos às pessoas (sininho e e-mail).
 
   Nunca guarda conteúdo de disciplina.
 - **Progresso:** vem só de dados do SIGAA (entregas, frequência, notas). Não existe "vídeo assistido" nem "marcar como feito".
-- **Privacidade:** quem atua em um polo recebe só os alunos daquele polo, e isso é aplicado no servidor. Na avaliação, o resultado de uma pessoa só aparece com pelo menos 3 respostas.
+- **Privacidade:** grupos separados, como no Moodle. Quem atua em um polo (ou num subgrupo dele) recebe só os seus alunos, e o aluno vê só os colegas do mesmo grupo (subgrupo ou polo). Tudo aplicado no servidor. Na avaliação, o resultado de uma pessoa só aparece com pelo menos 3 respostas.
 - **Norma de referência:** Decreto nº 12.456/2025, que define a carga a distância no presencial, os papéis de professor regente e mediador pedagógico e a avaliação presencial.
 - **Em aberto, dependendo da TI:**
   - API ou views do SIGAA;

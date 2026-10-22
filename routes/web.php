@@ -34,6 +34,14 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->name('docente.notas');
     Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->name('docente.presenca');
     Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->name('docente.equipe');
+    Route::post('/turmas/{turma}/restricoes', [TurmaController::class, 'salvarRestricao'])->name('docente.restricoes');
+    Route::post('/turmas/{turma}/frequencia/pesos', [TurmaController::class, 'salvarPesos'])->name('docente.pesos');
+    Route::post('/turmas/{turma}/frequencia/enviar', [TurmaController::class, 'enviarFrequencia'])->name('docente.frequencia');
+    Route::delete('/turmas/{turma}/restricoes/{restricao}', [TurmaController::class, 'removerRestricao']);
+
+    // Avisos (sininho): abrir marca como lido e leva ao destino.
+    Route::get('/avisos/{aviso}', [\App\Http\Controllers\AvisoController::class, 'abrir'])->name('avisos.abrir');
+    Route::post('/avisos/lidos', [\App\Http\Controllers\AvisoController::class, 'marcarTodos'])->name('avisos.lidos');
 
     Route::get('/avaliacoes/{ciclo}', [AvaliacaoController::class, 'show'])->name('avaliacao');
     Route::post('/avaliacoes/{ciclo}', [AvaliacaoController::class, 'store'])->middleware('throttle:10,1');
@@ -49,6 +57,11 @@ Route::middleware(Autenticado::class)->group(function () {
         Route::get('/equipe', [EquipeController::class, 'index'])->name('equipe');
         Route::post('/equipe', [EquipeController::class, 'store']);
         Route::delete('/equipe/{vinculo}', [EquipeController::class, 'destroy']);
+
+        Route::get('/subgrupos', [\App\Http\Controllers\Admin\SubgrupoController::class, 'index'])->name('subgrupos');
+        Route::post('/subgrupos', [\App\Http\Controllers\Admin\SubgrupoController::class, 'store']);
+        Route::put('/subgrupos/{subgrupo}', [\App\Http\Controllers\Admin\SubgrupoController::class, 'update']);
+        Route::delete('/subgrupos/{subgrupo}', [\App\Http\Controllers\Admin\SubgrupoController::class, 'destroy']);
 
         Route::get('/apoio', [ApoioController::class, 'index'])->name('apoio');
         Route::post('/apoio', [ApoioController::class, 'store']);

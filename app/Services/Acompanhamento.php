@@ -71,6 +71,9 @@ class Acompanhamento
             'total' => count($avaliaveis),
             'atrasadas' => count(array_filter($avaliaveis, fn ($a) => $a['situacao'] === 'atrasada')),
             'frequencia' => $percentual,
+            // EaD com pesos configurados: a frequência que vale é a das atividades (Nota Técnica 6/2025);
+            // o diário do SIGAA fica em 100% porque ninguém faz chamada.
+            ...$this->frequenciaEad($turma, $matricula),
             'aulas_registradas' => $registradas,
             'presencas' => $registradas - $faltas,
             'faltas' => $faltas,
@@ -90,15 +93,45 @@ class Acompanhamento
         return array_values(array_filter($resumo['notas'], fn ($n) => $n['nota'] < $limite && $n['nota'] >= $piso));
     }
 
+    /** frequencia_ead (%), frequencia_ead_esperado (prazo vencido) e frequencia_ead_maximo (ainda alcançável). */
+    private function frequenciaEad(array $turma, string $matricula): array
+    {
+        $oferta = $turma['oferta'] ?? app(Ofertas::class)->doCurso($turma['curso']);
+        $f = $oferta['tipo_oferta'] === 'ead' ? app(Frequencia::class)->doAluno($turma['id'], $matricula) : null;
+
+        return ['frequencia_ead' => $f['percentual'] ?? null, 'frequencia_ead_esperado' => $f['esperado'] ?? null, 'frequencia_ead_maximo' => $f['maximo'] ?? null];
+    }
+
+    /**
+     * EaD com pesos: risco se, concluindo tudo o que ainda está aberto, não alcança o mínimo; atenção se está
+     * abaixo do esperado até hoje (na proporção do critério de atenção do curso). Null = não se aplica.
+     */
+    private function situacaoEad(array $turma, array $resumo, array $oferta): ?string
+    {
+        if (($resumo['frequencia_ead'] ?? null) === null) {
+            return null;
+        }
+        if ($resumo['frequencia_ead_maximo'] < $turma['frequencia_minima']) {
+            return 'risco';
+        }
+
+        return $resumo['frequencia_ead_esperado'] > 0 && $resumo['frequencia_ead'] < $resumo['frequencia_ead_esperado'] * $oferta['atencao_frequencia'] / 100 ? 'atencao' : 'em_dia';
+    }
+
     /** risco | atencao | em_dia — critérios do curso, ajustáveis no painel de administração */
     public function nivel(array $turma, array $resumo): string
     {
         $oferta = $turma['oferta'] ?? app(Ofertas::class)->doCurso($turma['curso']);
 
-        if ($resumo['faltas_restantes'] <= 1 || $this->notasAbaixo($resumo, 5)) {
+        // EaD com pesos: a frequência é a das atividades; o diário (encontros) não entra no nível.
+        $ead = $this->situacaoEad($turma, $resumo, $oferta);
+        $freqRisco = $ead !== null ? $ead === 'risco' : $resumo['faltas_restantes'] <= 1;
+        $freqAtencao = $ead !== null ? $ead === 'atencao' : $resumo['frequencia'] < $oferta['atencao_frequencia'];
+
+        if ($freqRisco || $this->notasAbaixo($resumo, 5)) {
             return 'risco';
         }
-        if ($resumo['frequencia'] < $oferta['atencao_frequencia'] || $resumo['atrasadas'] >= $oferta['atencao_atrasadas']
+        if ($freqAtencao || $resumo['atrasadas'] >= $oferta['atencao_atrasadas']
             || $this->notasAbaixo($resumo, $turma['media_aprovacao'])) {
             return 'atencao';
         }
@@ -113,11 +146,16 @@ class Acompanhamento
         $nota = fn ($n) => number_format($n, 1, ',', '');
         $frase = fn ($n, $ref) => "nota {$nota($n['nota'])} na ".mb_strtolower($n['avaliacao']).", abaixo de {$ref}";
 
+        $ead = $this->situacaoEad($turma, $resumo, $oferta);
+        $pct = fn ($n) => str_replace('.', ',', (string) $n).'%';
+
         return array_values(array_filter([
-            $resumo['faltas_restantes'] <= 1 ? ($resumo['faltas_restantes'] === 0 ? 'no limite de faltas' : 'só 1 falta antes do limite') : null,
+            $ead === 'risco' ? 'frequência pelas atividades não alcança mais '.$turma['frequencia_minima'].'% (máximo '.$pct($resumo['frequencia_ead_maximo']).')' : null,
+            $ead === 'atencao' ? 'frequência pelas atividades '.$pct($resumo['frequencia_ead']).', esperado '.$pct($resumo['frequencia_ead_esperado']).' até hoje' : null,
+            $ead === null && $resumo['faltas_restantes'] <= 1 ? ($resumo['faltas_restantes'] === 0 ? 'no limite de faltas' : 'só 1 falta antes do limite') : null,
             ...array_map(fn ($n) => $frase($n, '5'), $this->notasAbaixo($resumo, 5)),
             ...array_map(fn ($n) => $frase($n, $nota($turma['media_aprovacao'])), $this->notasAbaixo($resumo, $turma['media_aprovacao'], 5)),
-            $resumo['faltas_restantes'] > 1 && $resumo['frequencia'] < $oferta['atencao_frequencia'] ? "frequência {$resumo['frequencia']}%, abaixo de {$oferta['atencao_frequencia']}%" : null,
+            $ead === null && $resumo['faltas_restantes'] > 1 && $resumo['frequencia'] < $oferta['atencao_frequencia'] ? "frequência {$resumo['frequencia']}%, abaixo de {$oferta['atencao_frequencia']}%" : null,
             $resumo['atrasadas'] >= $oferta['atencao_atrasadas'] ? ($resumo['atrasadas'] === 1 ? '1 entrega atrasada' : "{$resumo['atrasadas']} entregas atrasadas") : null,
         ]));
     }
@@ -178,11 +216,12 @@ class Acompanhamento
 
     /**
      * Postagens de discentes que ainda não tiveram resposta, em todos os tópicos.
-     * Com $polo, só as dos alunos desse polo: a mediação de um polo não vê nome nem texto de alunos de outro.
+     * Com $alunos (escopo da equipe: polo ou subgrupo), só as desses alunos: a mediação não vê nome nem texto
+     * de alunos fora do seu escopo.
      */
-    public function duvidasSemResposta(string $turmaId, ?string $polo = null): array
+    public function duvidasSemResposta(string $turmaId, ?array $alunos = null): array
     {
-        $doPolo = $polo ? collect($this->sigaa->participantes($turmaId))->where('polo', $polo)->pluck('matricula')->all() : null;
+        $doPolo = $alunos;
 
         return collect($this->sigaa->topicos($turmaId))
             ->flatMap(function ($topico) use ($turmaId, $doPolo) {

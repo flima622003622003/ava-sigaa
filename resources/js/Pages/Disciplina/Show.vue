@@ -24,6 +24,7 @@ const props = defineProps({
     frequencia: Object,
     participantes: Object,
     avisos: Array,
+    frequencia_ead: Object, // EaD: % pela conclusão das atividades (Nota Técnica 6/2025)
 });
 
 // Percurso do curso: o que é, com quem, o que estudar, o que entregar, como está indo.
@@ -135,7 +136,8 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                         <!-- Situação em uma linha: o que já está registrado no SIGAA, sem cartão de número grande. -->
                         <p class="resumo-linha text-sm texto-2" aria-label="Sua situação">
                             <span><b class="numero">{{ resumo.avaliacoes_com_nota }} de {{ resumo.avaliacoes_regulares }}</b> avaliações com nota no SIGAA</span>
-                            <span><b class="numero">{{ resumo.frequencia }}%</b> de frequência ({{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }})</span>
+                            <span v-if="resumo.frequencia_ead !== null"><b class="numero">{{ String(resumo.frequencia_ead).replace('.', ',') }}%</b> de frequência pelas atividades</span>
+                            <span v-else><b class="numero">{{ resumo.frequencia }}%</b> de frequência ({{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }})</span>
                             <span><b class="numero">{{ resumo.entregues }} de {{ resumo.total }}</b> atividades entregues<template v-if="resumo.atrasadas"> · <span class="text-[var(--ava-perigo)]">{{ plural(resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></template></span>
                         </p>
 
@@ -148,12 +150,13 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                                         <div class="font-medium">{{ t.titulo }}</div>
                                         <div class="text-xs texto-3">
                                             {{ data(t.inicio) }} a {{ data(t.fim) }}
-                                            <template v-if="t.status !== 'nao_aberta'"> · {{ t.entregues }} de {{ t.total }} atividades entregues<template v-if="t.proximo_prazo"> · próximo prazo {{ data(t.proximo_prazo) }}</template></template>
+                                            <template v-if="t.bloqueio"> · {{ t.bloqueio }}</template>
+                                            <template v-else-if="t.status !== 'nao_aberta'"> · {{ t.entregues }} de {{ t.total }} atividades entregues<template v-if="t.proximo_prazo"> · próximo prazo {{ data(t.proximo_prazo) }}</template></template>
                                         </div>
                                     </div>
                                     <Tag :value="statusTopicoTag[t.status].rotulo" :severity="statusTopicoTag[t.status].severidade" class="ml-7 sm:ml-0" />
                                     <!-- Contornado: o botão cheio da área é o "Continuar" do Próximo passo. -->
-                                    <BotaoLink v-if="t.status !== 'nao_aberta'" :href="`/disciplinas/${turma.id}/aulas/${t.id}`" :label="t.status === 'concluida' ? 'Revisar' : 'Abrir'" :aria-label="`${t.status === 'concluida' ? 'Revisar' : 'Abrir'} ${t.titulo}`" size="small" outlined />
+                                    <BotaoLink v-if="t.status !== 'nao_aberta' && !t.bloqueio" :href="`/disciplinas/${turma.id}/aulas/${t.id}`" :label="t.status === 'concluida' ? 'Revisar' : 'Abrir'" :aria-label="`${t.status === 'concluida' ? 'Revisar' : 'Abrir'} ${t.titulo}`" size="small" outlined />
                                 </li>
                             </ul>
                         </section>
@@ -270,9 +273,24 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
 
                     <section class="painel p-5 space-y-3" aria-labelledby="freq">
                         <h2 id="freq" class="text-base font-semibold">Frequência</h2>
-                        <div><span class="text-2xl font-bold numero">{{ resumo.frequencia }}%</span> <span class="text-xs texto-3">{{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }} · mínimo {{ turma.frequencia_minima }}%</span></div>
-                        <ProgressBar :value="resumo.frequencia" :show-value="false" class="!h-1.5" :class="corFrequencia" aria-label="Frequência" />
-                        <p class="text-sm">Você ainda pode faltar <b>{{ resumo.faltas_restantes }} {{ resumo.faltas_restantes === 1 ? 'aula' : 'aulas' }}</b> neste semestre.</p>
+                        <!-- EaD: a frequência vem da conclusão das atividades, cada uma com o seu peso. -->
+                        <div v-if="frequencia_ead" class="space-y-2">
+                            <div><span class="text-2xl font-bold numero">{{ String(frequencia_ead.percentual).replace('.', ',') }}%</span> <span class="text-xs texto-3">pelas atividades concluídas</span></div>
+                            <!-- Neutra: no meio do curso um número baixo é normal, não é alerta. -->
+                            <ProgressBar :value="frequencia_ead.percentual" :show-value="false" class="!h-1.5 barra-neutra" aria-label="Frequência pelas atividades" />
+                            <ul class="divisoria text-sm">
+                                <li v-for="i in frequencia_ead.itens" :key="i.titulo" class="flex items-center justify-between gap-2 py-1.5">
+                                    <span class="flex items-center gap-2 min-w-0"><i :class="i.concluida ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : 'pi pi-circle texto-3'" aria-hidden="true" /><span class="truncate">{{ i.titulo }}</span><span class="sr-only">{{ i.concluida ? ', concluída' : ', a fazer' }}</span></span>
+                                    <span class="numero texto-2 shrink-0">{{ String(i.peso).replace('.', ',') }}%</span>
+                                </li>
+                            </ul>
+                            <p class="text-xs texto-3">Cada atividade concluída soma o seu peso. O professor registra o percentual no SIGAA.</p>
+                            <h3 class="text-sm font-semibold pt-2">Diário de frequência</h3>
+                            <p class="text-xs texto-3">Os encontros presenciais registrados no SIGAA.</p>
+                        </div>
+                        <div v-if="!frequencia_ead"><span class="text-2xl font-bold numero">{{ resumo.frequencia }}%</span> <span class="text-xs texto-3">{{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }} · mínimo {{ turma.frequencia_minima }}%</span></div>
+                        <ProgressBar v-if="!frequencia_ead" :value="resumo.frequencia" :show-value="false" class="!h-1.5" :class="corFrequencia" aria-label="Frequência" />
+                        <p v-if="!frequencia_ead" class="text-sm">Você ainda pode faltar <b>{{ resumo.faltas_restantes }} {{ resumo.faltas_restantes === 1 ? 'aula' : 'aulas' }}</b> neste semestre.</p>
                         <template v-if="encontros.length">
                             <h3 class="text-sm font-semibold pt-2">Aulas on-line e encontros</h3>
                             <ul class="divisoria text-sm">
@@ -344,6 +362,9 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;
     padding: 0 0.25rem;
+}
+.barra-neutra :deep(.p-progressbar-value) {
+    background: var(--ava-texto-2);
 }
 .barra-ok :deep(.p-progressbar-value) {
     background: var(--ava-sucesso);

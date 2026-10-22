@@ -71,14 +71,18 @@ const urgente = computed(() => {
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div class="space-y-5 min-w-0">
-            <p v-if="topico.status === 'nao_aberta'" class="aviso-unidade text-sm" role="note">
+            <p v-if="topico.bloqueio && !equipe" class="aviso-unidade text-sm" role="note">
+                <i class="pi pi-lock" aria-hidden="true" /> {{ topico.bloqueio }}. O conteúdo desta unidade aparece assim que a condição for cumprida.
+            </p>
+            <p v-else-if="topico.status === 'nao_aberta'" class="aviso-unidade text-sm" role="note">
                 <i class="pi pi-lock" aria-hidden="true" /> Esta unidade abre em {{ data(topico.inicio) }}. O que já foi cadastrado no SIGAA aparece para consulta; as atividades ainda não recebem entregas.
             </p>
             <p class="text-xs texto-3">Unidade {{ topico.ordem }} de {{ total_topicos }} · {{ data(topico.inicio) }} a {{ data(topico.fim) }}<template v-if="equipe"> · você está vendo como equipe<template v-if="polo"> do polo {{ polo }}</template></template></p>
 
             <Forum v-if="equipe" :posts="forum" :acao="`${base}/forum`" equipe :responde="responde" :polo="polo" :prazo-horas="turma.oferta.prazo_resposta_horas" />
 
-            <template v-if="atual">
+            <!-- Unidade travada por regra: o aluno vê o aviso, não o conteúdo. -->
+            <template v-if="atual && !(topico.bloqueio && !equipe)">
                 <template v-if="atual.tipo === 'video'">
                     <div v-if="video.tipo === 'embed'" class="aspect-video w-full overflow-hidden rounded-xl bg-black">
                         <iframe :src="video.url" :title="atual.titulo" class="size-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" />
@@ -144,12 +148,14 @@ const urgente = computed(() => {
                             </div>
                         </div>
                         <Tag :value="modalidadeRotulo[i.atividade.modalidade]" severity="secondary" />
-                        <Tag v-if="!equipe" :value="situacaoTag[i.atividade.situacao].rotulo" :severity="situacaoTag[i.atividade.situacao].severidade" />
+                        <Tag v-if="!equipe && i.atividade.bloqueio" value="Bloqueada" severity="secondary" icon="pi pi-lock" />
+                        <Tag v-else-if="!equipe" :value="situacaoTag[i.atividade.situacao].rotulo" :severity="situacaoTag[i.atividade.situacao].severidade" />
                         <template v-if="i.atividade.tipo === 'encontro'">
                             <Tag v-if="!equipe && i.atividade.presenca !== null" :value="i.atividade.presenca ? 'Presente' : 'Falta'" :severity="i.atividade.presenca ? 'success' : 'danger'" />
                             <BotaoLink v-if="i.atividade.gravacao" :href="i.atividade.gravacao" externo label="Gravação" :aria-label="`Gravação de ${i.atividade.titulo} (abre em nova aba)`" icon="pi pi-video" size="small" outlined />
                             <BotaoLink v-else-if="i.atividade.link && i.atividade.situacao === 'agendada'" :href="i.atividade.link" externo label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" :outlined="urgente !== i.id" />
                         </template>
+                        <p v-else-if="!equipe && i.atividade.bloqueio" class="basis-full text-xs texto-2 pl-7"><i class="pi pi-lock text-[0.7rem] mr-1" aria-hidden="true" />{{ i.atividade.bloqueio }}.</p>
                         <template v-else-if="!equipe && ['pendente', 'atrasada'].includes(i.atividade.situacao)">
                             <!-- O fórum avaliativo é um fórum da Turma Virtual, não o fórum de dúvidas desta página. -->
                             <BotaoLink

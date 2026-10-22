@@ -74,6 +74,22 @@ class DatabaseSeeder extends Seeder
         ]);
         $this->respostas($daEquipe, 3, 7.4);
 
+        // Polo Codó (LC-110) dividido entre duas mediadoras: no Moodle seriam os grupos COD1 e COD2.
+        $codo1 = \App\Models\Subgrupo::create(['turma_id' => 'lc110-01', 'polo' => 'Codó', 'nome' => 'Codó 1', 'mediador_login' => 'marina.costa', 'criado_por' => 'equipe.sted']);
+        $codo1->alunos()->createMany(array_map(fn ($m) => ['matricula' => $m], ['2025200101', '2025200102', '2025200103']));
+        $codo2 = \App\Models\Subgrupo::create(['turma_id' => 'lc110-01', 'polo' => 'Codó', 'nome' => 'Codó 2', 'mediador_login' => 'rita.campos', 'criado_por' => 'equipe.sted']);
+        $codo2->alunos()->createMany(array_map(fn ($m) => ['matricula' => $m], ['2025200104', '2025200105']));
+
+        // Liberação por regra (o SIGAA não tem): o mapa do polo só depois do plano de estudos;
+        // o questionário de fixação só para quem tirou 6,0 ou mais na 1ª avaliação.
+        \App\Models\Restricao::create(['turma_id' => 'lc110-01', 'alvo_tipo' => 'atividade', 'alvo_id' => 'e5', 'condicao' => 'concluir', 'ref_id' => 'e2', 'criado_por' => 'paulo.ramos']);
+        \App\Models\Restricao::create(['turma_id' => 'comp301-01', 'alvo_tipo' => 'atividade', 'alvo_id' => 'a5', 'condicao' => 'nota', 'ref_id' => 'av1', 'nota_minima' => 6.0, 'criado_por' => 'davi.viana']);
+
+        // Frequência da EaD por peso (Nota Técnica 6/2025) em LC-110: 50% síncronas + 50% assíncronas.
+        foreach (['e3' => ['encontro_presencial', 25], 'e4' => ['aula_online', 25], 'e1' => ['forum', 10], 'e2' => ['tarefa', 20], 'e5' => ['trabalho_grupo', 20]] as $atividade => [$tipo, $peso]) {
+            \App\Models\PesoFrequencia::create(['turma_id' => 'lc110-01', 'atividade_id' => $atividade, 'tipo' => $tipo, 'peso' => $peso, 'atualizado_por' => 'paulo.ramos']);
+        }
+
         // Cargos que o SIGAA não registra, vinculados no painel.
         EquipeVinculo::create(['login' => 'helena.moura', 'nome' => 'Helena Moura', 'cargo' => 'coordenador_tutoria', 'curso_codigo' => 'LC-EAD', 'criado_por' => 'equipe.sted']);
         EquipeVinculo::create(['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'cargo' => 'interprete', 'curso_codigo' => 'CC', 'turma_id' => 'comp301-01', 'criado_por' => 'equipe.sted']);

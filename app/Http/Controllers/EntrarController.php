@@ -24,6 +24,7 @@ class EntrarController extends Controller
             'bianca.sousa' => ['discente', 'Discente · Licenciatura em Computação, polo Codó'],
             'marina.costa' => ['mediador', 'Mediadora pedagógica em dois cursos: polo Codó (LC-110) e polo Grajaú (LM-120)'],
             'paulo.ramos' => ['regente', 'Professor em dois cursos UAB: LC-110 e LM-120'],
+            'rita.campos' => ['mediador', 'Mediadora do subgrupo Codó 2 (polo dividido no AVA)'],
             'helena.moura' => ['acompanhamento', 'Coordenação de tutoria (vinculada no AVA)'],
         ],
         'Administração' => [

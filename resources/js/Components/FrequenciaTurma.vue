@@ -1,0 +1,130 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
+import Button from 'primevue/button';
+import Dialog from 'primevue/dialog';
+import InputNumber from 'primevue/inputnumber';
+import Message from 'primevue/message';
+import Select from 'primevue/select';
+import { data, plural } from '@/formato';
+
+// Frequência da EaD pela conclusão das atividades (Nota Técnica 6/2025), no lugar do bloco "Completion Progress STED"
+// do Moodle: cada atividade tem tipo e peso; o % do aluno é a soma dos pesos do que ele concluiu. O AVA grava no SIGAA.
+const props = defineProps({
+    turmaId: String,
+    frequencia: Object, // { tipos, itens, resumo, alunos: {matrícula: %}, no_sigaa: {matrícula: {percentual, em}} }
+    alunos: Array, // já recortados pelo escopo de quem vê
+    topicos: Array,
+    podeEditar: Boolean,
+});
+
+const tipos = computed(() => Object.entries(props.frequencia.tipos).map(([valor, t]) => ({ valor, rotulo: `${t.rotulo} (${t.peso}%)`, grupo: t.grupo })));
+const opcoes = computed(() => [{ valor: null, rotulo: 'Não conta' }, ...tipos.value]);
+const form = useForm({ itens: props.frequencia.itens.map((i) => ({ atividade_id: i.atividade_id, tipo: i.tipo, peso: i.peso })) });
+const item = (id) => props.frequencia.itens.find((i) => i.atividade_id === id);
+const porUnidade = computed(() => props.topicos.map((t) => ({ ...t, linhas: form.itens.filter((l) => item(l.atividade_id)?.topico_id === t.id) })).filter((u) => u.linhas.length));
+
+// Ao escolher o tipo, o peso padrão da Nota Técnica é sugerido; um peso mudado à mão é preservado.
+const trocarTipo = (linha, tipo) => {
+    const anterior = linha.tipo ? props.frequencia.tipos[linha.tipo]?.peso : null;
+    linha.tipo = tipo;
+    if (!tipo) linha.peso = null;
+    else if (linha.peso === null || linha.peso === anterior) linha.peso = props.frequencia.tipos[tipo].peso;
+};
+const soma = (grupo) => form.itens.filter((l) => l.tipo && (!grupo || props.frequencia.tipos[l.tipo]?.grupo === grupo)).reduce((s, l) => s + (Number(l.peso) || 0), 0);
+const total = computed(() => soma());
+const salvar = () => form.post(`/turmas/${props.turmaId}/frequencia/pesos`, { preserveScroll: true });
+const sugerirTudo = () => form.itens.forEach((l) => { const i = item(l.atividade_id); if (!l.tipo && i.tipo_sugerido) trocarTipo(l, i.tipo_sugerido); });
+
+const confirmar = ref(false);
+const enviando = ref(false);
+const enviar = () => router.post(`/turmas/${props.turmaId}/frequencia/enviar`, {}, {
+    preserveScroll: true,
+    onStart: () => (enviando.value = true),
+    onFinish: () => { enviando.value = false; confirmar.value = false; },
+});
+const pct = (n) => (n === null || n === undefined ? '–' : `${String(n).replace('.', ',')}%`);
+</script>
+
+<template>
+    <div class="space-y-5">
+        <p class="text-sm texto-2 max-w-prose">
+            Na EaD a frequência vem da conclusão das atividades (Nota Técnica 6/2025): cada atividade tem um tipo e um peso, e o percentual do aluno é a soma do que ele concluiu
+            (entrega registrada, ou presença na aula on-line ou no encontro). Meta: 50% síncronas e 50% assíncronas.
+        </p>
+
+        <section class="painel p-5 space-y-4" aria-labelledby="pesos-titulo">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="pesos-titulo" class="font-semibold">Pesos das atividades</h3>
+                <Button v-if="podeEditar" label="Sugerir pelos tipos" icon="pi pi-sparkles" size="small" text @click="sugerirTudo" />
+            </div>
+
+            <!-- Resumo: o que importa é fechar 100%. -->
+            <p class="resumo-pesos text-sm" role="status">
+                <span>Síncronas <b class="numero">{{ soma('sincrona') }}%</b> <span class="texto-3">de 50%</span></span>
+                <span>Assíncronas <b class="numero">{{ soma('assincrona') }}%</b> <span class="texto-3">de 50%</span></span>
+                <span :class="total === 100 ? 'text-[var(--ava-sucesso)]' : 'text-[var(--ava-aviso)]'">Total <b class="numero">{{ total }}%</b><template v-if="total !== 100"> · {{ total < 100 ? `faltam ${100 - total}%` : `passou ${total - 100}%` }}</template></span>
+            </p>
+
+            <div v-for="u in porUnidade" :key="u.id" class="space-y-1">
+                <h4 class="text-xs font-semibold texto-3">{{ u.titulo }}</h4>
+                <ul class="divisoria">
+                    <li v-for="l in u.linhas" :key="l.atividade_id" class="grid gap-2 py-2.5 sm:grid-cols-[minmax(0,1fr)_14rem_7rem] sm:items-center">
+                        <span class="text-sm">{{ item(l.atividade_id).titulo }}</span>
+                        <template v-if="podeEditar">
+                            <Select :model-value="l.tipo" :options="opcoes" option-label="rotulo" option-value="valor" size="small" fluid :aria-label="`Tipo de ${item(l.atividade_id).titulo}`" @update:model-value="(t) => trocarTipo(l, t)" />
+                            <InputNumber v-model="l.peso" :disabled="!l.tipo" suffix="%" :min="0" :max="100" :max-fraction-digits="1" locale="pt-BR" size="small" fluid :aria-label="`Peso de ${item(l.atividade_id).titulo}`" />
+                        </template>
+                        <template v-else>
+                            <span class="text-sm texto-2">{{ l.tipo ? frequencia.tipos[l.tipo].rotulo : 'Não conta' }}</span>
+                            <span class="text-sm numero">{{ pct(l.peso) }}</span>
+                        </template>
+                    </li>
+                </ul>
+            </div>
+            <Message v-if="form.errors.itens" severity="error" size="small" variant="simple">{{ form.errors.itens }}</Message>
+            <div v-if="podeEditar" class="flex justify-end">
+                <Button label="Salvar pesos" size="small" :loading="form.processing" :disabled="!form.isDirty" @click="salvar" />
+            </div>
+            <p v-else class="text-xs texto-3">Só o professor configura os pesos.</p>
+        </section>
+
+        <section class="painel" aria-labelledby="freq-alunos-titulo">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-2">
+                <h3 id="freq-alunos-titulo" class="font-semibold">Frequência dos alunos <span class="font-normal texto-3 numero">· {{ alunos.length }}</span></h3>
+                <Button v-if="podeEditar" label="Registrar no SIGAA" icon="pi pi-send" size="small" outlined :disabled="!frequencia.resumo.configurada" @click="confirmar = true" />
+            </div>
+            <p v-if="!frequencia.resumo.configurada" class="px-5 pb-5 text-sm texto-3">Configure os pesos para calcular a frequência.</p>
+            <ul v-else class="divisoria">
+                <li v-for="a in alunos" :key="a.matricula" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm">
+                    <span class="flex-1 min-w-[12rem] font-medium">{{ a.nome }}</span>
+                    <span class="numero"><b>{{ pct(frequencia.alunos[a.matricula]) }}</b> <span class="texto-3">pelas atividades</span></span>
+                    <span class="text-xs texto-3 min-w-[11rem] text-right">
+                        <template v-if="frequencia.no_sigaa[a.matricula]">no SIGAA: {{ pct(frequencia.no_sigaa[a.matricula].percentual) }} em {{ data(frequencia.no_sigaa[a.matricula].em) }}</template>
+                        <template v-else>ainda não registrada no SIGAA</template>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <Dialog v-model:visible="confirmar" modal header="Registrar a frequência no SIGAA" class="w-[min(28rem,calc(100vw-2rem))]">
+            <p class="text-sm texto-2">O percentual de {{ plural(Object.values(frequencia.alunos).filter((p) => p !== null).length, 'aluno', 'alunos') }} da turma vai para o diário do SIGAA, substituindo o anterior. Os pesos somam {{ total }}%.</p>
+            <div class="flex justify-end gap-2 mt-4">
+                <Button label="Voltar" text severity="secondary" autofocus @click="confirmar = false" />
+                <Button label="Registrar no SIGAA" :loading="enviando" @click="enviar" />
+            </div>
+        </Dialog>
+    </div>
+</template>
+
+<style scoped>
+.resumo-pesos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--ava-borda);
+    border-radius: 0.5rem;
+    background: var(--ava-suave);
+}
+</style>

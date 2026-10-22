@@ -11,6 +11,7 @@ import { plural } from '@/formato';
 // Turma sem grupos: todos juntos. A equipe aparece no topo da página, não aqui.
 const props = defineProps({
     grupo: String, // polo de quem vê; recorta a lista no servidor
+    subgrupo: String, // subgrupo do polo (dividido no AVA): o aluno vê só os colegas dele
     discente: Boolean,
     polos: { type: Array, default: () => [] },
     agrupamentos: { type: Array, default: () => [] },
@@ -28,7 +29,8 @@ const filtroGrupo = ref(null);
 const opcoesGrupo = computed(() => [
     ...(!props.grupo ? props.polos.map((p) => ({ rotulo: `Polo ${p}`, valor: `polo:${p}` })) : []),
     ...props.agrupamentos.flatMap((ag) => ag.grupos.map((g) => ({ rotulo: g, valor: `grupo:${g}` }))),
-    ...(temGruposAtividade.value ? [{ rotulo: 'Sem grupo', valor: SEM_GRUPO }] : []),
+    // "Sem grupo" só para a equipe: para o aluno não faz sentido.
+    ...(temGruposAtividade.value && !props.discente ? [{ rotulo: 'Sem grupo', valor: SEM_GRUPO }] : []),
 ]);
 const noFiltro = (a) => {
     const f = filtroGrupo.value;
@@ -44,6 +46,7 @@ const tituloLista = computed(() => {
     if (f === SEM_GRUPO) return 'Alunos sem grupo';
     if (f?.startsWith('polo:')) return `Alunos do polo ${f.slice(5)}`;
     if (f?.startsWith('grupo:')) return f.slice(6); // o nome do grupo já diz o que é ("Equipe 1", "Grupo A")
+    if (props.subgrupo) return `Alunos de ${props.subgrupo}`;
     if (props.grupo) return `Alunos do polo ${props.grupo}`;
     return temPolos.value || temGruposAtividade.value ? 'Todos os alunos' : 'Alunos';
 });
@@ -82,8 +85,8 @@ const mudarPagina = (e) => {
     <!-- De onde vêm os grupos: o polo de quem vê e os grupos de atividade montados no SIGAA. -->
     <ul class="mb-4 space-y-1 text-sm texto-2">
         <li v-if="grupo">
-            Seu polo: <b class="font-medium">{{ grupo }}</b>
-            <span class="texto-3"> · {{ discente ? 'você vê os colegas do seu polo' : 'você vê os alunos do seu polo' }}</span>
+            Seu polo: <b class="font-medium">{{ grupo }}</b><template v-if="subgrupo"> · {{ discente ? 'seu grupo' : 'subgrupo' }}: <b class="font-medium">{{ subgrupo }}</b></template>
+            <span class="texto-3"> · {{ discente ? `você vê os colegas do seu ${subgrupo ? 'grupo' : 'polo'}` : `você vê os alunos do seu ${subgrupo ? 'subgrupo' : 'polo'}` }}</span>
         </li>
         <li v-if="temPolos && !grupo">Polos: {{ polos.join(', ') }}</li>
         <li v-for="ag in agrupamentos" :key="ag.nome">
@@ -91,7 +94,7 @@ const mudarPagina = (e) => {
             <span v-if="ag.atividades.length" class="texto-3"> · {{ ag.atividades.length === 1 ? 'na atividade' : 'nas atividades' }} {{ ag.atividades.map((t) => `“${t}”`).join(', ') }}</span>
             <template v-if="discente && meus_grupos.length"> · <b class="font-medium">seu grupo: {{ meus_grupos.join(', ') }}</b></template>
         </li>
-        <li v-if="!grupo && !temPolos && !temGruposAtividade" class="texto-3">Turma sem grupos: todos os alunos trabalham juntos.</li>
+        <li v-if="!discente && !grupo && !temPolos && !temGruposAtividade" class="texto-3">Turma sem grupos: todos os alunos trabalham juntos.</li>
     </ul>
 
     <section class="painel" aria-labelledby="titulo-alunos">

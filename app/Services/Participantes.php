@@ -27,9 +27,16 @@ class Participantes
         $gruposAtividade = $this->ofertas->gruposDeAtividade($turma);
         $gruposDe = fn (string $m) => array_values(array_map(fn ($g) => $g['nome'], array_filter($gruposAtividade, fn ($g) => in_array($m, $g['membros'], true))));
 
-        // Com polos, cada um vê os colegas do próprio polo (grupos separados, como na UAB).
+        // Grupos separados, como no Moodle: o aluno vê só os colegas do mesmo grupo (subgrupo do polo, se houver;
+        // senão o polo); a equipe vê os alunos do seu escopo (polo ou subgrupo).
+        $escopo = app(Escopo::class);
+        $visiveisIds = $discente
+            ? $escopo->colegasDoAluno($turma['id'], $usuario['matricula'], $grupo)
+            : ($vinculo ? $escopo->alunosDaEquipe($turma, $vinculo) : null);
+        $subgrupo = $discente ? $escopo->subgrupoDoAluno($turma['id'], $usuario['matricula']) : $escopo->nomesDosSubgrupos($turma['id'], $usuario['login']);
         $alunos = collect($this->sigaa->participantes($turma['id']))
             ->when($grupo, fn ($c) => $c->where('polo', $grupo))
+            ->when($visiveisIds !== null, fn ($c) => $c->whereIn('matricula', $visiveisIds))
             ->map(fn ($a) => [
                 'matricula' => $discente ? null : $a['matricula'], // matrícula só para a equipe
                 'nome' => $a['nome'],
@@ -40,10 +47,11 @@ class Participantes
             ->sortBy('nome')
             ->values()
             ->all();
-        $visiveis = collect($this->sigaa->participantes($turma['id']))->when($grupo, fn ($c) => $c->where('polo', $grupo))->pluck('matricula')->all();
+        $visiveis = $visiveisIds ?? collect($this->sigaa->participantes($turma['id']))->when($grupo, fn ($c) => $c->where('polo', $grupo))->pluck('matricula')->all();
 
         return [
             'grupo' => Destaque::marcar($grupo),
+            'subgrupo' => $subgrupo,
             'discente' => $discente,
             'polos' => array_map(Destaque::marcar(...), $turma['polos']),
             // Agrupamentos de atividade: nome, atividades que usam e grupos (só os nomes; os membros vêm em cada aluno).

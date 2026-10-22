@@ -28,11 +28,13 @@ defineProps({
                 {{ atividade.tipo === 'encontro' ? hora(atividade.prazo) : `até ${hora(atividade.prazo)}` }}
                 <template v-if="atividade.grupo"> · em grupo: {{ atividade.grupo }}</template>
                 <template v-if="atividade.avaliacao"> · {{ atividade.avaliacao }}</template>
+                <template v-if="atividade.bloqueio"> · {{ atividade.bloqueio }}</template>
             </span>
         </span>
         <span class="flex flex-wrap justify-end gap-1.5 shrink-0 ml-auto">
             <span class="hidden sm:inline"><Tag :value="modalidadeRotulo[atividade.modalidade]" severity="secondary" /></span>
-            <Tag :value="situacaoTag[atividade.situacao].rotulo" :severity="situacaoTag[atividade.situacao].severidade" />
+            <Tag v-if="atividade.bloqueio" value="Bloqueada" severity="secondary" icon="pi pi-lock" />
+            <Tag v-else :value="situacaoTag[atividade.situacao].rotulo" :severity="situacaoTag[atividade.situacao].severidade" />
         </span>
     </Link>
 </template>

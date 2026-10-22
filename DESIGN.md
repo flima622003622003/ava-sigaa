@@ -226,12 +226,13 @@ Discretos e firmes.
 - **Internal Padding:** 20px; 16px nos cartões de resumo. Cartões clicáveis ganham borda Vermelho UFMA no hover.
 
 ### Inputs / Fields
-- **Style:** campos do PrimeVue Aura, com fundo Painel, borda neutra de 1px, cantos de 6px e padding de 8 por 12px. O rótulo fica sempre visível acima, em peso médio.
+- **Style:** campos do PrimeVue Aura, com fundo Painel, borda neutra de 1px (`#7c8799` no claro, `#71717a` no escuro, 3:1 sobre o painel e o fundo pela WCAG 1.4.11; definida em `formField` no `tema.js`), cantos de 6px e padding de 8 por 12px. O rótulo fica sempre visível acima, em peso médio.
 - **Focus:** a borda passa para o Vermelho UFMA e o anel de foco global aparece.
 - **Error:** borda de perigo e a mensagem logo abaixo do campo, em texto pequeno e em português.
 
 ### Navigation
 - **Barra do topo (desktop):** à esquerda, em que curso a pessoa está ("Ciência da Computação · Presencial", ou o curso da turma aberta com o código) e o polo numa etiqueta; quem atua em vários cursos vê o primeiro e "e mais N cursos", com a lista no tooltip. À direita, Tema, Acessibilidade e Sair.
+- **Sininho (avisos):** no topo, antes de Tema. Contador vermelho com os não lidos; o painel lista dúvida respondida, nova dúvida, nota lançada e prazo chegando, com o não lido em Vermelho UFMA Suave. Abrir um aviso marca como lido e leva ao lugar dele.
 - **Disciplinas no menu lateral:** com mais de uma disciplina, ficam agrupadas por curso (botão que abre e fecha, com o tipo de oferta embaixo) e, dentro dele, por período; o curso da página atual começa aberto. Com uma disciplina só, a lista é simples. O nome cortado aparece inteiro no tooltip.
 - **Menu lateral:** itens com 40px de altura, cantos de 8px, Tinta Secundária e peso médio; hover em Realce Ardósia. O item ativo usa fundo Vermelho UFMA Suave e texto Vermelho UFMA Texto em peso semibold. Seções são separadas pelo Rótulo de Seção, e disciplinas aparecem com o código tabular antes do nome truncado.
 - **Abas:** abas do PrimeVue, com sublinhado vermelho na ativa e contagens em etiqueta ("Dúvidas 1"). A ordem segue o percurso do curso: disciplina = Visão geral · Plano de curso · Participantes · Aulas · Atividades · Notas e frequência; turma da equipe = Alunos · Dúvidas · Presença · Notas · Conversa da equipe. Abaixo de 768px, a lista de abas dá lugar a um seletor "Seção", para nenhuma aba ficar cortada.
@@ -262,6 +263,12 @@ Uma barra fixa mostra quantos itens foram alterados, com "Descartar" e um único
 
 ### Pendências por papel (assinatura)
 O topo da tela de turma é uma faixa dividida por linhas de 1px (2 colunas no celular, até 4 no desktop). Ela mostra só as pendências do papel de quem vê, cada uma com número, frase e detalhe, e leva à aba correspondente (com o foco no painel aberto). Não são cartões de indicador: quem não pode agir sobre algo não recebe aquela pendência como alerta; para quem só acompanha, a fila de dúvidas aparece em tom neutro ("aguardando a mediação"), nunca em vermelho. O que está zerado não ocupa célula: vai para uma linha "Em dia", e o número de colunas acompanha o número de pendências. Risco e Atenção vêm de faltas, atrasos e notas já registradas abaixo do limite, uma a uma.
+
+### Liberação por regra
+Na turma da equipe, a aba Liberação lista unidades e atividades com a regra em etiqueta de contorno com cadeado ("Concluir \"Questionário 1\"", "Tirar nota 6,0 ou mais na 1ª avaliação"); só o professor define. Para o aluno, o que está travado aparece com a etiqueta "Bloqueada" e o motivo ("Libera quando você concluir…"), sem botão de entrega; a unidade travada mostra o aviso no lugar do conteúdo. O texto diz que no SIGAA a atividade continua acessível.
+
+### Frequência da EaD por peso
+Na turma EaD, a aba Frequência lista as atividades por unidade com o tipo da Nota Técnica 6/2025 e o peso (%); escolher o tipo sugere o peso padrão. Um resumo mostra síncronas, assíncronas (meta 50% cada) e o total, em verde quando fecha 100% e em aviso quando falta ou passa. Abaixo, o % de cada aluno pelas atividades e o que já foi registrado no SIGAA, com "Registrar no SIGAA" (confirmação com foco em "Voltar"). Para o aluno, a aba Notas e frequência mostra o % e a lista do que contou (concluída ou a fazer, com o peso).
 
 ### Escala de avaliação (assinatura)
 Opções em grade, com rádios nativos escondidos e caixas de 44px de altura e 8px de cantos. A opção selecionada fica em Vermelho UFMA Suave, com borda vermelha e texto em peso semibold. "Não se aplica" tem borda tracejada. Na escala de 10, as opções aparecem em uma linha de 10 no desktop e em 2 linhas de 5 no celular.

@@ -8,6 +8,7 @@ import Toast from 'primevue/toast';
 import { useToast } from 'primevue/usetoast';
 import MenuAcessibilidade from '@/Components/MenuAcessibilidade.vue';
 import MenuTurmas from '@/Components/MenuTurmas.vue';
+import Sininho from '@/Components/Sininho.vue';
 import { iniciais } from '@/formato';
 
 const page = usePage();
@@ -23,6 +24,7 @@ const secao = computed(() => (urlAtual.value.startsWith('/admin') ? ' · Adminis
 const menuAdmin = [
     { url: '/admin', rotulo: 'Visão geral', icone: 'pi pi-chart-bar' },
     { url: '/admin/equipe', rotulo: 'Equipe dos cursos', icone: 'pi pi-users' },
+    { url: '/admin/subgrupos', rotulo: 'Subgrupos de polo', icone: 'pi pi-sitemap' },
     { url: '/admin/avaliacoes', rotulo: 'Avaliação periódica', icone: 'pi pi-clipboard' },
     { url: '/admin/apoio', rotulo: 'Apoio ao estudante', icone: 'pi pi-heart' },
 ];
@@ -102,6 +104,7 @@ router.on('navigate', () => (listaAberta.value = false));
                 <img src="/img/marca-sted-escura.png" srcset="/img/marca-sted-escura.png 1x, /img/marca-sted-escura-grande.png 2x" alt="UFMA — STED · Ambiente Virtual" class="marca-escura h-10 w-auto" width="134" height="40">
             </Link>
             <div class="flex items-center gap-1">
+                <Sininho />
                 <MenuAcessibilidade compacto />
                 <Button size="small" text severity="secondary" @click="sair" aria-label="Sair" icon="pi pi-sign-out" />
             </div>
@@ -119,6 +122,7 @@ router.on('navigate', () => (listaAberta.value = false));
                     <span class="font-medium">{{ contexto.texto }}</span><span v-if="contexto.detalhe" class="texto-3"> · {{ contexto.detalhe }}</span>
                     <span v-if="contexto.polo" class="etiqueta-modalidade ml-2 align-middle">polo {{ contexto.polo }}</span>
                 </p>
+                <Sininho />
                 <MenuAcessibilidade />
                 <span class="h-5 w-px bg-[var(--ava-borda)]" aria-hidden="true" />
                 <Button label="Sair" icon="pi pi-sign-out" size="small" text severity="secondary" @click="sair" />

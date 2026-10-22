@@ -87,6 +87,16 @@ final class DestaqueSigaaGateway implements SigaaGateway
         $this->sigaa->lancarNota(Destaque::limpar($turmaId), Destaque::limpar($avaliacaoId), Destaque::limpar($matricula), Destaque::limpar($nota), Destaque::limpar($comentario), Destaque::limpar($docente));
     }
 
+    public function registrarFrequenciaPercentual(string $turmaId, array $percentuais, array $registradoPor): void
+    {
+        $this->sigaa->registrarFrequenciaPercentual(Destaque::limpar($turmaId), Destaque::limpar($percentuais), Destaque::limpar($registradoPor));
+    }
+
+    public function frequenciaPercentual(string $turmaId): array
+    {
+        return $this->sigaa->frequenciaPercentual(Destaque::limpar($turmaId));
+    }
+
     public function registrarPresenca(string $turmaId, string $atividadeId, array $presencas, array $registradoPor): void
     {
         $this->sigaa->registrarPresenca(Destaque::limpar($turmaId), Destaque::limpar($atividadeId), Destaque::limpar($presencas), Destaque::limpar($registradoPor));

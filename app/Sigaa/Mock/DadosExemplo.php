@@ -152,6 +152,8 @@ class DadosExemplo
                     $docente('paulo.ramos', 'Paulo Ramos', 'regente'),
                     // Na UAB, a mediação é por polo (no Moodle, um grupo por polo). Tutor administrativo: retirado por enquanto.
                     $docente('marina.costa', 'Marina Costa', 'mediador', 'Codó'),
+                    // Polo grande com duas mediadoras: os subgrupos (Codó 1, Codó 2) ficam no AVA.
+                    $docente('rita.campos', 'Rita Campos', 'mediador', 'Codó'),
                     $docente('joana.reis', 'Joana Reis', 'mediador', 'Grajaú'),
                 ],
                 'matriculados' => $turmaEad,
@@ -455,6 +457,7 @@ class DadosExemplo
             'bianca.sousa' => ['login' => 'bianca.sousa', 'nome' => 'Bianca Sousa', 'perfil' => 'discente', 'matricula' => $bianca, 'curso' => $cursos['LC-EAD'], 'polo' => 'Codó'],
             'davi.viana' => ['login' => 'davi.viana', 'nome' => 'Davi Viana', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             'silvia.andrade' => ['login' => 'silvia.andrade', 'nome' => 'Sílvia Andrade', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
+            'rita.campos' => ['login' => 'rita.campos', 'nome' => 'Rita Campos', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             'marina.costa' => ['login' => 'marina.costa', 'nome' => 'Marina Costa', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             'joana.reis' => ['login' => 'joana.reis', 'nome' => 'Joana Reis', 'perfil' => 'docente', 'matricula' => null, 'curso' => null, 'polo' => null],
             // Pessoas sem vínculo de turma no SIGAA: entram pelo cadastro de equipe do AVA.

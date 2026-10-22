@@ -31,6 +31,11 @@ export default definePreset(Aura, {
                     color: '{primary.700}',
                     focusColor: '{primary.800}',
                 },
+                // Borda dos campos com 3:1 sobre o painel e o fundo (WCAG 1.4.11): a do Aura ficava em 1,48:1.
+                formField: {
+                    borderColor: '#7c8799',
+                    hoverBorderColor: '{surface.600}',
+                },
             },
             dark: {
                 primary: {
@@ -44,6 +49,10 @@ export default definePreset(Aura, {
                     focusBackground: 'color-mix(in srgb, {primary.400}, transparent 76%)',
                     color: '{primary.200}',
                     focusColor: '{primary.100}',
+                },
+                formField: {
+                    borderColor: '#71717a',
+                    hoverBorderColor: '{surface.400}',
                 },
             },
         },

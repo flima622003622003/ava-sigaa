@@ -45,6 +45,17 @@ class HandleInertiaRequests extends Middleware
             'curso_usuario' => fn () => ($usuario['perfil'] ?? null) === 'discente' && isset($usuario['curso'])
                 ? ['nome' => $usuario['curso']['nome'], 'tipo_oferta' => app(\App\Services\Ofertas::class)->doCurso($usuario['curso'])['tipo_oferta'], 'polo' => $usuario['polo'] ?? null]
                 : null,
+            // Sininho: os 12 avisos mais recentes e quantos não foram lidos. Chave própria: as páginas
+            // do aluno têm uma prop "avisos" (notícias da turma) que substituiria a compartilhada.
+            'sininho' => fn () => $usuario ? (function () use ($usuario) {
+                $chaves = \App\Models\AvisoAva::chavesDe($usuario);
+
+                return [
+                    'nao_lidos' => \App\Models\AvisoAva::whereIn('destinatario', $chaves)->whereNull('lido_em')->count(),
+                    'itens' => \App\Models\AvisoAva::whereIn('destinatario', $chaves)->latest()->limit(12)
+                        ->get(['id', 'tipo', 'titulo', 'texto', 'lido_em', 'created_at'])->all(),
+                ];
+            })() : null,
             // TEMPORÁRIO: de-para com o SIGAA (faixa de aviso no topo).
             'destacar_sigaa' => \App\Sigaa\Destaque::ativo(),
             'flash' => fn () => ['sucesso' => $request->session()->get('sucesso')],

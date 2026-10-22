@@ -14,6 +14,8 @@ import BotaoLink from '@/Components/BotaoLink.vue';
 import ConversaEquipe from '@/Components/ConversaEquipe.vue';
 import EncontrosTurma from '@/Components/EncontrosTurma.vue';
 import LancarNotas from '@/Components/LancarNotas.vue';
+import LiberacaoTurma from '@/Components/LiberacaoTurma.vue';
+import FrequenciaTurma from '@/Components/FrequenciaTurma.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 import { nivelTag, nota, plural, relativo, rolagem, tipoAvaliacao } from '@/formato';
 
@@ -30,6 +32,9 @@ const props = defineProps({
     encontros: Array,
     mensagens: Array,
     participantes: Object, // aqui só a equipe, mostrada no topo; a lista de alunos é a aba Alunos
+    subgrupo: String, // subgrupo(s) do polo de que a mediação cuida (dividido no AVA)
+    liberacao: Object,
+    frequencia: Object, // só EaD: pesos da Nota Técnica e % por aluno
 });
 
 // Mesma lógica da disciplina: situação dos alunos, o que acontece nas aulas, o que registrar e, por fim, a conversa interna.
@@ -38,6 +43,8 @@ const secoes = computed(() => [
     { valor: 'duvidas', rotulo: props.duvidas.length ? `Dúvidas (${props.duvidas.length})` : 'Dúvidas' },
     { valor: 'presenca', rotulo: 'Presença' },
     { valor: 'notas', rotulo: 'Notas' },
+    ...(props.frequencia ? [{ valor: 'frequencia', rotulo: 'Frequência' }] : []),
+    { valor: 'liberacao', rotulo: 'Liberação' },
     { valor: 'equipe', rotulo: 'Conversa da equipe' },
 ]);
 const aba = ref('acompanhamento');
@@ -93,7 +100,7 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
             <p class="text-sm texto-3">
                 <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }}</span> · {{ turma.oferta.curso_nome }} · <span class="etiqueta-modalidade">{{ turma.modalidade.rotulo }}</span><template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
             </p>
-            <p class="text-sm texto-2">Você atua como <b class="font-medium">{{ papel_rotulo.toLowerCase() }}</b><template v-if="polo"> do polo {{ polo }} · {{ plural(alunos.length, 'aluno', 'alunos') }}</template><template v-else> · {{ plural(alunos.length, 'aluno', 'alunos') }}</template></p>
+            <p class="text-sm texto-2">Você atua como <b class="font-medium">{{ papel_rotulo.toLowerCase() }}</b><template v-if="polo"> do polo {{ polo }}<template v-if="subgrupo"> · subgrupo {{ subgrupo }}</template> · {{ plural(alunos.length, 'aluno', 'alunos') }}</template><template v-else> · {{ plural(alunos.length, 'aluno', 'alunos') }}</template></p>
             <ul class="flex flex-wrap gap-x-5 gap-y-2 pt-2" aria-label="Equipe da turma">
                 <li v-for="p in participantes.equipe" :key="p.login"><Pessoa :nome="p.nome" :papel="p.papel" :rotulo="p.polo ? `${p.papel_rotulo} · polo ${p.polo}` : p.papel_rotulo" /></li>
             </ul>
@@ -142,6 +149,8 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
             <Tab value="duvidas">Dúvidas <Tag v-if="duvidas.length" :value="duvidas.length" :severity="respondeDuvidas ? 'warn' : 'secondary'" class="ml-1" /></Tab>
             <Tab value="presenca">Presença</Tab>
             <Tab value="notas">Notas</Tab>
+            <Tab v-if="frequencia" value="frequencia">Frequência</Tab>
+            <Tab value="liberacao">Liberação</Tab>
             <Tab value="equipe">Conversa da equipe</Tab>
         </TabList>
         <TabPanels class="!px-0 !bg-transparent">
@@ -161,8 +170,12 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
                         <Column header="Entregas" sort-field="resumo.entregues" sortable>
                             <template #body="{ data: a }"><span class="numero">{{ a.resumo.entregues }} de {{ a.resumo.total }}</span><div v-if="a.resumo.atrasadas" class="text-xs text-[var(--ava-perigo)]">{{ plural(a.resumo.atrasadas, 'atrasada', 'atrasadas') }}</div></template>
                         </Column>
-                        <Column header="Frequência" sort-field="resumo.frequencia" sortable>
-                            <template #body="{ data: a }"><span class="numero">{{ a.resumo.frequencia }}%</span><div class="text-xs texto-3">{{ plural(a.resumo.faltas_restantes, 'falta restante', 'faltas restantes') }}</div></template>
+                        <!-- EaD com pesos: a frequência é a das atividades; presencial: o diário do SIGAA. -->
+                        <Column header="Frequência" :sort-field="(a) => a.resumo.frequencia_ead ?? a.resumo.frequencia" sortable>
+                            <template #body="{ data: a }">
+                                <template v-if="a.resumo.frequencia_ead !== null"><span class="numero">{{ String(a.resumo.frequencia_ead).replace('.', ',') }}%</span><div class="text-xs texto-3">pelas atividades</div></template>
+                                <template v-else><span class="numero">{{ a.resumo.frequencia }}%</span><div class="text-xs texto-3">{{ plural(a.resumo.faltas_restantes, 'falta restante', 'faltas restantes') }}</div></template>
+                            </template>
                         </Column>
                         <Column header="Aulas on-line" sort-field="resumo.encontros_presente" sortable>
                             <template #body="{ data: a }"><span class="numero">{{ a.resumo.encontros_registrados ? `${a.resumo.encontros_presente} de ${a.resumo.encontros_registrados}` : '–' }}</span></template>
@@ -186,7 +199,7 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
                         <p v-if="a.motivos.length" class="text-xs texto-2">{{ a.motivos.join('; ') }}</p>
                         <dl class="grid grid-cols-2 gap-2 text-xs">
                             <div><dt class="texto-3">Entregas</dt><dd class="numero font-medium">{{ a.resumo.entregues }} de {{ a.resumo.total }}</dd></div>
-                            <div><dt class="texto-3">Frequência</dt><dd class="numero font-medium">{{ a.resumo.frequencia }}%</dd></div>
+                            <div><dt class="texto-3">Frequência</dt><dd class="numero font-medium">{{ String(a.resumo.frequencia_ead ?? a.resumo.frequencia).replace('.', ',') }}%</dd></div>
                             <div><dt class="texto-3">Aulas on-line</dt><dd class="numero font-medium">{{ a.resumo.encontros_registrados ? `${a.resumo.encontros_presente} de ${a.resumo.encontros_registrados}` : '–' }}</dd></div>
                             <div><dt class="texto-3">Notas no SIGAA</dt><dd class="numero font-medium">{{ a.resumo.notas.length ? notasCurtas(a) : '–' }}</dd></div>
                         </dl>
@@ -195,8 +208,14 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
 
                 <p class="mt-3 text-xs texto-3 max-w-prose">
                     Tudo lido do SIGAA: entregas, diário de frequência e notas como estão registradas. O AVA não calcula média; a consolidação é feita no SIGAA.
+                    <template v-if="frequencia?.resumo.configurada">
+                        Na EaD, a frequência é a das atividades (Nota Técnica 6/2025): <b class="font-medium">Risco</b> se, mesmo concluindo o que ainda está aberto, não alcança {{ turma.frequencia_minima }}%, ou nota registrada abaixo de 5;
+                        <b class="font-medium">Atenção</b> se está abaixo do esperado até hoje, {{ turma.oferta.atencao_atrasadas }} ou mais entregas atrasadas, ou nota registrada abaixo de {{ nota(turma.media_aprovacao) }}.
+                    </template>
+                    <template v-else>
                     <b class="font-medium">Risco</b>: no limite de faltas ou alguma nota registrada abaixo de 5.
                     <b class="font-medium">Atenção</b>: frequência abaixo de {{ turma.oferta.atencao_frequencia }}%, {{ turma.oferta.atencao_atrasadas }} ou mais entregas atrasadas, ou alguma nota registrada abaixo de {{ nota(turma.media_aprovacao) }}.
+                    </template>
                 </p>
             </TabPanel>
 
@@ -232,6 +251,14 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
                     </ul>
                     <p v-else class="py-6 text-center texto-3">Nenhuma dúvida esperando resposta.</p>
                 </div>
+            </TabPanel>
+
+            <TabPanel v-if="frequencia" value="frequencia">
+                <FrequenciaTurma :turma-id="turma.id" :frequencia="frequencia" :alunos="alunosVisiveis" :topicos="topicos" :pode-editar="pode.pesos_frequencia" />
+            </TabPanel>
+
+            <TabPanel value="liberacao">
+                <LiberacaoTurma :turma-id="turma.id" :liberacao="liberacao" :avaliacoes="avaliacoes" :pode-editar="pode.liberar" />
             </TabPanel>
 
             <TabPanel value="equipe">

@@ -30,9 +30,9 @@ class InicioController extends Controller
             return Inertia::render('Docente/Inicio', [
                 'avaliacao' => $avaliacao,
                 'turmas' => array_map(function ($t) use ($acomp) {
-                    $polo = $this->vinculo($t)['polo'] ?? null;
-                    // Quem atua em um polo vê os números do seu polo.
-                    $painel = array_filter($acomp->painelTurma($t), fn ($a) => ! $polo || $a['polo'] === $polo);
+                    // Quem atua num polo ou subgrupo vê os números dos seus alunos.
+                    $visiveis = app(\App\Services\Escopo::class)->alunosDaEquipe($t, $this->vinculo($t));
+                    $painel = \App\Services\Escopo::filtrar($acomp->painelTurma($t), $visiveis);
                     $papel = $this->papelNaTurma($t);
 
                     return [
@@ -48,7 +48,7 @@ class InicioController extends Controller
                         'polo' => $this->vinculo($t)['polo'] ?? null,
                         'alunos' => count($painel),
                         'precisam_atencao' => count(array_filter($painel, fn ($a) => $a['nivel'] !== 'em_dia')),
-                        'duvidas' => count($acomp->duvidasSemResposta($t['id'], $this->vinculo($t)['polo'] ?? null)),
+                        'duvidas' => count($acomp->duvidasSemResposta($t['id'], $visiveis)),
                     ];
                 }, $turmas),
             ]);
@@ -68,8 +68,11 @@ class InicioController extends Controller
 
         $ids = array_column($turmas, 'id');
 
+        $liberacao = app(\App\Services\Liberacao::class);
+        $bloqueios = collect($turmas)->mapWithKeys(fn ($t) => [$t['id'] => $liberacao->doAluno($t['id'], $matricula)]);
+
         return Inertia::render('Aluno/Inicio', [
-            'prazos' => $acomp->prazos($turmas, $matricula),
+            'prazos' => array_map(fn ($a) => $a + ['bloqueio' => $bloqueios[$a['turma']['id']]['atividade:'.$a['id']]['motivo'] ?? null], $acomp->prazos($turmas, $matricula)),
             'disciplinas' => $disciplinas,
             'avisos' => array_map(
                 fn ($a) => $a + ['turma_codigo' => collect($turmas)->firstWhere('id', $a['turma_id'])['codigo']],

@@ -11,6 +11,33 @@ return [
     'destacar_sigaa' => (bool) env('AVA_DESTACAR_SIGAA', false),
 
     // Logins com acesso ao painel. Com o LDAP, trocar por um grupo institucional.
+    // Frequência da EaD pela conclusão das atividades (Nota Técnica 6/2025): 100% = 50% síncronas + 50% assíncronas.
+    // Ao escolher o tipo, o peso padrão é sugerido; o professor pode mudar.
+    'nota_tecnica_frequencia' => [
+        'meta_sincronas' => 50,
+        'meta_assincronas' => 50,
+        'tipos' => [
+            'encontro_presencial' => ['rotulo' => 'Encontro presencial', 'grupo' => 'sincrona', 'peso' => 25],
+            'aula_online' => ['rotulo' => 'Aula on-line', 'grupo' => 'sincrona', 'peso' => 25],
+            'pesquisa' => ['rotulo' => 'Pesquisa', 'grupo' => 'assincrona', 'peso' => 25],
+            'estudo_caso' => ['rotulo' => 'Estudo de caso', 'grupo' => 'assincrona', 'peso' => 15],
+            'trabalho_grupo' => ['rotulo' => 'Trabalho em grupo', 'grupo' => 'assincrona', 'peso' => 15],
+            'autoavaliacao' => ['rotulo' => 'Autoavaliação', 'grupo' => 'assincrona', 'peso' => 10],
+            'videoaula' => ['rotulo' => 'Videoaula', 'grupo' => 'assincrona', 'peso' => 10],
+            'portfolio' => ['rotulo' => 'Portfólio', 'grupo' => 'assincrona', 'peso' => 10],
+            'quiz' => ['rotulo' => 'Quiz', 'grupo' => 'assincrona', 'peso' => 10],
+            'tarefa' => ['rotulo' => 'Tarefa', 'grupo' => 'assincrona', 'peso' => 10],
+            'leitura' => ['rotulo' => 'Leitura', 'grupo' => 'assincrona', 'peso' => 10],
+            'video' => ['rotulo' => 'Vídeo', 'grupo' => 'assincrona', 'peso' => 10],
+            'avaliacao' => ['rotulo' => 'Avaliação', 'grupo' => 'assincrona', 'peso' => 5],
+            'gamificada' => ['rotulo' => 'Gamificada', 'grupo' => 'assincrona', 'peso' => 5],
+            'forum' => ['rotulo' => 'Fórum', 'grupo' => 'assincrona', 'peso' => 5],
+        ],
+    ],
+
+    // Avisos também por e-mail quando o SIGAA/LDAP informa o endereço (sininho sempre).
+    'avisos_por_email' => (bool) env('AVA_AVISOS_EMAIL', true),
+
     'administradores' => array_filter(explode(',', env('AVA_ADMINS', 'equipe.sted'))),
 
     /*

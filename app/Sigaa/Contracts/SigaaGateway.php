@@ -67,6 +67,15 @@ interface SigaaGateway
 
     public function lancarNota(string $turmaId, string $avaliacaoId, string $matricula, float $nota, ?string $comentario, array $docente): void;
 
+    /**
+     * Frequência da EaD calculada pelo AVA (Nota Técnica 6/2025): [matrícula => percentual]. Substitui a integração
+     * que hoje leva o % do bloco de progresso do Moodle ao diário do SIGAA.
+     */
+    public function registrarFrequenciaPercentual(string $turmaId, array $percentuais, array $registradoPor): void;
+
+    /** Percentuais de frequência já gravados no SIGAA: [matrícula => ['percentual' => n, 'em' => iso]]. */
+    public function frequenciaPercentual(string $turmaId): array;
+
     /** Presença em aula on-line ou encontro: [matrícula => presente]. Entra na frequência do SIGAA. */
     public function registrarPresenca(string $turmaId, string $atividadeId, array $presencas, array $registradoPor): void;
 }

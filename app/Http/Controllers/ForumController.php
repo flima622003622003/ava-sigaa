@@ -27,6 +27,19 @@ class ForumController extends Controller
             'papel_rotulo' => $this->usuario()['perfil'] === 'discente' ? null : $this->vinculo($turma)['papel_rotulo'],
         ], $dados['texto'], $dados['resposta_a'] ?? null);
 
+        // Avisos: ao aluno, quando a equipe responde a sua dúvida; à equipe do aluno, quando chega dúvida nova.
+        $avisos = app(\App\Services\Avisos::class);
+        $url = "/disciplinas/{$turmaId}/aulas/{$topicoId}#duvidas";
+        $equipe = $this->usuario()['perfil'] !== 'discente';
+        if ($equipe && ($dados['resposta_a'] ?? null)) {
+            $pergunta = collect($sigaa->forum($turmaId, $topicoId))->firstWhere('id', $dados['resposta_a']);
+            if ($pergunta && ($pergunta['matricula'] ?? null)) {
+                $avisos->enviar(['m:'.$pergunta['matricula']], 'duvida_respondida', 'Sua dúvida foi respondida', \App\Sigaa\Destaque::limpar($this->usuario()['nome']).' respondeu em '.\App\Sigaa\Destaque::limpar($turma['codigo']).'.', $url, $turmaId);
+            }
+        } elseif (! $equipe && ! ($dados['resposta_a'] ?? null)) {
+            $avisos->enviar($avisos->equipeDoAluno($turma, $this->usuario()['matricula']), 'nova_duvida', 'Nova dúvida em '.\App\Sigaa\Destaque::limpar($turma['codigo']), \App\Sigaa\Destaque::limpar($this->usuario()['nome']).': '.mb_strimwidth($dados['texto'], 0, 120, '…'), $url, $turmaId);
+        }
+
         return back()->with('sucesso', 'Mensagem publicada no fórum da turma.');
     }
 }
