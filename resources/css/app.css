@@ -25,7 +25,7 @@
     /* Vermelho sólido com texto branco (avatares): igual nos dois temas, contraste ≥ 4,5:1. */
     --ava-marca-forte: var(--p-primary-600);
     /* Números e textos de situação; cada tema tem o tom que passa AA sobre o seu painel. */
-    --ava-perigo: var(--p-red-600);
+    --ava-perigo: var(--p-red-700); /* red-600 ficava em 4,41:1 sobre o Vermelho UFMA Suave (linha alterada) */
     --ava-aviso: var(--p-orange-700);
     --ava-sucesso: var(--p-green-700);
 }

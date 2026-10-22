@@ -5,7 +5,7 @@ import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
 import Select from 'primevue/select';
-import { hora, nota, plural, rolagem, tipoAvaliacao } from '@/formato';
+import { data, hora, nota, plural, rolagem, tipoAvaliacao } from '@/formato';
 
 // O AVA só envia as notas ao SIGAA. Publicação, consolidação e média ficam a cargo do SIGAA.
 const props = defineProps({
@@ -105,6 +105,11 @@ const erroDe = (matricula) => {
     return i >= 0 ? form.errors[`notas.${i}.nota`] ?? form.errors[`notas.${i}.matricula`] : null;
 };
 const registradaAgora = (m) => envio.value?.matriculas.includes(m) && rascunho[m] === noSigaa(m);
+// Professor e mediação lançam: a última gravação vale no SIGAA. Quem lançou e quando ajuda a não sobrescrever sem saber.
+const vigente = (m) => {
+    const n = avaliacao.value?.notas[m];
+    return n?.nota != null && n.lancada_por ? `no SIGAA: ${nota(n.nota)} · lançada por ${n.lancada_por}${n.lancada_em ? ` em ${data(n.lancada_em)}` : ''}` : null;
+};
 </script>
 
 <template>
@@ -145,7 +150,7 @@ const registradaAgora = (m) => envio.value?.matriculas.includes(m) && rascunho[m
                                 v-model="rascunho[a.matricula]"
                                 :input-id="`nota-${i}`"
                                 :aria-label="`Nota de ${a.nome}`"
-                                :aria-describedby="erroDe(a.matricula) ? `erro-nota-${i}` : registradaAgora(a.matricula) ? `ok-nota-${i}` : undefined"
+                                :pt="{ pcInputText: { root: { 'aria-describedby': erroDe(a.matricula) ? `erro-nota-${i}` : registradaAgora(a.matricula) ? `ok-nota-${i}` : vigente(a.matricula) ? `vig-nota-${i}` : undefined } } }"
                                 :min-fraction-digits="1"
                                 :max-fraction-digits="1"
                                 locale="pt-BR"
@@ -158,6 +163,7 @@ const registradaAgora = (m) => envio.value?.matriculas.includes(m) && rascunho[m
                             <span v-else class="numero font-semibold">{{ nota(noSigaa(a.matricula)) }}</span>
                             <span v-if="erroDe(a.matricula)" :id="`erro-nota-${i}`" class="mt-1 block text-xs text-[var(--ava-perigo)]">{{ erroDe(a.matricula) }}</span>
                             <span v-else-if="registradaAgora(a.matricula)" :id="`ok-nota-${i}`" class="mt-1 block text-xs text-[var(--ava-sucesso)]"><i class="pi pi-check text-[0.7rem]" aria-hidden="true" /> registrada agora</span>
+                            <span v-else-if="vigente(a.matricula)" :id="`vig-nota-${i}`" class="mt-1 block text-xs texto-3">{{ vigente(a.matricula) }}</span>
                         </td>
                     </tr>
                 </tbody>

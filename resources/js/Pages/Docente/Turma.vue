@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
+import Button from 'primevue/button';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
 import Select from 'primevue/select';
@@ -18,7 +19,8 @@ import LiberacaoTurma from '@/Components/LiberacaoTurma.vue';
 import FrequenciaTurma from '@/Components/FrequenciaTurma.vue';
 import RegraConclusao from '@/Components/RegraConclusao.vue';
 import Pessoa from '@/Components/Pessoa.vue';
-import { nivelTag, nota, plural, relativo, rolagem, tipoAvaliacao } from '@/formato';
+import MensagemGrupo from '@/Components/MensagemGrupo.vue';
+import { data, nivelTag, nota, plural, relativo, rolagem, tipoAvaliacao, tipoIcone } from '@/formato';
 
 const props = defineProps({
     turma: Object,
@@ -36,7 +38,11 @@ const props = defineProps({
     subgrupo: String, // subgrupo(s) do polo de que a mediação cuida (dividido no AVA)
     liberacao: Object,
     frequencia: Object, // só EaD: pesos da Nota Técnica e % por aluno
+    envios: Array, // resumo de envios por atividade, no escopo de quem vê
 });
+
+const mensagem = ref(false);
+const escopoRotulo = computed(() => [props.polo && `polo ${props.polo}`, props.subgrupo && `subgrupo ${props.subgrupo}`].filter(Boolean).join(' · '));
 
 // Mesma lógica da disciplina: situação dos alunos, o que acontece nas aulas, o que registrar e, por fim, a conversa interna.
 const secoes = computed(() => [
@@ -156,6 +162,9 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
         </TabList>
         <TabPanels class="!px-0 !bg-transparent">
             <TabPanel value="acompanhamento">
+                <div v-if="pode.mensagem" class="flex justify-end mb-3">
+                    <Button label="Mensagem aos alunos" icon="pi pi-send" size="small" outlined @click="mensagem = true" />
+                </div>
                 <!-- Desktop: tabela ordenável. -->
                 <div class="painel overflow-hidden hidden md:block">
                     <DataTable :value="alunosVisiveis" data-key="matricula" size="small" striped-rows sort-mode="single" scrollable>
@@ -218,6 +227,20 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
                     <b class="font-medium">Atenção</b>: frequência abaixo de {{ turma.oferta.atencao_frequencia }}%, {{ turma.oferta.atencao_atrasadas }} ou mais entregas atrasadas, ou alguma nota registrada abaixo de {{ nota(turma.media_aprovacao) }}.
                     </template>
                 </p>
+
+                <!-- Por atividade: quantos do seu grupo enviaram; a lista nominal fica na página da atividade. -->
+                <section v-if="envios.length" class="painel mt-5" aria-labelledby="envios-titulo">
+                    <h2 id="envios-titulo" class="font-semibold px-5 pt-5 pb-2">Envios por atividade</h2>
+                    <ul class="divisoria">
+                        <li v-for="e in envios" :key="e.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm">
+                            <i :class="tipoIcone[e.tipo]" class="texto-3" aria-hidden="true" />
+                            <Link :href="`/turmas/${turma.id}/atividades/${e.id}`" class="flex-1 min-w-[12rem] font-medium">{{ e.titulo }}</Link>
+                            <span class="text-xs texto-3">{{ e.encerrada ? 'encerrada' : 'até' }} {{ data(e.prazo) }}</span>
+                            <span class="numero min-w-[9rem]">{{ e.enviados }} de {{ e.participantes }} enviaram</span>
+                            <span class="text-xs min-w-[7rem]" :class="e.atrasados ? 'text-[var(--ava-perigo)]' : 'texto-3'">{{ e.atrasados ? `${e.atrasados} sem envio no prazo` : e.a_avaliar ? `${e.a_avaliar} a avaliar` : '' }}</span>
+                        </li>
+                    </ul>
+                </section>
             </TabPanel>
 
             <TabPanel value="notas">
@@ -270,6 +293,8 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
             </TabPanel>
         </TabPanels>
     </Tabs>
+
+    <MensagemGrupo v-if="pode.mensagem" v-model:visivel="mensagem" :turma-id="turma.id" :alunos="alunos" :envios="envios" :grupo="escopoRotulo" />
 </template>
 
 <style scoped>

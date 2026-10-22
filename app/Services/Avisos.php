@@ -16,7 +16,7 @@ class Avisos
 {
     public function __construct(private SigaaGateway $sigaa) {}
 
-    public function enviar(array $destinatarios, string $tipo, string $titulo, ?string $texto, ?string $url, ?string $turmaId = null, ?callable $chave = null): int
+    public function enviar(array $destinatarios, string $tipo, string $titulo, ?string $texto, ?string $url, ?string $turmaId = null, ?callable $chave = null, ?string $autor = null): int
     {
         $n = 0;
         foreach (array_unique($destinatarios) as $d) {
@@ -24,7 +24,7 @@ class Avisos
             if ($k && AvisoAva::where('chave', $k)->exists()) {
                 continue; // o mesmo aviso (ex.: prazo) não é mandado duas vezes
             }
-            AvisoAva::create(['destinatario' => $d, 'tipo' => $tipo, 'titulo' => Destaque::limpar($titulo), 'texto' => Destaque::limpar($texto), 'url' => $url, 'turma_id' => $turmaId, 'chave' => $k]);
+            AvisoAva::create(['destinatario' => $d, 'tipo' => $tipo, 'autor_login' => $autor, 'titulo' => Destaque::limpar($titulo), 'texto' => Destaque::limpar($texto), 'url' => $url, 'turma_id' => $turmaId, 'chave' => $k]);
             $this->email($d, $titulo, $texto, $url);
             $n++;
         }

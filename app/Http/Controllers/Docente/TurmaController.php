@@ -16,6 +16,7 @@ use App\Services\Liberacao;
 use App\Services\Ofertas;
 use App\Services\Participantes;
 use App\Sigaa\Contracts\SigaaGateway;
+use App\Sigaa\Destaque;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -28,6 +29,12 @@ class TurmaController extends Controller
     private const LANCA_NOTAS = ['regente', 'mediador'];
 
     private const REGISTRA_PRESENCA = ['regente', 'mediador'];
+
+    /** Quem manda mensagem em lote aos alunos do seu escopo. */
+    private const MANDA_MENSAGEM = ['regente', 'mediador'];
+
+    /** Atividades com envio (as aulas e encontros têm presença, não envio). */
+    private const COM_ENVIO = ['tarefa', 'questionario', 'forum'];
 
     public function show(SigaaGateway $sigaa, Acompanhamento $acomp, Participantes $participantes, Escopo $escopo, Liberacao $liberacao, Frequencia $frequencia, string $turmaId): Response
     {
@@ -63,7 +70,15 @@ class TurmaController extends Controller
                 // Liberação por regra: quem monta a disciplina decide.
                 'liberar' => $papel === 'regente',
                 'pesos_frequencia' => $papel === 'regente',
+                'mensagem' => in_array($papel, self::MANDA_MENSAGEM, true),
             ],
+            // Resumo de envios por atividade, no escopo de quem vê (sem lista de nomes: ela fica na página da atividade).
+            'envios' => array_values(array_map(function ($a) use ($turmaId, $doPolo) {
+                $r = $this->resumoEnvios($turmaId, $a, $doPolo);
+
+                return ['id' => $a['id'], 'titulo' => $a['titulo'], 'tipo' => $a['tipo'], 'prazo' => $a['prazo'], 'topico_id' => $a['topico_id']]
+                    + array_diff_key($r, ['alunos' => 1]) + ['sem_envio' => array_column(array_filter($r['alunos'], fn ($x) => in_array($x['situacao'], ['sem_envio', 'atrasado'], true)), 'matricula')];
+            }, array_filter($atividades, fn ($a) => in_array($a['tipo'], self::COM_ENVIO, true)))),
             'alunos' => $alunos,
             'duvidas' => $acomp->duvidasSemResposta($turmaId, $visiveis),
             'frequencia' => $ead ? [
@@ -225,6 +240,100 @@ class TurmaController extends Controller
         $sigaa->registrarFrequenciaPercentual($turmaId, $percentuais, $this->usuario());
 
         return back()->with('sucesso', 'Frequência de '.count($percentuais).' alunos registrada no SIGAA.');
+    }
+
+    /** Resumo de envios de uma tarefa, questionário ou fórum (F12), no escopo de quem vê. */
+    public function atividade(SigaaGateway $sigaa, Escopo $escopo, string $turmaId, string $atividadeId): Response
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        abort_if($this->usuario()['perfil'] === 'discente', 403);
+        $vinculo = $this->vinculo($turma);
+
+        $atividade = collect($sigaa->atividades($turmaId))->firstWhere('id', $atividadeId);
+        abort_unless($atividade && in_array($atividade['tipo'], self::COM_ENVIO, true), 404);
+
+        $visiveis = array_column(Escopo::filtrar($sigaa->participantes($turmaId), $escopo->alunosDaEquipe($turma, $vinculo)), 'matricula');
+
+        return Inertia::render('Docente/Atividade', [
+            'turma' => $turma,
+            'atividade' => $atividade + ['conclusao' => 'Para concluir: '.app(Conclusao::class)->texto(app(Conclusao::class)->regra($turmaId, $atividade))],
+            'resumo' => $this->resumoEnvios($turmaId, $atividade, $visiveis),
+            'polo' => $vinculo['polo'] ?? null,
+            'subgrupo' => $escopo->nomesDosSubgrupos($turmaId, $vinculo['login']),
+            'pode' => ['mensagem' => in_array($vinculo['papel'], self::MANDA_MENSAGEM, true)],
+            'unidade' => collect($sigaa->topicos($turmaId))->firstWhere('id', $atividade['topico_id']),
+        ]);
+    }
+
+    /**
+     * Mensagem em lote aos alunos do escopo (F03): o grupo todo, quem está em Atenção ou Risco, ou quem não enviou
+     * uma atividade. Vira aviso no sininho (e e-mail, quando houver). Os destinatários são calculados aqui, nunca
+     * vindos da tela.
+     */
+    public function mensagemAoGrupo(Request $request, SigaaGateway $sigaa, Acompanhamento $acomp, Escopo $escopo, Avisos $avisos, string $turmaId)
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        $vinculo = $this->vinculo($turma);
+        abort_unless(in_array($vinculo['papel'], self::MANDA_MENSAGEM, true), 403, 'Seu papel nesta turma não manda mensagens aos alunos.');
+
+        $atividades = collect($sigaa->atividades($turmaId))->whereIn('tipo', self::COM_ENVIO);
+        $dados = $request->validate([
+            'destinatarios' => ['required', Rule::in(['todos', 'atencao', 'sem_envio'])],
+            'atividade_id' => ['nullable', 'required_if:destinatarios,sem_envio', Rule::in($atividades->pluck('id')->all())],
+            'texto' => ['required', 'string', 'min:3', 'max:2000'],
+        ], [
+            'texto.required' => 'Escreva a mensagem.',
+            'texto.min' => 'A mensagem está curta demais.',
+            'atividade_id.required_if' => 'Escolha a atividade.',
+        ]);
+
+        $visiveis = array_column(Escopo::filtrar($sigaa->participantes($turmaId), $escopo->alunosDaEquipe($turma, $vinculo)), 'matricula');
+        $para = match ($dados['destinatarios']) {
+            'atencao' => array_column(array_filter(Escopo::filtrar($acomp->painelTurma($turma), $visiveis), fn ($a) => $a['nivel'] !== 'em_dia'), 'matricula'),
+            'sem_envio' => array_column(array_filter($this->resumoEnvios($turmaId, $atividades->firstWhere('id', $dados['atividade_id']), $visiveis)['alunos'], fn ($a) => in_array($a['situacao'], ['sem_envio', 'atrasado'], true)), 'matricula'),
+            default => $visiveis,
+        };
+        if (! $para) {
+            return back()->withErrors(['destinatarios' => 'Ninguém se encaixa nesse grupo agora. Nada foi enviado.']);
+        }
+
+        $nome = Destaque::limpar($this->usuario()['nome']);
+        $n = $avisos->enviar(array_map(fn ($m) => 'm:'.$m, $para), 'mensagem', "Mensagem de {$nome} · ".Destaque::limpar($turma['codigo']), $dados['texto'], "/disciplinas/{$turmaId}", $turmaId, null, $this->usuario()['login']);
+
+        return back()->with('sucesso', 'Mensagem enviada a '.$n.($n === 1 ? ' aluno' : ' alunos').'. Ela aparece no sininho de cada um.');
+    }
+
+    /**
+     * Números e lista de uma atividade no escopo: enviados, a avaliar (enviado e sem nota), atrasados (sem envio e
+     * prazo vencido), sem envio (ainda no prazo). A nota é a que está no SIGAA para a atividade.
+     */
+    private function resumoEnvios(string $turmaId, array $atividade, array $matriculas): array
+    {
+        $envios = app(Conclusao::class)->enviosDe($turmaId, $atividade['id']);
+        $vencida = \Illuminate\Support\Carbon::parse($atividade['prazo'])->isPast();
+        $nomes = collect(app(SigaaGateway::class)->participantes($turmaId))->keyBy('matricula');
+
+        $alunos = collect($matriculas)->map(function ($m) use ($envios, $vencida, $nomes, $atividade) {
+            $e = $envios[$m] ?? null;
+            $situacao = match (true) {
+                $e && $e['nota'] !== null => 'avaliado',
+                $e !== null => $atividade['tipo'] === 'forum' ? 'enviado' : 'a_avaliar',
+                $vencida => 'atrasado',
+                default => 'sem_envio',
+            };
+
+            return ['matricula' => $m, 'nome' => $nomes[$m]['nome'] ?? $m, 'polo' => $nomes[$m]['polo'] ?? null, 'situacao' => $situacao,
+                'enviado_em' => $e['enviado_em'] ?? null, 'nota' => $e['nota'] ?? null];
+        })->sortBy(fn ($a) => [['atrasado' => 0, 'a_avaliar' => 1, 'sem_envio' => 2, 'enviado' => 3, 'avaliado' => 4][$a['situacao']], Destaque::limpar($a['nome'])])->values();
+
+        return [
+            'participantes' => $alunos->count(),
+            'enviados' => $alunos->whereNotNull('enviado_em')->count(),
+            'a_avaliar' => $alunos->where('situacao', 'a_avaliar')->count(),
+            'atrasados' => $alunos->where('situacao', 'atrasado')->count(),
+            'encerrada' => $vencida,
+            'alunos' => $alunos->all(),
+        ];
     }
 
     /** Regras de conclusão por atividade. Igual ao padrão do tipo, a linha é apagada. Só o professor. */

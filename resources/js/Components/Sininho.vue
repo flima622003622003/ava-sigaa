@@ -11,7 +11,7 @@ const avisos = computed(() => page.props.sininho ?? { nao_lidos: 0, itens: [] })
 const id = useId();
 const painel = ref(null);
 const aberto = ref(false);
-const icone = { duvida_respondida: 'pi pi-reply', nova_duvida: 'pi pi-comments', nota_lancada: 'pi pi-pencil', prazo: 'pi pi-clock' };
+const icone = { duvida_respondida: 'pi pi-reply', nova_duvida: 'pi pi-comments', nota_lancada: 'pi pi-pencil', prazo: 'pi pi-clock', mensagem: 'pi pi-envelope', forum_resposta: 'pi pi-reply' };
 const marcarTodos = () => router.post('/avisos/lidos', {}, { preserveScroll: true, preserveState: true });
 const rotulo = computed(() => (avisos.value.nao_lidos ? `Avisos: ${avisos.value.nao_lidos} ${avisos.value.nao_lidos === 1 ? 'não lido' : 'não lidos'}` : 'Avisos'));
 </script>

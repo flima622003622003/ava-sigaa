@@ -145,7 +145,7 @@ O sistema tem um único acento institucional sobre neutros frios: ardósia no cl
 ### Cores de situação
 Vêm da semântica do PrimeVue: verde para sucesso, laranja para aviso, vermelho para perigo, cinza para secundário, azul para informação. São usadas só em etiquetas e números de situação: Em dia, Atenção, Risco, Pendente, Atrasada, Enviado, Agendado.
 
-Texto e números críticos fora das etiquetas (alunos em risco, entregas atrasadas, dúvida fora do prazo) usam os tokens `--ava-perigo`, `--ava-aviso` e `--ava-sucesso`. Eles valem vermelho 600, laranja 700 e verde 700 no claro, e os tons 400 no escuro, para passar AA nos dois temas.
+Texto e números críticos fora das etiquetas (alunos em risco, entregas atrasadas, dúvida fora do prazo) usam os tokens `--ava-perigo`, `--ava-aviso` e `--ava-sucesso`. Eles valem vermelho 700, laranja 700 e verde 700 no claro (o vermelho 600 ficava em 4,41:1 sobre o Vermelho UFMA Suave), e os tons 400 no escuro, para passar AA nos dois temas.
 
 Avatares com iniciais brancas usam `--ava-marca-forte` (o Vermelho UFMA 600 nos dois temas), nunca o vermelho noturno, que não dá contraste com branco.
 

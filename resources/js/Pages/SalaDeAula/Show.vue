@@ -124,7 +124,10 @@ const urgente = computed(() => {
                     <p v-else-if="aberta.conclusao" class="text-sm">
                         <i class="pi pi-flag texto-3 mr-1" aria-hidden="true" />{{ aberta.conclusao }}<span v-if="!equipe && aberta.progresso" class="texto-3"> ({{ aberta.progresso }})</span>
                     </p>
-                    <BotaoLink v-if="equipe && aberta.tipo === 'forum'" :href="forumDe(aberta)" label="Acompanhar o fórum" icon="pi pi-comments" size="small" outlined />
+                    <div v-if="equipe" class="flex flex-wrap gap-2">
+                        <BotaoLink v-if="aberta.tipo === 'forum'" :href="forumDe(aberta)" label="Acompanhar o fórum" icon="pi pi-comments" size="small" outlined />
+                        <BotaoLink v-if="aberta.tipo !== 'encontro'" :href="`/turmas/${turma.id}/atividades/${aberta.id}`" label="Ver envios" icon="pi pi-list" size="small" severity="secondary" outlined />
+                    </div>
                     <div v-if="!equipe && !aberta.bloqueio" class="flex flex-wrap gap-2">
                         <template v-if="aberta.tipo === 'encontro'">
                             <BotaoLink v-if="aberta.gravacao" :href="aberta.gravacao" externo label="Gravação" icon="pi pi-video" size="small" outlined />
