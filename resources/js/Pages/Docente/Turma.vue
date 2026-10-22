@@ -16,6 +16,7 @@ import EncontrosTurma from '@/Components/EncontrosTurma.vue';
 import LancarNotas from '@/Components/LancarNotas.vue';
 import LiberacaoTurma from '@/Components/LiberacaoTurma.vue';
 import FrequenciaTurma from '@/Components/FrequenciaTurma.vue';
+import RegraConclusao from '@/Components/RegraConclusao.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 import { nivelTag, nota, plural, relativo, rolagem, tipoAvaliacao } from '@/formato';
 
@@ -258,7 +259,10 @@ const colunasLg = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3
             </TabPanel>
 
             <TabPanel value="liberacao">
-                <LiberacaoTurma :turma-id="turma.id" :liberacao="liberacao" :avaliacoes="avaliacoes" :pode-editar="pode.liberar" />
+                <div class="space-y-5">
+                    <LiberacaoTurma :turma-id="turma.id" :liberacao="liberacao" :avaliacoes="avaliacoes" :pode-editar="pode.liberar" />
+                    <RegraConclusao :turma-id="turma.id" :conclusao="liberacao.conclusao" :topicos="liberacao.topicos" :pode-editar="pode.liberar" />
+                </div>
             </TabPanel>
 
             <TabPanel value="equipe">

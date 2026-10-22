@@ -50,7 +50,7 @@ const pct = (n) => (n === null || n === undefined ? '–' : `${String(n).replace
     <div class="space-y-5">
         <p class="text-sm texto-2 max-w-prose">
             Na EaD a frequência vem da conclusão das atividades (Nota Técnica 6/2025): cada atividade tem um tipo e um peso, e o percentual do aluno é a soma do que ele concluiu
-            (entrega registrada, ou presença na aula on-line ou no encontro). Meta: 50% síncronas e 50% assíncronas.
+            (pela regra de conclusão de cada atividade, na aba Liberação). Meta: 50% síncronas e 50% assíncronas.
         </p>
 
         <section class="painel p-5 space-y-4" aria-labelledby="pesos-titulo">

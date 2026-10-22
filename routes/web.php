@@ -35,6 +35,7 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->name('docente.presenca');
     Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->name('docente.equipe');
     Route::post('/turmas/{turma}/restricoes', [TurmaController::class, 'salvarRestricao'])->name('docente.restricoes');
+    Route::post('/turmas/{turma}/conclusao', [TurmaController::class, 'salvarConclusao'])->name('docente.conclusao');
     Route::post('/turmas/{turma}/frequencia/pesos', [TurmaController::class, 'salvarPesos'])->name('docente.pesos');
     Route::post('/turmas/{turma}/frequencia/enviar', [TurmaController::class, 'enviarFrequencia'])->name('docente.frequencia');
     Route::delete('/turmas/{turma}/restricoes/{restricao}', [TurmaController::class, 'removerRestricao']);

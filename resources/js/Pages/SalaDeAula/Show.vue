@@ -5,8 +5,9 @@ import Button from 'primevue/button';
 import ProgressBar from 'primevue/progressbar';
 import Tag from 'primevue/tag';
 import Forum from '@/Components/Forum.vue';
-import { data, hora, modalidadeRotulo, situacaoTag, statusTopicoTag, tipoIcone } from '@/formato';
+import { data, hora, modalidadeRotulo, situacaoTag, statusTopicoTag, tipoIcone, tipoRotulo } from '@/formato';
 import BotaoLink from '@/Components/BotaoLink.vue';
+import NavegacaoItens from '@/Components/NavegacaoItens.vue';
 
 const props = defineProps({
     turma: Object,
@@ -16,6 +17,9 @@ const props = defineProps({
     anterior: String,
     proximo: String,
     total_topicos: Number,
+    item_anterior: Object,
+    item_proximo: Object,
+    proxima_unidade: Object,
     forum: Array,
     papel: String,
     equipe: Boolean,
@@ -40,10 +44,10 @@ const video = computed(() => {
     return { tipo: 'externo', url };
 });
 
-// Navegação item a item: no celular o roteiro fica no fim da página, então o próximo conteúdo vem logo abaixo do player.
-const conteudos = computed(() => props.itens.filter((i) => i.tipo !== 'atividade'));
-const posicaoAtual = computed(() => conteudos.value.findIndex((i) => i.id === props.atual?.id));
-const proximoItem = computed(() => conteudos.value[posicaoAtual.value + 1] ?? null);
+const aberta = computed(() => (props.atual?.tipo === 'atividade' ? props.atual.atividade : null));
+// Concluída pela regra da atividade (padrão do tipo ou a do professor); sem regra cumprida, a situação do SIGAA.
+const etiqueta = (a) => (a.concluida ? { rotulo: 'Concluída', severidade: 'success' } : situacaoTag[a.situacao]);
+const acaoSigaa = { forum: 'Participar no SIGAA', questionario: 'Responder no SIGAA' };
 const interpretes = computed(() => (props.turma.docentes ?? []).filter((d) => d.papel === 'interprete'));
 
 // Um só botão cheio na área: a pendência mais urgente (atrasada; senão a que vence antes).
@@ -102,6 +106,30 @@ const urgente = computed(() => {
                         </div>
                     </div>
                 </template>
+                <section v-else-if="aberta" class="painel p-5 space-y-3" aria-label="Atividade aberta">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <i :class="tipoIcone[aberta.tipo]" class="texto-3" aria-hidden="true" />
+                        <span class="text-xs texto-3">{{ tipoRotulo[aberta.tipo] }} · {{ modalidadeRotulo[aberta.modalidade] }}</span>
+                        <Tag v-if="!equipe && aberta.bloqueio" value="Bloqueada" severity="secondary" icon="pi pi-lock" />
+                        <Tag v-else-if="!equipe" :value="etiqueta(aberta).rotulo" :severity="etiqueta(aberta).severidade" />
+                    </div>
+                    <p class="text-sm texto-2">
+                        {{ aberta.tipo === 'encontro' ? `${data(aberta.prazo)} às ${hora(aberta.prazo)}` : `Prazo: ${data(aberta.prazo)}, ${hora(aberta.prazo)}` }}
+                        · {{ aberta.avaliacao ?? 'não vale nota' }}
+                    </p>
+                    <p v-if="aberta.descricao" class="max-w-prose">{{ aberta.descricao }}</p>
+                    <p v-if="!equipe && aberta.bloqueio" class="text-sm texto-2"><i class="pi pi-lock text-[0.7rem] mr-1" aria-hidden="true" />{{ aberta.bloqueio }}.</p>
+                    <p v-else-if="aberta.conclusao" class="text-sm">
+                        <i class="pi pi-flag texto-3 mr-1" aria-hidden="true" />{{ aberta.conclusao }}<span v-if="!equipe && aberta.progresso" class="texto-3"> ({{ aberta.progresso }})</span>
+                    </p>
+                    <div v-if="!equipe && !aberta.bloqueio" class="flex flex-wrap gap-2">
+                        <template v-if="aberta.tipo === 'encontro'">
+                            <BotaoLink v-if="aberta.gravacao" :href="aberta.gravacao" externo label="Gravação" icon="pi pi-video" size="small" outlined />
+                            <BotaoLink v-else-if="aberta.link && aberta.situacao === 'agendada'" :href="aberta.link" externo label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" />
+                        </template>
+                        <BotaoLink v-else-if="!aberta.concluida && ['pendente', 'atrasada', 'entregue'].includes(aberta.situacao)" :href="turma.url_sigaa" externo :label="acaoSigaa[aberta.tipo] ?? 'Enviar no SIGAA'" icon="pi pi-external-link" icon-pos="right" size="small" />
+                    </div>
+                </section>
                 <div v-else class="painel p-6 flex items-center gap-4">
                     <i :class="tipoIcone[atual.tipo]" class="text-2xl texto-3" aria-hidden="true" />
                     <div class="flex-1"><div class="font-semibold">{{ atual.titulo }}</div><div class="text-xs texto-3">{{ atual.formato }}</div></div>
@@ -113,10 +141,7 @@ const urgente = computed(() => {
                     <BotaoLink v-if="atual.arquivo" :href="turma.url_sigaa" externo :label="atual.arquivo" icon="pi pi-download" size="small" severity="secondary" outlined />
                     <BotaoLink v-if="atual.url && video.tipo !== 'externo'" :href="atual.url" externo label="Abrir em nova janela" icon="pi pi-external-link" size="small" severity="secondary" text />
                 </div>
-                <p v-if="proximoItem" class="lg:hidden text-sm">
-                    <span class="texto-3">Item {{ posicaoAtual + 1 }} de {{ conteudos.length }} · </span>
-                    <Link :href="`${base}?item=${proximoItem.id}`" class="font-medium">Próximo: {{ proximoItem.titulo }}<span class="sr-only"> ({{ proximoItem.duracao ?? proximoItem.formato }})</span></Link>
-                </p>
+                <NavegacaoItens :base="base" :anterior="item_anterior" :proximo="item_proximo" :proxima-unidade="proxima_unidade" :turma-id="turma.id" />
                 <div v-if="transcricaoAberta" id="transcricao" class="painel p-5 max-h-72 overflow-y-auto texto-2 space-y-3 max-w-prose">
                     <p>[00:00] Olá, pessoal. Nesta aula vamos ver o que é um processo de desenvolvimento de software e por que ele importa.</p>
                     <p>[01:12] Todo processo tem quatro atividades básicas: especificação, projeto e implementação, validação e evolução.</p>
@@ -141,22 +166,23 @@ const urgente = computed(() => {
                     <li v-for="i in atividades" :id="`atividade-${i.id}`" :key="i.id" class="flex flex-wrap items-center gap-3 py-3 scroll-mt-20">
                         <i :class="tipoIcone[i.atividade.tipo]" class="texto-3" aria-hidden="true" />
                         <div class="min-w-0 flex-1 basis-[13rem]">
-                            <div class="font-medium">{{ i.atividade.titulo }}</div>
+                            <Link :href="`${base}?item=${i.id}`" class="font-medium">{{ i.atividade.titulo }}</Link>
                             <div class="text-xs texto-3">
                                 {{ i.atividade.tipo === 'encontro' ? `${data(i.atividade.prazo)} às ${hora(i.atividade.prazo)}` : `até ${data(i.atividade.prazo)}, ${hora(i.atividade.prazo)}` }}
                                 · {{ i.atividade.avaliacao ?? i.atividade.descricao ?? 'não vale nota' }}
                             </div>
+                            <div v-if="!equipe && i.atividade.conclusao && !i.atividade.concluida && !i.atividade.bloqueio" class="text-xs texto-2">{{ i.atividade.conclusao }}<template v-if="i.atividade.progresso"> ({{ i.atividade.progresso }})</template></div>
                         </div>
                         <Tag :value="modalidadeRotulo[i.atividade.modalidade]" severity="secondary" />
                         <Tag v-if="!equipe && i.atividade.bloqueio" value="Bloqueada" severity="secondary" icon="pi pi-lock" />
-                        <Tag v-else-if="!equipe" :value="situacaoTag[i.atividade.situacao].rotulo" :severity="situacaoTag[i.atividade.situacao].severidade" />
+                        <Tag v-else-if="!equipe" :value="etiqueta(i.atividade).rotulo" :severity="etiqueta(i.atividade).severidade" />
                         <template v-if="i.atividade.tipo === 'encontro'">
                             <Tag v-if="!equipe && i.atividade.presenca !== null" :value="i.atividade.presenca ? 'Presente' : 'Falta'" :severity="i.atividade.presenca ? 'success' : 'danger'" />
                             <BotaoLink v-if="i.atividade.gravacao" :href="i.atividade.gravacao" externo label="Gravação" :aria-label="`Gravação de ${i.atividade.titulo} (abre em nova aba)`" icon="pi pi-video" size="small" outlined />
                             <BotaoLink v-else-if="i.atividade.link && i.atividade.situacao === 'agendada'" :href="i.atividade.link" externo label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" :outlined="urgente !== i.id" />
                         </template>
                         <p v-else-if="!equipe && i.atividade.bloqueio" class="basis-full text-xs texto-2 pl-7"><i class="pi pi-lock text-[0.7rem] mr-1" aria-hidden="true" />{{ i.atividade.bloqueio }}.</p>
-                        <template v-else-if="!equipe && ['pendente', 'atrasada'].includes(i.atividade.situacao)">
+                        <template v-else-if="!equipe && !i.atividade.concluida && ['pendente', 'atrasada'].includes(i.atividade.situacao)">
                             <!-- O fórum avaliativo é um fórum da Turma Virtual, não o fórum de dúvidas desta página. -->
                             <BotaoLink
                                 :href="turma.url_sigaa"
@@ -178,31 +204,30 @@ const urgente = computed(() => {
         <aside class="painel p-3 lg:sticky lg:top-6" aria-labelledby="roteiro">
             <div class="flex items-baseline justify-between px-2 pt-1">
                 <h2 id="roteiro" class="font-semibold">Roteiro da unidade</h2>
-                <span v-if="!equipe" class="text-xs texto-3 numero">{{ topico.entregues }} de {{ topico.total }} entregas</span>
+                <span v-if="!equipe" class="text-xs texto-3 numero">{{ topico.entregues }} de {{ topico.total }} concluídas</span>
             </div>
             <template v-if="!equipe">
-                <ProgressBar :value="topico.total ? Math.round(100 * topico.entregues / topico.total) : 0" :show-value="false" class="!h-1.5 mx-2 my-3" aria-label="Entregas da unidade" />
+                <ProgressBar :value="topico.total ? Math.round(100 * topico.entregues / topico.total) : 0" :show-value="false" class="!h-1.5 mx-2 my-3" aria-label="Atividades concluídas na unidade" />
                 <Tag :value="statusTopicoTag[topico.status].rotulo" :severity="statusTopicoTag[topico.status].severidade" class="mx-2 mb-2" />
             </template>
             <div v-else class="h-2" />
             <ol class="space-y-0.5">
                 <li v-for="(i, n) in itens" :key="i.id">
-                    <component
-                        :is="i.tipo === 'atividade' ? 'a' : Link"
-                        :href="i.tipo === 'atividade' ? `#atividade-${i.id}` : `${base}?item=${i.id}`"
+                    <Link
+                        :href="`${base}?item=${i.id}`"
                         class="passo"
                         :class="{ atual: atual?.id === i.id }"
                         :aria-current="atual?.id === i.id ? 'step' : undefined"
                     >
-                        <i :class="i.tipo === 'atividade' ? (i.atividade?.situacao === 'entregue' ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : i.atividade?.situacao === 'nao_aberta' ? 'pi pi-lock texto-3' : tipoIcone[i.atividade?.tipo]) : tipoIcone[i.tipo]" class="mt-0.5" aria-hidden="true" />
+                        <i :class="i.tipo === 'atividade' ? (!equipe && i.atividade?.concluida ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : i.atividade?.situacao === 'nao_aberta' ? 'pi pi-lock texto-3' : tipoIcone[i.atividade?.tipo]) : tipoIcone[i.tipo]" class="mt-0.5" aria-hidden="true" />
                         <span class="min-w-0">
                             <span class="block font-medium leading-snug">{{ n + 1 }}. {{ i.titulo }}</span>
                             <span class="block text-xs texto-3">
-                                <template v-if="i.tipo === 'atividade' && i.atividade">Atividade<template v-if="!equipe"> · {{ situacaoTag[i.atividade.situacao].rotulo.toLowerCase() }}</template></template>
-                                <template v-else>{{ i.tipo === 'video' ? 'Vídeo' : 'Material' }} · {{ i.duracao ?? i.formato }}<template v-if="atual?.id === i.id"> · você está aqui</template></template>
+                                <template v-if="i.tipo === 'atividade' && i.atividade">{{ tipoRotulo[i.atividade.tipo] }}<template v-if="!equipe"> · {{ i.atividade.bloqueio ? 'bloqueada' : etiqueta(i.atividade).rotulo.toLowerCase() }}</template></template>
+                                <template v-else>{{ tipoRotulo[i.tipo] }} · {{ i.duracao ?? i.formato }}</template><template v-if="atual?.id === i.id"> · você está aqui</template>
                             </span>
                         </span>
-                    </component>
+                    </Link>
                 </li>
             </ol>
         </aside>

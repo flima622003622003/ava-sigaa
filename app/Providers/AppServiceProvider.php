@@ -32,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         // Uma leitura da configuração de cada curso por requisição.
         $this->app->scoped(Ofertas::class);
         $this->app->scoped(Turmas::class);
+        $this->app->scoped(\App\Services\Conclusao::class);
     }
 
     /**

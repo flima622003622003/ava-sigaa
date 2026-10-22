@@ -7,7 +7,7 @@ use App\Sigaa\Contracts\SigaaGateway;
 
 /**
  * Liberação de unidades e atividades por regra (o SIGAA só tem data de liberação no questionário).
- * Regras: concluir uma atividade (entrega registrada, ou presença numa aula on-line/encontro)
+ * Regras: concluir uma atividade (pela regra de conclusão dela, ver Conclusao)
  * ou tirar nota mínima numa avaliação. O AVA esconde o conteúdo e o botão; a atividade no SIGAA
  * continua acessível por lá, porque o AVA não controla o SIGAA.
  */
@@ -54,7 +54,7 @@ class Liberacao
             return true; // atividade removida no SIGAA: a regra não trava ninguém
         }
 
-        return $atividade['tipo'] === 'encontro' ? (bool) $atividade['presenca'] : $atividade['situacao'] === 'entregue';
+        return $atividade['concluida']; // regra de conclusão da atividade (Conclusao)
     }
 
     private function texto(Restricao $r, $atividades, $avaliacoes): string

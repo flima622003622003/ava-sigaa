@@ -21,6 +21,20 @@ class MockSigaaGateway implements SigaaGateway
 
     private array $dados;
 
+    /** Textos fictícios das postagens de exemplo do fórum avaliativo. */
+    private const CONTRIBUICOES = [
+        'organizei as ideias principais da unidade em três pontos e deixei um exemplo de cada.',
+        'relacionei o texto da unidade com uma situação que vivi no trabalho.',
+        'trouxe um resumo da leitura e uma pergunta para a turma pensar.',
+        'comparei os dois conceitos da unidade e mostrei onde eles se separam.',
+    ];
+
+    private const RESPOSTAS = [
+        'Gostei do seu exemplo. Eu acrescentaria a parte da leitura sobre prazos.',
+        'Concordo em parte: no meu polo a realidade é um pouco diferente.',
+        'Boa síntese. Você pode explicar melhor o segundo ponto?',
+    ];
+
     public function __construct()
     {
         $this->dados = DadosExemplo::montar(Carbon::today());
@@ -104,9 +118,14 @@ class MockSigaaGateway implements SigaaGateway
         $lancadas = $this->escritas()['notas'][$turmaId] ?? [];
 
         return collect($this->dados['avaliacoes'][$turmaId] ?? [])
-            ->map(function ($av) use ($matricula, $lancadas) {
+            ->map(function ($av) use ($matricula, $lancadas, $turmaId) {
                 $av += ['tipo' => 'regular'];
-                $notas = array_replace($av['notas'], $lancadas[$av['id']] ?? []);
+                // Notas do exemplo vêm como lançadas pelo professor regente no dia da avaliação.
+                $regente = collect($this->dados['turmas'][$turmaId]['docentes'] ?? [])->firstWhere('papel', 'regente')['nome'] ?? null;
+                $notas = array_replace(
+                    array_map(fn ($n) => $n + ['lancada_por' => $regente, 'lancada_em' => Carbon::parse($av['data'])->toIso8601String()], $av['notas']),
+                    $lancadas[$av['id']] ?? [],
+                );
                 $av['resultado'] = $matricula ? ($notas[$matricula] ?? null) : null;
                 $av['notas'] = $matricula ? null : $notas;
 
@@ -165,6 +184,85 @@ class MockSigaaGateway implements SigaaGateway
             ->all();
     }
 
+    public function forumDaAtividade(string $turmaId, string $atividadeId): array
+    {
+        $atividade = collect($this->dados['atividades'])->where('turma_id', $turmaId)->firstWhere('id', $atividadeId);
+        if (! $atividade || $atividade['tipo'] !== 'forum') {
+            return [];
+        }
+
+        // Exemplo: o professor abre o fórum; quem tem entrega registrada postou e respondeu a um colega do mesmo polo
+        // (o primeiro do polo responde ao seguinte; quem está sozinho responde à abertura).
+        $alunos = $this->dados['alunos'];
+        $regente = collect($this->dados['turmas'][$turmaId]['docentes'] ?? [])->firstWhere('papel', 'regente');
+        $abertura = "fa-{$atividadeId}-abertura";
+        $semente = [['id' => $abertura, 'resposta_a' => null, 'autor' => $regente['nome'] ?? 'Professor', 'papel' => 'regente', 'matricula' => null,
+            'texto' => 'Abertura: deixe sua contribuição em uma postagem e comente a de pelo menos um colega.', 'publicado_em' => Carbon::parse($atividade['prazo'])->subDays(10)->toIso8601String()]];
+        $porGrupo = [];
+        foreach ($atividade['entregas'] as $m => $quando) {
+            if (isset($alunos[$m])) {
+                $porGrupo[$alunos[$m]['polo'] ?? '-'][] = [(string) $m, $quando];
+            }
+        }
+        foreach ($porGrupo as $membros) {
+            foreach ($membros as $i => [$m, $quando]) {
+                $id = "fa-{$atividadeId}-{$m}";
+                $alvo = count($membros) === 1 ? $abertura : "fa-{$atividadeId}-".($membros[$i - 1][0] ?? $membros[1][0]);
+                $semente[] = ['id' => $id, 'resposta_a' => null, 'autor' => $alunos[$m]['nome'], 'papel' => 'discente', 'matricula' => $m,
+                    'texto' => 'Minha contribuição: '.self::CONTRIBUICOES[crc32($id) % count(self::CONTRIBUICOES)], 'publicado_em' => $quando];
+                $semente[] = ['id' => "{$id}-r", 'resposta_a' => $alvo, 'autor' => $alunos[$m]['nome'], 'papel' => 'discente', 'matricula' => $m,
+                    'texto' => self::RESPOSTAS[crc32($id) % count(self::RESPOSTAS)], 'publicado_em' => Carbon::parse($quando)->addMinutes(20)->toIso8601String()];
+            }
+        }
+
+        return collect($semente)
+            ->concat(collect($this->escritas()['forum_atividade'])->where('turma_id', $turmaId)->where('atividade_id', $atividadeId))
+            ->sortBy('publicado_em')
+            ->values()
+            ->all();
+    }
+
+    public function envios(string $turmaId, string $atividadeId): array
+    {
+        $atividade = collect($this->dados['atividades'])->where('turma_id', $turmaId)->firstWhere('id', $atividadeId);
+        if (! $atividade) {
+            return [];
+        }
+
+        // Exemplo: tarefa e questionário com prazo vencido já foram corrigidos no SIGAA.
+        $corrigida = $atividade['tipo'] !== 'forum' && Carbon::parse($atividade['prazo'])->isPast();
+
+        return collect($atividade['entregas'])->mapWithKeys(fn ($quando, $m) => [(string) $m => [
+            'enviado_em' => $quando,
+            'nota' => $corrigida ? 6 + (crc32($atividadeId.$m) % 41) / 10 : null,
+            'avaliado_em' => $corrigida ? Carbon::parse($atividade['prazo'])->addDays(2)->min(now())->toIso8601String() : null,
+        ]])->all();
+    }
+
+    public function responderForumDaAtividade(string $turmaId, string $atividadeId, array $autor, string $texto, ?string $respostaA = null): array
+    {
+        $post = [
+            'id' => 'pa-'.Str::lower(Str::random(8)),
+            'turma_id' => $turmaId,
+            'atividade_id' => $atividadeId,
+            'resposta_a' => $respostaA,
+            'autor' => $autor['nome'],
+            'papel' => $autor['papel'],
+            'papel_rotulo' => $autor['papel_rotulo'] ?? null,
+            'matricula' => $autor['matricula'] ?? null,
+            'texto' => $texto,
+            'publicado_em' => now()->toIso8601String(),
+        ];
+
+        $this->gravar(function (array $e) use ($post) {
+            $e['forum_atividade'][] = $post;
+
+            return $e;
+        });
+
+        return $post;
+    }
+
     public function responderForum(string $turmaId, string $topicoId, array $autor, string $texto, ?string $respostaA = null): array
     {
         $post = [
@@ -191,8 +289,8 @@ class MockSigaaGateway implements SigaaGateway
 
     public function lancarNota(string $turmaId, string $avaliacaoId, string $matricula, float $nota, ?string $comentario, array $docente): void
     {
-        $this->gravar(function (array $e) use ($turmaId, $avaliacaoId, $matricula, $nota, $comentario) {
-            $e['notas'][$turmaId][$avaliacaoId][$matricula] = ['nota' => $nota, 'comentario' => $comentario];
+        $this->gravar(function (array $e) use ($turmaId, $avaliacaoId, $matricula, $nota, $comentario, $docente) {
+            $e['notas'][$turmaId][$avaliacaoId][$matricula] = ['nota' => $nota, 'comentario' => $comentario, 'lancada_por' => $docente['nome'] ?? null, 'lancada_em' => now()->toIso8601String()];
 
             return $e;
         });
@@ -225,7 +323,7 @@ class MockSigaaGateway implements SigaaGateway
 
     private function escritas(): array
     {
-        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'notas' => [], 'presencas' => [], 'frequencia_pct' => []];
+        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'forum_atividade' => [], 'notas' => [], 'presencas' => [], 'frequencia_pct' => []];
     }
 
     private function gravar(callable $alterar): void

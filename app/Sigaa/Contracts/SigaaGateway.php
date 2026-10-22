@@ -61,10 +61,25 @@ interface SigaaGateway
     /** Postagens do fórum vinculado a um tópico de aula. Postagem de discente traz a matrícula do autor (para o recorte por polo). */
     public function forum(string $turmaId, string $topicoId): array;
 
+    /**
+     * Postagens do fórum avaliativo de uma atividade (tipo forum), no mesmo formato de forum(): {id, resposta_a, autor,
+     * papel, matricula, texto, publicado_em}. O recorte por grupo (polo ou subgrupo) é feito no AVA pela matrícula.
+     */
+    public function forumDaAtividade(string $turmaId, string $atividadeId): array;
+
+    /**
+     * Envios de uma atividade (tarefa, questionário ou fórum) por aluno:
+     * [matrícula => ['enviado_em' => iso, 'nota' => ?float, 'avaliado_em' => ?iso]]. Quem não enviou não aparece.
+     */
+    public function envios(string $turmaId, string $atividadeId): array;
+
     // --- Escrita -----------------------------------------------------------
 
     public function responderForum(string $turmaId, string $topicoId, array $autor, string $texto, ?string $respostaA = null): array;
 
+    public function responderForumDaAtividade(string $turmaId, string $atividadeId, array $autor, string $texto, ?string $respostaA = null): array;
+
+    /** Grava a nota no SIGAA. A leitura (avaliacoes) devolve quem lançou e quando: lancada_por, lancada_em. */
     public function lancarNota(string $turmaId, string $avaliacaoId, string $matricula, float $nota, ?string $comentario, array $docente): void;
 
     /**

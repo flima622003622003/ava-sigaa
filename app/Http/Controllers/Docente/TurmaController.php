@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Docente;
 use App\Http\Controllers\Controller;
 use App\Models\MensagemEquipe;
 use App\Models\PesoFrequencia;
+use App\Models\RegraConclusao;
 use App\Models\Restricao;
 use App\Services\Acompanhamento;
 use App\Services\Avisos;
+use App\Services\Conclusao;
 use App\Services\Escopo;
 use App\Services\Frequencia;
 use App\Services\Liberacao;
@@ -73,6 +75,7 @@ class TurmaController extends Controller
             ] : null,
             'liberacao' => [
                 'regras' => $liberacao->regras($turmaId),
+                'conclusao' => app(Conclusao::class)->configuracao($turmaId),
                 'topicos' => array_map(fn ($t) => ['id' => $t['id'], 'titulo' => $t['titulo']], $sigaa->topicos($turmaId)),
                 'atividades' => array_values(array_map(fn ($a) => ['id' => $a['id'], 'titulo' => $a['titulo'], 'tipo' => $a['tipo'], 'topico_id' => $a['topico_id']], $atividades)),
             ],
@@ -222,6 +225,42 @@ class TurmaController extends Controller
         $sigaa->registrarFrequenciaPercentual($turmaId, $percentuais, $this->usuario());
 
         return back()->with('sucesso', 'Frequência de '.count($percentuais).' alunos registrada no SIGAA.');
+    }
+
+    /** Regras de conclusão por atividade. Igual ao padrão do tipo, a linha é apagada. Só o professor. */
+    public function salvarConclusao(Request $request, SigaaGateway $sigaa, Conclusao $conclusao, string $turmaId)
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        abort_unless($this->papelNaTurma($turma) === 'regente', 403);
+
+        $atividades = collect($sigaa->atividades($turmaId))->keyBy('id');
+        $dados = $request->validate([
+            'itens' => ['present', 'array'],
+            'itens.*.atividade_id' => ['required', Rule::in($atividades->keys()->all())],
+            'itens.*.regra' => ['required', Rule::in(Conclusao::REGRAS)],
+            'itens.*.minimo_postagens' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'itens.*.minimo_respostas' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'itens.*.nota_minima' => ['nullable', 'required_if:itens.*.regra,nota', 'numeric', 'min:0', 'max:10'],
+        ]);
+
+        foreach ($dados['itens'] as $i) {
+            $atividade = $atividades[$i['atividade_id']];
+            abort_unless(in_array($i['regra'], $conclusao->regrasDoTipo($atividade['tipo']), true), 422, 'Regra que não se aplica a este tipo de atividade.');
+
+            $regra = ['regra' => $i['regra']] + match ($i['regra']) {
+                'postar_e_responder' => ['minimo_postagens' => $i['minimo_postagens'] ?? 1, 'minimo_respostas' => $i['minimo_respostas'] ?? 1],
+                'nota' => ['nota_minima' => $i['nota_minima']],
+                default => [],
+            };
+            $chave = ['turma_id' => $turmaId, 'atividade_id' => $i['atividade_id']];
+            if ($regra == $conclusao->padrao($atividade)) {
+                RegraConclusao::where($chave)->delete();
+            } else {
+                RegraConclusao::updateOrCreate($chave, $regra + ['minimo_postagens' => null, 'minimo_respostas' => null, 'nota_minima' => null, 'atualizado_por' => $this->usuario()['login']]);
+            }
+        }
+
+        return back()->with('sucesso', 'Regras de conclusão salvas.');
     }
 
     public function removerRestricao(string $turmaId, Restricao $restricao)

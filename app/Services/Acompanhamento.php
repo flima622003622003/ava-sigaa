@@ -38,10 +38,14 @@ class Acompanhamento
         $grupos = $matricula ? array_filter(app(Ofertas::class)->gruposDeAtividade($turmaId), fn ($g) => in_array($matricula, $g['membros'], true)) : [];
         $grupoDe = fn ($id) => collect($grupos)->first(fn ($g) => in_array($id, $g['atividades'], true))['nome'] ?? null;
 
-        return array_map(
-            fn ($a) => $a + ['situacao' => $this->situacao($a), 'grupo' => $grupoDe($a['id'])],
-            $this->sigaa->atividades($turmaId, $matricula),
-        );
+        // Com o aluno, cada atividade diz se está concluída pela regra (padrão do tipo ou a do professor).
+        $conclusao = $matricula ? app(Conclusao::class) : null;
+
+        return array_map(function ($a) use ($grupoDe, $conclusao, $turmaId, $matricula) {
+            $a += ['situacao' => $this->situacao($a), 'grupo' => $grupoDe($a['id'])];
+
+            return $conclusao ? $a + $conclusao->doAluno($turmaId, $a, $matricula) : $a;
+        }, $this->sigaa->atividades($turmaId, $matricula));
     }
 
     /** Situação do aluno numa turma: entregas, frequência e notas registradas. */
@@ -165,7 +169,7 @@ class Acompanhamento
     {
         $ids = array_column(array_filter($topico['itens'], fn ($i) => $i['tipo'] === 'atividade'), 'atividade_id');
         $doTopico = array_filter($atividades, fn ($a) => in_array($a['id'], $ids, true) && $a['tipo'] !== 'encontro');
-        $entregues = count(array_filter($doTopico, fn ($a) => $a['situacao'] === 'entregue'));
+        $entregues = count(array_filter($doTopico, fn ($a) => $a['concluida'] ?? $a['situacao'] === 'entregue'));
         $total = count($doTopico);
 
         $status = match (true) {

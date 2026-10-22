@@ -77,6 +77,21 @@ final class DestaqueSigaaGateway implements SigaaGateway
         return Destaque::dados($this->sigaa->forum(Destaque::limpar($turmaId), Destaque::limpar($topicoId)));
     }
 
+    public function forumDaAtividade(string $turmaId, string $atividadeId): array
+    {
+        return Destaque::dados($this->sigaa->forumDaAtividade(Destaque::limpar($turmaId), Destaque::limpar($atividadeId)));
+    }
+
+    public function envios(string $turmaId, string $atividadeId): array
+    {
+        return $this->sigaa->envios(Destaque::limpar($turmaId), Destaque::limpar($atividadeId));
+    }
+
+    public function responderForumDaAtividade(string $turmaId, string $atividadeId, array $autor, string $texto, ?string $respostaA = null): array
+    {
+        return Destaque::dados($this->sigaa->responderForumDaAtividade(Destaque::limpar($turmaId), Destaque::limpar($atividadeId), Destaque::limpar($autor), Destaque::limpar($texto), Destaque::limpar($respostaA)));
+    }
+
     public function responderForum(string $turmaId, string $topicoId, array $autor, string $texto, ?string $respostaA = null): array
     {
         return Destaque::dados($this->sigaa->responderForum(Destaque::limpar($turmaId), Destaque::limpar($topicoId), Destaque::limpar($autor), Destaque::limpar($texto), Destaque::limpar($respostaA)));

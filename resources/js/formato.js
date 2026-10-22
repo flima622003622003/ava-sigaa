@@ -91,6 +91,9 @@ export const tipoIcone = {
     material: 'pi pi-file',
 };
 
+// Nome do tipo de item, para leitor de tela e para "Próximo: fórum, …".
+export const tipoRotulo = { forum: 'Fórum', questionario: 'Questionário', tarefa: 'Tarefa', encontro: 'Aula ou encontro', video: 'Vídeo', material: 'Material' };
+
 // Situação da atividade, calculada no servidor a partir do SIGAA.
 export const situacaoTag = {
     entregue: { rotulo: 'Enviado', severidade: 'success' },

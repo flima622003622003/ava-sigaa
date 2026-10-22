@@ -7,8 +7,8 @@ use App\Sigaa\Contracts\SigaaGateway;
 
 /**
  * Frequência da EaD pela conclusão das atividades (Nota Técnica 6/2025), como o bloco "Completion Progress STED"
- * do Moodle: o percentual do aluno é a soma dos pesos das atividades concluídas (entrega registrada, ou presença
- * na aula on-line ou no encontro). Os pesos ficam no AVA; o percentual é gravado no SIGAA.
+ * do Moodle: o percentual do aluno é a soma dos pesos das atividades concluídas (pela regra de cada uma, ver
+ * Conclusao). Os pesos ficam no AVA; o percentual é gravado no SIGAA.
  */
 class Frequencia
 {
@@ -77,7 +77,7 @@ class Frequencia
             ->map(fn ($a) => [
                 'titulo' => $a['titulo'],
                 'peso' => $pesos[$a['id']]->peso,
-                'concluida' => $a['tipo'] === 'encontro' ? (bool) $a['presenca'] : $a['situacao'] === 'entregue',
+                'concluida' => $a['concluida'], // regra de conclusão da atividade (Conclusao)
                 'vencida' => \Illuminate\Support\Carbon::parse($a['prazo'])->isPast(),
             ])
             ->values();
