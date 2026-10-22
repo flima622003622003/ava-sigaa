@@ -47,7 +47,9 @@ const video = computed(() => {
 const aberta = computed(() => (props.atual?.tipo === 'atividade' ? props.atual.atividade : null));
 // Concluída pela regra da atividade (padrão do tipo ou a do professor); sem regra cumprida, a situação do SIGAA.
 const etiqueta = (a) => (a.concluida ? { rotulo: 'Concluída', severidade: 'success' } : situacaoTag[a.situacao]);
-const acaoSigaa = { forum: 'Participar no SIGAA', questionario: 'Responder no SIGAA' };
+const acaoSigaa = { questionario: 'Responder no SIGAA' };
+// O fórum avaliativo agora fica no AVA (só o grupo do aluno); tarefa e questionário continuam no SIGAA.
+const forumDe = (a) => `/disciplinas/${props.turma.id}/atividades/${a.id}/forum`;
 const interpretes = computed(() => (props.turma.docentes ?? []).filter((d) => d.papel === 'interprete'));
 
 // Um só botão cheio na área: a pendência mais urgente (atrasada; senão a que vence antes).
@@ -122,11 +124,13 @@ const urgente = computed(() => {
                     <p v-else-if="aberta.conclusao" class="text-sm">
                         <i class="pi pi-flag texto-3 mr-1" aria-hidden="true" />{{ aberta.conclusao }}<span v-if="!equipe && aberta.progresso" class="texto-3"> ({{ aberta.progresso }})</span>
                     </p>
+                    <BotaoLink v-if="equipe && aberta.tipo === 'forum'" :href="forumDe(aberta)" label="Acompanhar o fórum" icon="pi pi-comments" size="small" outlined />
                     <div v-if="!equipe && !aberta.bloqueio" class="flex flex-wrap gap-2">
                         <template v-if="aberta.tipo === 'encontro'">
                             <BotaoLink v-if="aberta.gravacao" :href="aberta.gravacao" externo label="Gravação" icon="pi pi-video" size="small" outlined />
                             <BotaoLink v-else-if="aberta.link && aberta.situacao === 'agendada'" :href="aberta.link" externo label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" />
                         </template>
+                        <BotaoLink v-else-if="aberta.tipo === 'forum'" :href="forumDe(aberta)" :label="aberta.concluida || aberta.situacao === 'atrasada' ? 'Abrir o fórum' : 'Participar do fórum'" icon="pi pi-comments" size="small" :outlined="aberta.concluida" />
                         <BotaoLink v-else-if="!aberta.concluida && ['pendente', 'atrasada', 'entregue'].includes(aberta.situacao)" :href="turma.url_sigaa" externo :label="acaoSigaa[aberta.tipo] ?? 'Enviar no SIGAA'" icon="pi pi-external-link" icon-pos="right" size="small" />
                     </div>
                 </section>
@@ -182,12 +186,12 @@ const urgente = computed(() => {
                             <BotaoLink v-else-if="i.atividade.link && i.atividade.situacao === 'agendada'" :href="i.atividade.link" externo label="Entrar na aula" icon="pi pi-external-link" icon-pos="right" size="small" :outlined="urgente !== i.id" />
                         </template>
                         <p v-else-if="!equipe && i.atividade.bloqueio" class="basis-full text-xs texto-2 pl-7"><i class="pi pi-lock text-[0.7rem] mr-1" aria-hidden="true" />{{ i.atividade.bloqueio }}.</p>
+                        <BotaoLink v-else-if="i.atividade.tipo === 'forum' && (equipe || !i.atividade.concluida)" :href="forumDe(i.atividade)" :label="equipe ? 'Acompanhar' : 'Participar do fórum'" :aria-label="`${equipe ? 'Acompanhar' : 'Participar do'} fórum ${i.atividade.titulo}`" icon="pi pi-comments" size="small" :outlined="equipe || urgente !== i.id" />
                         <template v-else-if="!equipe && !i.atividade.concluida && ['pendente', 'atrasada'].includes(i.atividade.situacao)">
-                            <!-- O fórum avaliativo é um fórum da Turma Virtual, não o fórum de dúvidas desta página. -->
                             <BotaoLink
                                 :href="turma.url_sigaa"
                                 externo
-                                :label="{ forum: 'Participar no SIGAA', questionario: 'Responder no SIGAA' }[i.atividade.tipo] ?? 'Enviar no SIGAA'"
+                                :label="acaoSigaa[i.atividade.tipo] ?? 'Enviar no SIGAA'"
                                 icon="pi pi-external-link"
                                 icon-pos="right"
                                 size="small"

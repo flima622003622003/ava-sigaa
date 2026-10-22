@@ -29,6 +29,8 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::get('/disciplinas/{turma}/participantes', [ParticipantesController::class, 'show'])->name('participantes');
     Route::get('/disciplinas/{turma}/aulas/{topico}', [SalaDeAulaController::class, 'show'])->name('sala');
     Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->name('forum.store');
+    Route::get('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'show'])->name('forum.avaliativo');
+    Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->name('forum.avaliativo.store');
 
     Route::get('/turmas/{turma}', [TurmaController::class, 'show'])->name('docente.turma');
     Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->name('docente.notas');
