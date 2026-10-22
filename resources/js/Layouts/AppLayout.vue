@@ -63,7 +63,8 @@ router.on('navigate', () => (listaAberta.value = false));
                 <div v-if="temTurmas" class="px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">
                     {{ docente ? 'Minhas turmas' : 'Disciplinas' }} {{ turmas[0]?.periodo }}
                 </div>
-                <Link v-for="t in turmas" :key="t.id" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
+                <!-- O nome longo é cortado no menu; o tooltip mostra o nome inteiro. -->
+                <Link v-for="t in turmas" :key="t.id" v-tooltip.right="{ value: `${t.codigo} · ${t.nome}`, showDelay: 300 }" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
                     <span class="codigo text-[0.7rem] w-[4.6rem] shrink-0 whitespace-nowrap">{{ t.codigo }}</span>
                     <span class="truncate">{{ t.nome }}</span>
                 </Link>
@@ -76,7 +77,6 @@ router.on('navigate', () => (listaAberta.value = false));
                         <div class="font-medium truncate">{{ usuario.nome }}</div>
                         <div class="text-xs texto-3 truncate">{{ usuario.matricula ?? (temTurmas ? 'Equipe' : 'Administração') }}</div>
                     </div>
-                    <Button icon="pi pi-sign-out" text rounded severity="secondary" aria-label="Sair" v-tooltip.top="'Sair'" @click="sair" />
                 </div>
             </div>
         </aside>
@@ -98,9 +98,11 @@ router.on('navigate', () => (listaAberta.value = false));
             <p v-if="page.props.destacar_sigaa" class="faixa-sigaa" role="note">
                 Modo de-para: o texto em <b class="destaque-exemplo">vermelho e negrito</b> vem do SIGAA. O restante é do AVA.
             </p>
-            <!-- Topo (desktop): tema e acessibilidade à direita, como no painel da Tutoria UAB. -->
-            <header class="hidden lg:flex justify-end border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Preferências de exibição">
+            <!-- Topo (desktop): tema, acessibilidade e sair à direita, como no painel da Tutoria UAB. -->
+            <header class="hidden lg:flex items-center justify-end gap-2 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Preferências e saída">
                 <MenuAcessibilidade />
+                <span class="h-5 w-px bg-[var(--ava-borda)]" aria-hidden="true" />
+                <Button label="Sair" icon="pi pi-sign-out" size="small" text severity="secondary" @click="sair" />
             </header>
 
             <main id="conteudo" class="min-w-0 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
@@ -121,7 +123,8 @@ router.on('navigate', () => (listaAberta.value = false));
                 <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
             </nav>
             <nav class="space-y-0.5">
-                <Link v-for="t in turmas" :key="t.id" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
+                <!-- O nome longo é cortado no menu; o tooltip mostra o nome inteiro. -->
+                <Link v-for="t in turmas" :key="t.id" v-tooltip.right="{ value: `${t.codigo} · ${t.nome}`, showDelay: 300 }" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
                     <span class="codigo text-[0.7rem] w-[4.6rem] shrink-0 whitespace-nowrap">{{ t.codigo }}</span>
                     <span class="truncate">{{ t.nome }}</span>
                 </Link>

@@ -194,6 +194,11 @@ h3 {
     color: #ff6b6b;
     text-shadow: 0.45px 0 0 #ff6b6b, -0.45px 0 0 #ff6b6b;
 }
+/* Dentro do tooltip (fundo escuro), o destaque usa o vermelho claro. */
+.p-tooltip-text::highlight(sigaa) {
+    color: #ff6b6b;
+    text-shadow: 0.45px 0 0 #ff6b6b, -0.45px 0 0 #ff6b6b;
+}
 .faixa-sigaa {
     padding: 0.375rem 2rem;
     font-size: 0.75rem;
