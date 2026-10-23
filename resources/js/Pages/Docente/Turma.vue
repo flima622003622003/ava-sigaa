@@ -118,7 +118,6 @@ const abrirMensagem = (lista) => {
             <p class="text-xs texto-3">Você atua como {{ papel_rotulo.toLowerCase() }} · {{ turma.oferta.curso_nome }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <Button v-if="pode.ver_como_aluno" label="Ver como aluno" icon="pi pi-eye" size="small" severity="secondary" outlined @click="router.post(`/turmas/${turma.id}/ver-como-aluno`)" />
             <Button v-if="pode.mensagem" label="Aviso à turma" icon="pi pi-bell" size="small" severity="secondary" outlined @click="abrirMensagem([])" />
             <BotaoLink v-if="pode.editar_sigaa" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="pi pi-external-link" size="small" severity="secondary" outlined />
         </div>
@@ -184,7 +183,7 @@ const abrirMensagem = (lista) => {
                                 <tbody>
                                     <tr v-for="a in alunosVisiveis" :key="a.matricula" class="border-b border-[var(--ava-borda)] last:border-0 align-top">
                                         <td v-if="pode.mensagem" class="py-2 pr-2"><Checkbox v-model="selecionados" :value="a.matricula" :input-id="`sel-${a.matricula}`" :aria-label="`Selecionar ${a.nome}`" /></td>
-                                        <th scope="row" class="py-2 pr-3 text-left font-medium">{{ a.nome }}<span class="block text-xs font-normal texto-3">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template><template v-if="a.grupos.length"> · {{ a.grupos.join(', ') }}</template></span></th>
+                                        <th scope="row" class="py-2 pr-3 text-left font-medium">{{ a.nome }}<Button v-if="pode.ver_como_aluno" icon="pi pi-eye" text rounded size="small" class="!size-7 ml-1 align-middle" v-tooltip.top="'Ver como este aluno'" :aria-label="`Ver a disciplina como ${a.nome}`" @click="router.post(`/turmas/${turma.id}/ver-como-aluno`, { matricula: a.matricula })" /><span class="block text-xs font-normal texto-3">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template><template v-if="a.grupos.length"> · {{ a.grupos.join(', ') }}</template></span></th>
                                         <td class="py-2 pr-3 text-right whitespace-nowrap">{{ a.resumo.entregues }} de {{ a.resumo.total }}<span v-if="a.resumo.atrasadas" class="block text-xs text-[var(--ava-perigo)]">{{ plural(a.resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></td>
                                         <td class="py-2 pr-3 text-right whitespace-nowrap">{{ String(freq(a.resumo)).replace('.', ',') }}%<span class="block text-xs texto-3">{{ a.resumo.frequencia_ead !== null ? 'pelas atividades' : plural(a.resumo.faltas_restantes, 'falta restante', 'faltas restantes') }}</span></td>
                                         <td class="py-2 pr-3">{{ a.resumo.notas.length ? notasCurtas(a) : '–' }}</td>

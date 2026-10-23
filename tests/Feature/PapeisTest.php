@@ -82,32 +82,44 @@ class PapeisTest extends TestCase
         $this->como('equipe.sted', true)->post('/admin/papeis', ['nome' => 'X', 'escopo' => 'turma', 'permissoes' => ['apagar_tudo']])->assertSessionHasErrors('permissoes.0');
     }
 
-    public function test_ver_como_aluno_mostra_a_disciplina_sem_gravar_nada(): void
+    public function test_ver_como_um_aluno_mostra_o_que_ele_ve_sem_gravar_nada(): void
     {
-        $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno')->assertRedirect('/disciplinas/lc110-01');
+        // A administração vê a LC-110 como a Bianca (entregas, notas e frequência dela).
+        $this->como('equipe.sted', true)->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertRedirect('/disciplinas/lc110-01');
         $sessao = ['ver_como_aluno' => session('ver_como_aluno')];
         $this->assertSame('Codó', $sessao['ver_como_aluno']['polo']);
 
-        // Vê a disciplina como um aluno do polo Codó, sem entregas.
-        $this->como('marina.costa')->withSession($sessao)->get('/disciplinas/lc110-01')->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->component('Disciplina/Show')->where('resumo.entregues', 0)->where('ver_como_aluno.codigo', 'LC-110'));
-        $this->como('marina.costa')->withSession($sessao)->get('/disciplinas/lc110-01/aulas/u1?item=e1-i2')->assertOk();
-        $this->assertSame(0, \App\Models\ProgressoItem::where('matricula', \App\Http\Controllers\Controller::ALUNO_VISITANTE)->count());
+        $this->como('equipe.sted', true)->withSession($sessao)->get('/disciplinas/lc110-01')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Disciplina/Show')
+                ->where('frequencia_ead.percentual', 45)
+                ->where('ver_como_aluno.nome', 'Bianca Sousa')
+                // Equipe que a Bianca vê: professor e mediação de Codó (sem Grajaú nem coordenação).
+                ->where('participantes.equipe', fn ($e) => collect($e)->pluck('login')->sort()->values()->all() === ['marina.costa', 'paulo.ramos', 'rita.campos']));
+        $antes = \App\Models\ProgressoItem::count();
+        $this->como('equipe.sted', true)->withSession($sessao)->get('/disciplinas/lc110-01/aulas/u1?item=e1-i4')->assertOk();
+        $this->assertSame($antes, \App\Models\ProgressoItem::count()); // abrir não conta como "Visualizado"
 
-        // Nada é gravado: dúvida no fórum e "marcar como feito".
-        $this->como('marina.costa')->withSession($sessao)->post('/disciplinas/lc110-01/aulas/u1/forum', ['texto' => 'Dúvida de teste no modo aluno.'])->assertSessionHas('aviso');
-        $this->como('marina.costa')->withSession($sessao)->post('/disciplinas/lc110-01/itens/e1-i2/feito', ['feito' => true])->assertSessionHas('aviso');
+        // Nada é gravado.
+        $this->como('equipe.sted', true)->withSession($sessao)->post('/disciplinas/lc110-01/aulas/u1/forum', ['texto' => 'Dúvida de teste no modo aluno.'])->assertSessionHas('aviso');
+        $this->como('equipe.sted', true)->withSession($sessao)->post('/disciplinas/lc110-01/itens/e1-i2/feito', ['feito' => false])->assertSessionHas('aviso');
         $this->assertFalse(collect(app(SigaaGateway::class)->forum('lc110-01', 'u1'))->contains('texto', 'Dúvida de teste no modo aluno.'));
+        $this->assertSame(45.0, (float) app(\App\Services\Frequencia::class)->doAluno('lc110-01', '2025200101')['percentual']);
 
-        // Voltar ao próprio papel.
-        $this->como('marina.costa')->withSession($sessao)->post('/ver-como-aluno/sair')->assertRedirect('/turmas/lc110-01');
+        $this->como('equipe.sted', true)->withSession($sessao)->post('/ver-como-aluno/sair')->assertRedirect('/admin/ver-como-aluno?turma=lc110-01');
         $this->assertNull(session('ver_como_aluno'));
     }
 
-    public function test_ver_como_aluno_so_com_a_permissao(): void
+    public function test_ver_como_aluno_so_da_administracao_ou_de_quem_recebeu_a_permissao(): void
     {
-        EquipeVinculo::create(['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'cargo' => 'secretaria', 'curso_codigo' => 'LC-EAD', 'criado_por' => 'teste']);
-        $this->como('ines.duarte')->post('/turmas/lc110-01/ver-como-aluno')->assertForbidden();
-        $this->como('paulo.ramos')->post('/turmas/lc110-01/ver-como-aluno')->assertRedirect('/disciplinas/lc110-01');
+        // Por padrão, nem o professor nem a mediação.
+        $this->como('paulo.ramos')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertForbidden();
+        $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertForbidden();
+
+        // A administração marca a permissão no papel do mediador: vale só para os alunos do escopo dela.
+        $m = Papel::where('chave', 'mediador')->first();
+        $m->update(['permissoes' => [...$m->permissoes, 'ver_como_aluno']]);
+        app()->forgetInstance('papeis.cache');
+        $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertRedirect('/disciplinas/lc110-01');
+        $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200106'])->assertForbidden(); // Grajaú
     }
 }

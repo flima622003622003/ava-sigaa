@@ -96,7 +96,7 @@ return [
         'frequencia_pesos' => ['rotulo' => 'Configurar os pesos da frequência (EaD) e registrá-la no SIGAA', 'moodle' => 'editar o bloco Completion Progress STED'],
         'liberacao' => ['rotulo' => 'Definir liberação por regra e regras de conclusão', 'moodle' => 'course:sectionvisibility, course:update'],
         'editar_sigaa' => ['rotulo' => 'Ver o atalho "Editar conteúdo no SIGAA"', 'moodle' => 'course:manageactivities'],
-        'ver_como_aluno' => ['rotulo' => 'Ver a disciplina como aluno (sem gravar nada)', 'moodle' => 'role:switchroles'],
+        'ver_como_aluno' => ['rotulo' => 'Ver a disciplina como um aluno escolhido (sem gravar nada)', 'moodle' => 'user:loginas, role:switchroles'],
     ],
 
     // Escopo de um vínculo: o curso inteiro, um polo do curso ou uma turma (na EaD, a turma pode ter polo).

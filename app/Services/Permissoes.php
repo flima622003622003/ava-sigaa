@@ -19,7 +19,9 @@ class Permissoes
             return [];
         }
         if ($papel === 'regente') {
-            return array_keys(config('ava.permissoes'));
+            // O professor pode tudo na turma, menos "ver como aluno": por padrão, só a administração do AVA
+            // (e os papéis em que ela marcar a permissão).
+            return array_values(array_diff(array_keys(config('ava.permissoes')), ['ver_como_aluno']));
         }
         $p = Papel::porChave()[$papel] ?? null;
 

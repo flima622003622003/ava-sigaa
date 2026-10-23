@@ -57,11 +57,12 @@ class AppServiceProvider extends ServiceProvider
         // TEMPORÁRIO (de-para): as marcas do destaque nunca vão para o banco do AVA.
         if (Destaque::ativo()) {
             Event::listen('eloquent.saving: *', function (string $evento, array $modelos) {
+                // Mexe no valor já pronto para o banco (setRawAttributes): setAttribute aplicaria o cast de novo e
+                // codificaria duas vezes os campos json (permissões dos papéis) e criptografados (senhas do LDAP e do SMTP).
                 foreach ($modelos as $modelo) {
-                    foreach ($modelo->getAttributes() as $campo => $valor) {
-                        if (is_string($valor)) {
-                            $modelo->setAttribute($campo, Destaque::limpar($valor));
-                        }
+                    $limpos = array_map(fn ($valor) => is_string($valor) ? Destaque::limpar($valor) : $valor, $modelo->getAttributes());
+                    if ($limpos !== $modelo->getAttributes()) {
+                        $modelo->setRawAttributes($limpos);
                     }
                 }
             });

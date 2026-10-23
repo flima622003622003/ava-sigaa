@@ -44,6 +44,7 @@ Route::middleware(Autenticado::class)->group(function () {
 
     Route::get('/turmas/{turma}', [TurmaController::class, 'show'])->name('docente.turma');
     Route::post('/turmas/{turma}/ver-como-aluno', [\App\Http\Controllers\VerComoAlunoController::class, 'entrar'])->name('ver-como-aluno');
+    Route::get('/admin/ver-como-aluno', [\App\Http\Controllers\VerComoAlunoController::class, 'index'])->name('admin.ver-como-aluno');
     Route::post('/ver-como-aluno/sair', [\App\Http\Controllers\VerComoAlunoController::class, 'sair'])->name('ver-como-aluno.sair');
     Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->middleware('envio.unico')->name('docente.notas');
     Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->middleware('envio.unico')->name('docente.presenca');
