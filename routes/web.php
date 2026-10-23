@@ -37,6 +37,7 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::get('/disciplinas/{turma}', [DisciplinaController::class, 'show'])->name('disciplina');
     Route::get('/disciplinas/{turma}/participantes', [ParticipantesController::class, 'show'])->name('participantes');
     Route::get('/disciplinas/{turma}/aulas/{topico}', [SalaDeAulaController::class, 'show'])->name('sala');
+    Route::post('/disciplinas/{turma}/itens/{item}/feito', [SalaDeAulaController::class, 'feito'])->middleware('envio.unico')->name('sala.feito');
     Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.store');
     Route::get('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'show'])->name('forum.avaliativo');
     Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.avaliativo.store');

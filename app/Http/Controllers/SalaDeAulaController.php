@@ -46,6 +46,19 @@ class SalaDeAulaController extends Controller
 
         $posicao = array_search($topicoId, array_column($topicos, 'id'), true);
 
+        // Frequência da EaD (como o bloco do Moodle): abrir o item conta como "Visualizado"; o material que conta
+        // na frequência tem "Marcar como feito".
+        $contaFrequencia = [];
+        $feitos = [];
+        if ($matricula && $turma['oferta']['tipo_oferta'] === 'ead') {
+            $freq = app(\App\Services\Frequencia::class);
+            $contaFrequencia = array_column($freq->contados($turmaId), 'id');
+            if ($atual && ! ($topico['bloqueio'] ?? false)) {
+                \App\Models\ProgressoItem::visualizou($turmaId, $atual['tipo'] === 'atividade' ? $atual['atividade_id'] : $atual['id'], $matricula);
+            }
+            $feitos = \App\Models\ProgressoItem::where('turma_id', $turmaId)->where('matricula', $matricula)->whereNotNull('concluido_em')->pluck('item_id')->all();
+        }
+
         // Anterior/próximo item a item, na ordem cadastrada no SIGAA. Atividade bloqueada não vira link (o motivo aparece).
         $vizinho = function (int $passo) use ($itens, $atual) {
             $i = $atual ? array_search($atual['id'], array_column($itens, 'id'), true) : false;
@@ -94,6 +107,26 @@ class SalaDeAulaController extends Controller
             'equipe' => $equipe,
             'responde' => in_array($papel, self::RESPONDE, true),
             'polo' => $polo,
+            'conta_frequencia' => $contaFrequencia,
+            'feitos' => $feitos,
         ]);
+    }
+
+    /** "Marcar como feito" de um material que conta na frequência da EaD (e desfazer, como no Moodle). */
+    public function feito(\Illuminate\Http\Request $request, string $turmaId, string $itemId)
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        $matricula = $this->usuario()['matricula'] ?? abort(403);
+        abort_unless($turma['oferta']['tipo_oferta'] === 'ead', 404);
+        $item = collect(app(\App\Services\Frequencia::class)->contados($turmaId))->firstWhere('id', $itemId);
+        abort_unless($item && $item['material'], 404);
+
+        $feito = $request->boolean('feito');
+        \App\Models\ProgressoItem::updateOrCreate(
+            ['turma_id' => $turmaId, 'item_id' => $itemId, 'matricula' => $matricula],
+            ['concluido_em' => $feito ? now() : null] + (\App\Models\ProgressoItem::where(['turma_id' => $turmaId, 'item_id' => $itemId, 'matricula' => $matricula])->exists() ? [] : ['visualizado_em' => now()]),
+        );
+
+        return back()->with('sucesso', $feito ? 'Marcado como feito. Conta na sua frequência.' : 'Desmarcado.');
     }
 }

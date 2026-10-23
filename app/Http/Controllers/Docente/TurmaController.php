@@ -86,6 +86,8 @@ class TurmaController extends Controller
                 'itens' => $frequencia->configuracao($turmaId),
                 'resumo' => $frequencia->resumo($turmaId),
                 'alunos' => $frequencia->daTurma($turmaId, $doPolo),
+                // Visão geral dos estudantes (como no Moodle): barra por peso, % e última vez.
+                'visao_geral' => $frequencia->visaoGeral($turmaId, $doPolo),
                 'no_sigaa' => array_intersect_key($sigaa->frequenciaPercentual($turmaId), array_flip($doPolo)),
             ] : null,
             'liberacao' => [
@@ -209,7 +211,8 @@ class TurmaController extends Controller
 
         $dados = $request->validate([
             'itens' => ['present', 'array'],
-            'itens.*.atividade_id' => ['required', Rule::in(array_column($sigaa->atividades($turmaId), 'id'))],
+            // Atividades e materiais (itens do tópico), como as "atividades selecionadas" do bloco do Moodle.
+            'itens.*.atividade_id' => ['required', Rule::in(array_column($frequencia->itens($turmaId), 'id'))],
             'itens.*.tipo' => ['nullable', Rule::in(array_keys($frequencia->tipos()))],
             'itens.*.peso' => ['nullable', 'required_with:itens.*.tipo', 'numeric', 'min:0', 'max:100'],
         ], ['itens.*.peso.required_with' => 'Informe o peso.']);

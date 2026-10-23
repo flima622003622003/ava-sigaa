@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import Button from 'primevue/button';
 import ProgressBar from 'primevue/progressbar';
 import Tag from 'primevue/tag';
@@ -19,6 +19,8 @@ const props = defineProps({
     item_anterior: Object,
     item_proximo: Object,
     proxima_unidade: Object,
+    conta_frequencia: { type: Array, default: () => [] }, // EaD: itens que contam na frequência (pesos do professor)
+    feitos: { type: Array, default: () => [] }, // materiais que o aluno marcou como feitos
     forum: Array,
     papel: String,
     equipe: Boolean,
@@ -64,6 +66,15 @@ const abasCel = computed(() => [
     { valor: 'duvidas', rotulo: `Dúvidas (${props.forum.filter((f) => !f.resposta_a).length})` },
     { valor: 'roteiro', rotulo: 'Roteiro' },
 ]);
+// "Marcar como feito" (como no Moodle): só materiais que contam na frequência da EaD; dá para desfazer.
+const podeMarcar = computed(() => !props.equipe && props.atual && props.atual.tipo !== 'atividade' && props.conta_frequencia.includes(props.atual.id));
+const feito = computed(() => props.feitos.includes(props.atual?.id));
+const marcando = ref(false);
+const marcar = () => router.post(`/disciplinas/${props.turma.id}/itens/${props.atual.id}/feito`, { feito: !feito.value }, {
+    preserveScroll: true,
+    onStart: () => (marcando.value = true),
+    onFinish: () => (marcando.value = false),
+});
 const respondidas = computed(() => {
     const raiz = props.forum.filter((f) => !f.resposta_a);
     return { total: raiz.length, ok: raiz.filter((r) => props.forum.some((f) => f.resposta_a === r.id)).length };
@@ -163,6 +174,7 @@ const urgente = computed(() => {
                 </div>
 
                 <div class="flex flex-wrap gap-2">
+                    <Button v-if="podeMarcar" :label="feito ? 'Feito' : 'Marcar como feito'" :icon="feito ? 'pi pi-check' : 'pi pi-circle'" size="small" :severity="feito ? 'secondary' : undefined" :outlined="feito" :class="{ 'botao-feito': feito }" :aria-pressed="feito" :loading="marcando" v-tooltip.bottom="feito ? 'Clique para desmarcar' : 'Conta na sua frequência'" @click="marcar" />
                     <Button v-if="atual.transcricao" :label="transcricaoAberta ? 'Ocultar transcrição' : 'Transcrição'" icon="pi pi-align-left" size="small" severity="secondary" outlined :aria-expanded="transcricaoAberta" aria-controls="transcricao" @click="transcricaoAberta = !transcricaoAberta" />
                     <BotaoLink v-if="atual.arquivo" :href="turma.url_sigaa" externo :label="atual.arquivo" icon="pi pi-download" size="small" severity="secondary" outlined />
                     <BotaoLink v-if="atual.url && video.tipo !== 'externo'" :href="atual.url" externo label="Abrir em nova janela" icon="pi pi-external-link" size="small" severity="secondary" text />
@@ -229,7 +241,7 @@ const urgente = computed(() => {
             <Forum v-if="!equipe" :class="{ 'max-lg:hidden': abaCel !== 'duvidas' }" :posts="forum" :acao="`${base}/forum`" />
         </div>
 
-        <aside class="painel p-2.5 lg:sticky lg:top-6" :class="{ 'max-lg:hidden': !equipe && abaCel !== 'roteiro' }" aria-labelledby="roteiro">
+        <aside class="painel p-2.5 lg:sticky lg:top-16" :class="{ 'max-lg:hidden': !equipe && abaCel !== 'roteiro' }" aria-labelledby="roteiro">
             <div class="flex items-baseline justify-between px-1.5 pt-1">
                 <h2 id="roteiro" class="text-sm font-semibold">{{ topico.titulo.split(':')[0] }} · roteiro</h2>
                 <span v-if="!equipe" class="text-xs texto-3 numero">{{ topico.entregues }} de {{ topico.total }} {{ topico.total === 1 ? 'entrega' : 'entregas' }}</span>
@@ -244,7 +256,7 @@ const urgente = computed(() => {
                         :class="{ atual: atual?.id === i.id }"
                         :aria-current="atual?.id === i.id ? 'step' : undefined"
                     >
-                        <i :class="i.tipo === 'atividade' ? (!equipe && i.atividade?.concluida ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : i.atividade?.situacao === 'nao_aberta' || i.atividade?.bloqueio ? 'pi pi-lock texto-3' : !equipe && ['pendente', 'atrasada'].includes(i.atividade?.situacao) ? 'pi pi-circle text-[var(--ava-aviso)]' : 'pi pi-circle texto-3') : atual?.id === i.id ? (i.tipo === 'video' ? 'pi pi-play text-[var(--ava-marca)]' : 'pi pi-file text-[var(--ava-marca)]') : tipoIcone[i.tipo] + ' texto-3'" class="mt-0.5" aria-hidden="true" />
+                        <i :class="!equipe && i.tipo !== 'atividade' && feitos.includes(i.id) ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : i.tipo === 'atividade' ? (!equipe && i.atividade?.concluida ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : i.atividade?.situacao === 'nao_aberta' || i.atividade?.bloqueio ? 'pi pi-lock texto-3' : !equipe && ['pendente', 'atrasada'].includes(i.atividade?.situacao) ? 'pi pi-circle text-[var(--ava-aviso)]' : 'pi pi-circle texto-3') : atual?.id === i.id ? (i.tipo === 'video' ? 'pi pi-play text-[var(--ava-marca)]' : 'pi pi-file text-[var(--ava-marca)]') : tipoIcone[i.tipo] + ' texto-3'" class="mt-0.5" aria-hidden="true" />
                         <span class="min-w-0">
                             <span class="block font-semibold leading-snug">{{ n + 1 }}. {{ i.titulo }}</span>
                             <span class="block text-xs texto-3">
@@ -252,7 +264,7 @@ const urgente = computed(() => {
                                     <template v-if="i.atividade.situacao === 'nao_aberta'">Abre em {{ data(i.atividade.abre ?? i.atividade.prazo) }}</template>
                                     <template v-else>Atividade<template v-if="!equipe"> · <span :class="i.atividade.bloqueio ? '' : i.atividade.concluida ? 'text-[var(--ava-sucesso)]' : ['pendente', 'atrasada'].includes(i.atividade.situacao) ? 'text-[var(--ava-aviso)]' : ''">{{ i.atividade.bloqueio ? 'bloqueada' : i.atividade.concluida ? (i.atividade.entrega ? `enviado ${data(i.atividade.entrega)}` : 'concluída') : ['pendente', 'atrasada'].includes(i.atividade.situacao) ? `${etiqueta(i.atividade).rotulo.toLowerCase()}, até ${data(i.atividade.prazo)}` : etiqueta(i.atividade).rotulo.toLowerCase() }}</span></template></template>
                                 </template>
-                                <template v-else>{{ tipoRotulo[i.tipo] }} · {{ i.duracao ?? i.formato }}</template><template v-if="atual?.id === i.id"> · você está aqui</template>
+                                <template v-else>{{ tipoRotulo[i.tipo] }} · {{ i.duracao ?? i.formato }}<template v-if="!equipe && conta_frequencia.includes(i.id)"> · <span :class="feitos.includes(i.id) ? 'text-[var(--ava-sucesso)]' : ''">{{ feitos.includes(i.id) ? 'feito' : 'marcar como feito' }}</span></template></template><template v-if="atual?.id === i.id"> · você está aqui</template>
                             </span>
                         </span>
                     </Link>
@@ -263,6 +275,11 @@ const urgente = computed(() => {
 </template>
 
 <style scoped>
+/* "Feito": o verde do AVA (passa AA), não o verde do PrimeVue. */
+.botao-feito {
+    color: var(--ava-sucesso) !important;
+    border-color: var(--ava-sucesso) !important;
+}
 .aba-cel {
     flex: 1;
     min-height: 2.75rem;

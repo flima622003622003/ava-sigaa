@@ -37,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Turmas::class);
         $this->app->scoped(\App\Services\Conclusao::class);
         $this->app->scoped(\App\Services\Pendencias::class);
+        $this->app->scoped(\App\Services\Frequencia::class);
     }
 
     /**

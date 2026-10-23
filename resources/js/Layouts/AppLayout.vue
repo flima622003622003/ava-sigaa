@@ -148,8 +148,8 @@ router.on('navigate', () => (listaAberta.value = false));
             <p v-if="page.props.destacar_sigaa" class="faixa-sigaa" role="note">
                 Modo de-para: o texto em <b class="destaque-exemplo">vermelho e negrito</b> vem do SIGAA. O restante é do AVA.
             </p>
-            <!-- Topo (desktop): tema, acessibilidade e sair à direita, como no painel da Tutoria UAB. -->
-            <header class="hidden lg:flex items-center justify-end gap-2 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Curso, preferências e saída">
+            <!-- Topo (desktop): curso e disciplina à esquerda; tema, acessibilidade e sair à direita, como no painel da Tutoria UAB. Fica fixo ao rolar. -->
+            <header class="hidden lg:flex sticky top-0 z-30 items-center justify-end gap-2 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Curso, preferências e saída">
                 <!-- Sem o menu lateral (Sala de Aula), a marca vai para o topo e leva ao Início. -->
                 <Link v-if="telaCheia" href="/" class="mr-4 block shrink-0 no-underline" aria-label="Início">
                     <img src="/img/marca-sted.png" alt="UFMA — STED · Ambiente Virtual" class="marca-clara h-9 w-auto" width="120" height="36">

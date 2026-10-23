@@ -86,8 +86,14 @@ class DatabaseSeeder extends Seeder
         \App\Models\Restricao::create(['turma_id' => 'comp301-01', 'alvo_tipo' => 'atividade', 'alvo_id' => 'a5', 'condicao' => 'nota', 'ref_id' => 'av1', 'nota_minima' => 6.0, 'criado_por' => 'davi.viana']);
 
         // Frequência da EaD por peso (Nota Técnica 6/2025) em LC-110: 50% síncronas + 50% assíncronas.
-        foreach (['e3' => ['encontro_presencial', 25], 'e4' => ['aula_online', 25], 'e1' => ['forum', 10], 'e2' => ['tarefa', 20], 'e5' => ['trabalho_grupo', 20]] as $atividade => [$tipo, $peso]) {
+        // Como no bloco do Moodle, materiais também contam: o Guia do estudante é uma "Leitura" com "Marcar como feito".
+        foreach (['e1-i2' => ['leitura', 10], 'e3' => ['encontro_presencial', 25], 'e4' => ['aula_online', 25], 'e1' => ['forum', 10], 'e2' => ['tarefa', 10], 'e5' => ['trabalho_grupo', 20]] as $atividade => [$tipo, $peso]) {
             \App\Models\PesoFrequencia::create(['turma_id' => 'lc110-01', 'atividade_id' => $atividade, 'tipo' => $tipo, 'peso' => $peso, 'atualizado_por' => 'paulo.ramos']);
+        }
+
+        // Progresso de exemplo na LC-110: quem abriu o Guia e quem o marcou como feito.
+        foreach (['2025200101' => true, '2025200102' => true, '2025200103' => false, '2025200106' => true] as $m => $feito) {
+            \App\Models\ProgressoItem::create(['turma_id' => 'lc110-01', 'item_id' => 'e1-i2', 'matricula' => $m, 'visualizado_em' => now()->subDays(5), 'concluido_em' => $feito ? now()->subDays(5) : null]);
         }
 
         // Cargos que o SIGAA não registra, vinculados no painel.

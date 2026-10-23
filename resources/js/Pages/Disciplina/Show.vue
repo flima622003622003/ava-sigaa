@@ -14,6 +14,7 @@ import Pessoa from '@/Components/Pessoa.vue';
 import { data, hora, nota, plural, relativo, statusTopicoTag, tipoAvaliacao, tipoIcone, situacaoTag } from '@/formato';
 import BotaoLink from '@/Components/BotaoLink.vue';
 import ListaParticipantes from '@/Components/ListaParticipantes.vue';
+import BarraFrequencia from '@/Components/BarraFrequencia.vue';
 
 const props = defineProps({
     turma: Object,
@@ -65,6 +66,15 @@ const corFrequencia = computed(() => {
     const minimo = props.turma.frequencia_minima;
     return f < minimo ? 'barra-perigo' : f < minimo + 10 ? 'barra-aviso' : 'barra-ok';
 });
+
+// Situação de cada item na frequência da EaD (as mesmas do bloco do Moodle).
+const estadoTag = {
+    nao_iniciado: { rotulo: 'Não iniciado', cor: 'secondary' },
+    visualizado: { rotulo: 'Visualizado', cor: 'warn' },
+    concluido: { rotulo: 'Concluído', cor: 'success' },
+    atrasado: { rotulo: 'Atrasado', cor: 'danger' },
+    com_nota: { rotulo: 'Com nota', cor: 'info' },
+};
 
 // Reposição e final não entram na conta das avaliações regulares.
 const regulares = computed(() => props.avaliacoes.filter((a) => a.tipo === 'regular'));
@@ -124,6 +134,12 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                                 <p v-else class="estatistica"><b>{{ resumo.frequencia }}%</b><small>Frequência · {{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }}</small></p>
                                 <p class="estatistica"><b>{{ resumo.entregues }} de {{ resumo.total }}</b><small>Atividades entregues<template v-if="resumo.atrasadas"> · <span class="text-[var(--ava-perigo)]">{{ plural(resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></template></small></p>
                             </div>
+                        </section>
+
+                        <!-- EaD: o bloco de progresso do Moodle (Nota Técnica 6/2025), com a barra por peso. -->
+                        <section v-if="frequencia_ead" class="painel p-4 space-y-2" aria-labelledby="progresso">
+                            <div class="flex items-baseline justify-between gap-2"><h2 id="progresso" class="text-sm font-semibold">Progresso nas atividades</h2><button type="button" class="link-texto text-xs" @click="aba = 'notas'">Ver item a item</button></div>
+                            <BarraFrequencia :itens="frequencia_ead.itens" :percentual="frequencia_ead.percentual" />
                         </section>
 
                         <section class="painel p-4" aria-labelledby="unidades">
@@ -259,16 +275,15 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                         <h2 id="freq" class="text-sm font-semibold">Frequência</h2>
                         <!-- EaD: a frequência vem da conclusão das atividades, cada uma com o seu peso. -->
                         <div v-if="frequencia_ead" class="space-y-2">
-                            <div><span class="text-2xl font-bold numero">{{ String(frequencia_ead.percentual).replace('.', ',') }}%</span> <span class="text-xs texto-3">pelas atividades concluídas</span></div>
-                            <!-- Neutra: no meio do curso um número baixo é normal, não é alerta. -->
-                            <ProgressBar :value="frequencia_ead.percentual" :show-value="false" class="!h-1.5 barra-neutra" aria-label="Frequência pelas atividades" />
+                            <p class="estatistica"><b>{{ String(frequencia_ead.percentual).replace('.', ',') }}%</b><small>pelas atividades concluídas · mínimo {{ turma.frequencia_minima }}%</small></p>
+                            <BarraFrequencia :itens="frequencia_ead.itens" :percentual="frequencia_ead.percentual" :legenda="false" compacta />
                             <ul class="divisoria text-sm">
-                                <li v-for="i in frequencia_ead.itens" :key="i.titulo" class="flex items-center justify-between gap-2 py-1.5">
-                                    <span class="flex items-center gap-2 min-w-0"><i :class="i.concluida ? 'pi pi-check-circle text-[var(--ava-sucesso)]' : 'pi pi-circle texto-3'" aria-hidden="true" /><span class="truncate">{{ i.titulo }}</span><span class="sr-only">{{ i.concluida ? ', concluída' : ', a fazer' }}</span></span>
-                                    <span class="numero texto-2 shrink-0">{{ String(i.peso).replace('.', ',') }}%</span>
+                                <li v-for="i in frequencia_ead.itens" :key="i.id" class="flex items-center justify-between gap-2 py-1.5">
+                                    <span class="min-w-0"><span class="block truncate">{{ i.titulo }}</span><span class="block text-xs texto-3">{{ i.material ? 'Material · marcar como feito' : (i.prazo ? `até ${data(i.prazo)}` : 'Atividade') }}</span></span>
+                                    <span class="flex items-center gap-2 shrink-0"><Tag :value="estadoTag[i.estado].rotulo" :severity="estadoTag[i.estado].cor" /><span class="numero texto-2 w-10 text-right">{{ String(i.peso).replace('.', ',') }}%</span></span>
                                 </li>
                             </ul>
-                            <p class="text-xs texto-3">Cada atividade concluída soma o seu peso. O professor registra o percentual no SIGAA.</p>
+                            <p class="text-xs texto-3">Cada item concluído soma o seu peso ("Concluído" ou "Com nota"). O professor registra o percentual no SIGAA.</p>
                             <h3 class="text-sm font-semibold pt-2">Diário de frequência</h3>
                             <p class="text-xs texto-3">Os encontros presenciais registrados no SIGAA.</p>
                         </div>

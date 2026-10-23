@@ -85,7 +85,7 @@ html {
 }
 @media (min-width: 1024px) {
     html {
-        scroll-padding-top: 1rem;
+        scroll-padding-top: 4.5rem; /* barra do topo fixa */
         scroll-padding-bottom: 6rem;
     }
 }

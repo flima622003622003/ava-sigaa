@@ -6,13 +6,15 @@ import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
 import Message from 'primevue/message';
 import Select from 'primevue/select';
-import { data, plural } from '@/formato';
+import { data, plural, relativo, tipoRotulo } from '@/formato';
+import BarraFrequencia from '@/Components/BarraFrequencia.vue';
 
-// Frequência da EaD pela conclusão das atividades (Nota Técnica 6/2025), no lugar do bloco "Completion Progress STED"
-// do Moodle: cada atividade tem tipo e peso; o % do aluno é a soma dos pesos do que ele concluiu. O AVA grava no SIGAA.
+// Frequência da EaD pela conclusão das atividades (Nota Técnica 6/2025), na mesma lógica do bloco "Completion Progress
+// STED" do Moodle: o professor escolhe os itens que contam (atividades e materiais) com tipo e peso; o % do aluno é a
+// soma dos pesos do que ele concluiu. A visão geral mostra a barra de cada aluno. O AVA grava o % no SIGAA.
 const props = defineProps({
     turmaId: String,
-    frequencia: Object, // { tipos, itens, resumo, alunos: {matrícula: %}, no_sigaa: {matrícula: {percentual, em}} }
+    frequencia: Object, // { tipos, itens, resumo, alunos: {matrícula: %}, visao_geral: {matrícula: {percentual, ultimo_acesso, estados}}, no_sigaa }
     alunos: Array, // já recortados pelo escopo de quem vê
     topicos: Array,
     podeEditar: Boolean,
@@ -50,7 +52,7 @@ const pct = (n) => (n === null || n === undefined ? '–' : `${String(n).replace
     <div class="space-y-5">
         <p class="text-sm texto-2 max-w-prose">
             Na EaD a frequência vem da conclusão das atividades (Nota Técnica 6/2025): cada atividade tem um tipo e um peso, e o percentual do aluno é a soma do que ele concluiu
-            (pela regra de conclusão de cada atividade, na aba Liberação). Meta: 50% síncronas e 50% assíncronas.
+            (atividades pela regra de conclusão de cada uma, na aba Liberação; materiais pelo "Marcar como feito" do aluno). Meta: 50% síncronas e 50% assíncronas.
         </p>
 
         <section class="painel p-5 space-y-4" aria-labelledby="pesos-titulo">
@@ -70,7 +72,7 @@ const pct = (n) => (n === null || n === undefined ? '–' : `${String(n).replace
                 <h4 class="text-xs font-semibold texto-3">{{ u.titulo }}</h4>
                 <ul class="divisoria">
                     <li v-for="l in u.linhas" :key="l.atividade_id" class="grid gap-2 py-2.5 sm:grid-cols-[minmax(0,1fr)_14rem_7rem] sm:items-center">
-                        <span class="text-sm">{{ item(l.atividade_id).titulo }}</span>
+                        <span class="text-sm">{{ item(l.atividade_id).titulo }}<span class="block text-xs texto-3">{{ tipoRotulo[item(l.atividade_id).item_tipo] }}<template v-if="item(l.atividade_id).material"> · conclusão: o aluno marca como feito</template></span></span>
                         <template v-if="podeEditar">
                             <Select :model-value="l.tipo" :options="opcoes" option-label="rotulo" option-value="valor" size="small" fluid :aria-label="`Tipo de ${item(l.atividade_id).titulo}`" @update:model-value="(t) => trocarTipo(l, t)" />
                             <InputNumber v-model="l.peso" :disabled="!l.tipo" suffix="%" :min="0" :max="100" :max-fraction-digits="1" locale="pt-BR" size="small" fluid :aria-label="`Peso de ${item(l.atividade_id).titulo}`" />
@@ -96,15 +98,17 @@ const pct = (n) => (n === null || n === undefined ? '–' : `${String(n).replace
             </div>
             <p v-if="!frequencia.resumo.configurada" class="px-5 pb-5 text-sm texto-3">Configure os pesos para calcular a frequência.</p>
             <ul v-else class="divisoria">
-                <li v-for="a in alunos" :key="a.matricula" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm">
-                    <span class="flex-1 min-w-[12rem] font-medium">{{ a.nome }}</span>
-                    <span class="numero"><b>{{ pct(frequencia.alunos[a.matricula]) }}</b> <span class="texto-3">pelas atividades</span></span>
-                    <span class="text-xs texto-3 min-w-[11rem] text-right">
+                <li v-for="a in alunos" :key="a.matricula" class="grid gap-x-4 gap-y-1.5 px-5 py-2.5 text-sm md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4rem_9rem] md:items-center">
+                    <span class="min-w-0"><span class="block font-medium">{{ a.nome }}</span><span class="block text-xs texto-3">{{ frequencia.visao_geral[a.matricula]?.ultimo_acesso ? `última vez ${relativo(frequencia.visao_geral[a.matricula].ultimo_acesso)}` : 'ainda não abriu a disciplina' }}</span></span>
+                    <BarraFrequencia v-if="frequencia.visao_geral[a.matricula]" :itens="frequencia.visao_geral[a.matricula].estados" :percentual="frequencia.alunos[a.matricula]" :legenda="false" compacta :rotulo="`Frequência de ${a.nome}`" />
+                    <b class="numero md:text-right">{{ pct(frequencia.alunos[a.matricula]) }}</b>
+                    <span class="text-xs texto-3 md:text-right">
                         <template v-if="frequencia.no_sigaa[a.matricula]">no SIGAA: {{ pct(frequencia.no_sigaa[a.matricula].percentual) }} em {{ data(frequencia.no_sigaa[a.matricula].em) }}</template>
                         <template v-else>ainda não registrada no SIGAA</template>
                     </span>
                 </li>
             </ul>
+            <div v-if="frequencia.resumo.configurada" class="px-5 pb-4"><BarraFrequencia :itens="[]" :percentual="0" :legenda="true" compacta class="legenda-so" /></div>
         </section>
 
         <Dialog v-model:visible="confirmar" modal header="Registrar a frequência no SIGAA" class="w-[min(28rem,calc(100vw-2rem))]">
@@ -126,5 +130,9 @@ const pct = (n) => (n === null || n === undefined ? '–' : `${String(n).replace
     border: 1px solid var(--ava-borda);
     border-radius: 0.5rem;
     background: var(--ava-suave);
+}
+/* Só a legenda das cores, sob a lista. */
+.legenda-so :deep(.barra-moodle) {
+    display: none;
 }
 </style>
