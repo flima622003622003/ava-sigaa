@@ -7,25 +7,12 @@ use App\Services\Turmas;
 abstract class Controller
 {
     /**
-     * Usuário logado. No modo "ver como aluno" (como o "Acessar como" do Moodle), nas páginas daquela turma a
-     * pessoa vira o aluno escolhido: vê as entregas, as notas e a frequência dele. Nada é gravado (VerComoAluno).
+     * Usuário logado. No modo "ver como" (suporte, como o "Acessar como" do Moodle), é a pessoa escolhida, em todo o
+     * AVA: as turmas, os papéis e os dados dela. Nada é gravado nesse modo (middleware VerComo).
      */
     protected function usuario(): array
     {
-        $usuario = session('usuario');
-        $modo = session('ver_como_aluno');
-        if ($modo && request()->route('turma') === $modo['turma_id']) {
-            return self::alunoDoModo($modo) + ['admin' => false];
-        }
-
-        return $usuario;
-    }
-
-    /** O aluno do modo "ver como aluno", no formato do usuário da sessão. */
-    public static function alunoDoModo(array $modo): array
-    {
-        return ['login' => 'ver-como:'.$modo['matricula'], 'nome' => $modo['nome'], 'perfil' => 'discente', 'matricula' => $modo['matricula'],
-            'polo' => $modo['polo'], 'curso' => $modo['curso'], 'ver_como' => $modo['turma_id']];
+        return \App\Support\VerComo::usuario() ?? session('usuario');
     }
 
     /** Turmas do usuário logado (SIGAA + cargos vinculados no AVA), com a configuração do curso. */

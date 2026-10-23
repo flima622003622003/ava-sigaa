@@ -67,7 +67,7 @@ const abasCel = computed(() => [
     { valor: 'roteiro', rotulo: 'Roteiro' },
 ]);
 // "Marcar como feito" (como no Moodle): só materiais que contam na frequência da EaD; dá para desfazer.
-const podeMarcar = computed(() => !props.equipe && !usePage().props.ver_como_aluno && props.atual && props.atual.tipo !== 'atividade' && props.conta_frequencia.includes(props.atual.id));
+const podeMarcar = computed(() => !props.equipe && !usePage().props.ver_como && props.atual && props.atual.tipo !== 'atividade' && props.conta_frequencia.includes(props.atual.id));
 const feito = computed(() => props.feitos.includes(props.atual?.id));
 const marcando = ref(false);
 const marcar = () => router.post(`/disciplinas/${props.turma.id}/itens/${props.atual.id}/feito`, { feito: !feito.value }, {

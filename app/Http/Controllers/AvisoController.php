@@ -10,7 +10,9 @@ class AvisoController extends Controller
     public function abrir(AvisoAva $aviso)
     {
         abort_unless(in_array($aviso->destinatario, AvisoAva::chavesDe($this->usuario()), true), 404);
-        $aviso->lido_em ??= now();
+        if (! \App\Support\VerComo::ativo()) {
+            $aviso->lido_em ??= now();
+        }
         $aviso->save();
 
         return redirect($aviso->url ?: '/');

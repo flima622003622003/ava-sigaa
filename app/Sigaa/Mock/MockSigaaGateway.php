@@ -45,6 +45,39 @@ class MockSigaaGateway implements SigaaGateway
         return $this->dados['usuarios'][$login] ?? null;
     }
 
+    public function buscarPessoas(string $termo, int $limite = 30): array
+    {
+        $t = Str::lower(Str::ascii(trim($termo)));
+        if (mb_strlen($t) < 2) {
+            return [];
+        }
+        $bate = fn (?string $s) => $s !== null && str_contains(Str::lower(Str::ascii($s)), $t);
+
+        // Alunos (com ou sem login no exemplo) e pessoas com login (docentes e técnicos).
+        $porMatricula = collect($this->dados['usuarios'])->filter(fn ($u) => $u['matricula'])->keyBy('matricula');
+        $alunos = collect($this->dados['alunos'])
+            ->filter(fn ($a) => $bate($a['nome']) || $bate($a['matricula']) || $bate($porMatricula[$a['matricula']]['login'] ?? null))
+            ->map(fn ($a) => $this->alunoPorMatricula($a['matricula']));
+        $outros = collect($this->dados['usuarios'])
+            ->filter(fn ($u) => $u['perfil'] !== 'discente' && ($bate($u['nome']) || $bate($u['login'])))
+            ->map(fn ($u) => ['login' => $u['login'], 'matricula' => null, 'nome' => $u['nome'], 'perfil' => $u['perfil'], 'curso' => null, 'polo' => null]);
+
+        return $outros->concat($alunos)->sortBy('nome')->take($limite)->values()->all();
+    }
+
+    public function alunoPorMatricula(string $matricula): ?array
+    {
+        $a = $this->dados['alunos'][$matricula] ?? null;
+        if (! $a) {
+            return null;
+        }
+        $comLogin = collect($this->dados['usuarios'])->firstWhere('matricula', $matricula);
+        $turma = collect($this->dados['turmas'])->first(fn ($t) => in_array($matricula, $t['matriculados'], true));
+
+        return ['login' => $comLogin['login'] ?? null, 'matricula' => (string) $matricula, 'nome' => $a['nome'], 'perfil' => 'discente',
+            'curso' => $comLogin['curso'] ?? ($turma['curso'] ?? null), 'polo' => $a['polo']];
+    }
+
     public function turmasDoUsuario(array $usuario): array
     {
         return collect($this->dados['turmas'])

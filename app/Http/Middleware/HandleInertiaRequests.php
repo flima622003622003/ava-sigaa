@@ -17,7 +17,8 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
-        $usuario = $request->session()->get('usuario');
+        // No "ver como", tudo o que a tela mostra é da pessoa vista (menu, turmas, sininho, curso).
+        $usuario = \App\Support\VerComo::usuario() ?? $request->session()->get('usuario');
 
         return [
             ...parent::share($request),
@@ -66,7 +67,7 @@ class HandleInertiaRequests extends Middleware
             'destacar_sigaa' => \App\Sigaa\Destaque::ativo(),
             'flash' => fn () => ['sucesso' => $request->session()->get('sucesso'), 'aviso' => $request->session()->get('aviso'), 'papel_novo' => $request->session()->get('papel_novo')],
             // "Ver como aluno": a faixa no topo e o botão de voltar ao próprio papel.
-            'ver_como_aluno' => fn () => $request->session()->get('ver_como_aluno') ? array_intersect_key($request->session()->get('ver_como_aluno'), array_flip(['turma_id', 'codigo', 'polo', 'nome', 'matricula'])) : null,
+            'ver_como' => fn () => $request->session()->get('ver_como') ? array_intersect_key($request->session()->get('ver_como'), array_flip(['nome', 'perfil'])) : null,
         ];
     }
 }

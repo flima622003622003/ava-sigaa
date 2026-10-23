@@ -17,6 +17,16 @@ final class DestaqueSigaaGateway implements SigaaGateway
         return Destaque::dados($this->sigaa->usuario(Destaque::limpar($login)));
     }
 
+    public function buscarPessoas(string $termo, int $limite = 30): array
+    {
+        return Destaque::dados($this->sigaa->buscarPessoas(Destaque::limpar($termo), $limite));
+    }
+
+    public function alunoPorMatricula(string $matricula): ?array
+    {
+        return Destaque::dados($this->sigaa->alunoPorMatricula(Destaque::limpar($matricula)));
+    }
+
     public function turmasDoUsuario(array $usuario): array
     {
         return Destaque::dados($this->sigaa->turmasDoUsuario(Destaque::limpar($usuario)));

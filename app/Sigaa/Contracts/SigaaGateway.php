@@ -20,6 +20,15 @@ interface SigaaGateway
      */
     public function usuario(string $login): ?array;
 
+    /**
+     * Pessoas pelo nome ou login (ou matrícula), para o "ver como" da administração:
+     * [{login (null se o aluno ainda não tem), matricula, nome, perfil (discente|docente|tecnico), curso (do aluno), polo}].
+     */
+    public function buscarPessoas(string $termo, int $limite = 30): array;
+
+    /** Aluno pela matrícula, no mesmo formato de usuario() (para o "ver como" de quem não tem login no exemplo). */
+    public function alunoPorMatricula(string $matricula): ?array;
+
     /** Turmas em que o usuário é discente, docente, mediador ou tutor no período atual. */
     public function turmasDoUsuario(array $usuario): array;
 

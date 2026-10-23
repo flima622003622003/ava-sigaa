@@ -26,7 +26,7 @@ const menuAdmin = [
     { url: '/admin', rotulo: 'Visão geral', icone: 'pi pi-chart-bar' },
     { url: '/admin/equipe', rotulo: 'Equipe dos cursos', icone: 'pi pi-users' },
     { url: '/admin/papeis', rotulo: 'Papéis e permissões', icone: 'pi pi-shield' },
-    { url: '/admin/ver-como-aluno', rotulo: 'Ver como aluno', icone: 'pi pi-eye' },
+    { url: '/admin/ver-como', rotulo: 'Ver como', icone: 'pi pi-eye' },
     { url: '/admin/subgrupos', rotulo: 'Subgrupos de polo', icone: 'pi pi-sitemap' },
     { url: '/admin/avaliacoes', rotulo: 'Avaliação periódica', icone: 'pi pi-clipboard' },
     { url: '/admin/apoio', rotulo: 'Apoio ao estudante', icone: 'pi pi-heart' },
@@ -89,9 +89,9 @@ watch(
     (msg) => msg && toast.add({ severity: 'warn', summary: msg, life: 6000 }),
     { immediate: true },
 );
-// "Ver como aluno" (como no Moodle): faixa fixa com o caminho de volta.
-const verComo = computed(() => page.props.ver_como_aluno);
-const voltarAoPapel = () => router.post('/ver-como-aluno/sair');
+// "Ver como" (suporte, como o "Acessar como" do Moodle): faixa fixa com o caminho de volta.
+const verComo = computed(() => page.props.ver_como);
+const voltarAoPapel = () => router.post('/ver-como/sair');
 
 const sair = () => router.post('/sair');
 const listaAberta = ref(false);
@@ -156,8 +156,7 @@ router.on('navigate', () => (listaAberta.value = false));
         <div class="min-w-0">
             <div v-if="verComo" class="faixa-ver-como" role="status">
                 <i class="pi pi-eye" aria-hidden="true" />
-                <span>Você está vendo <b>{{ verComo.codigo }}</b> como <b>{{ verComo.nome }}</b><template v-if="verComo.polo"> (polo {{ verComo.polo }})</template>, com as entregas, as notas e a frequência dessa matrícula. Nada é gravado.</span>
-                <Link :href="`/disciplinas/${verComo.turma_id}`" class="underline">Ir para a disciplina</Link>
+                <span>Você está vendo o AVA como <b>{{ verComo.nome }}</b> ({{ verComo.perfil.toLowerCase() }}), com as turmas, os papéis e os dados dessa pessoa. Nada é gravado.</span>
                 <Button label="Voltar ao meu papel" icon="pi pi-undo" size="small" severity="secondary" class="ml-auto" @click="voltarAoPapel" />
             </div>
             <!-- TEMPORÁRIO: de-para com o SIGAA. -->

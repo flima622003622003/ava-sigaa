@@ -82,44 +82,67 @@ class PapeisTest extends TestCase
         $this->como('equipe.sted', true)->post('/admin/papeis', ['nome' => 'X', 'escopo' => 'turma', 'permissoes' => ['apagar_tudo']])->assertSessionHasErrors('permissoes.0');
     }
 
-    public function test_ver_como_um_aluno_mostra_o_que_ele_ve_sem_gravar_nada(): void
+    public function test_administracao_busca_pelo_nome_e_ve_como_qualquer_pessoa(): void
     {
-        // A administração vê a LC-110 como a Bianca (entregas, notas e frequência dela).
-        $this->como('equipe.sted', true)->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertRedirect('/disciplinas/lc110-01');
-        $sessao = ['ver_como_aluno' => session('ver_como_aluno')];
-        $this->assertSame('Codó', $sessao['ver_como_aluno']['polo']);
+        // Busca por nome: alunos (mesmo sem login no exemplo) e equipe.
+        $this->como('equipe.sted', true)->get('/admin/ver-como?q=bianca')->assertInertia(fn (Assert $p) => $p
+            ->component('Admin/VerComoAluno')->where('pessoas.0.matricula', '2025200101')->where('pessoas.0.perfil', 'discente'));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina')->assertInertia(fn (Assert $p) => $p
+            ->where('pessoas.0.login', 'marina.costa')->where('pessoas.0.papeis', fn ($papeis) => count($papeis) === 2));
+
+        // Ver como a mediadora: o AVA dela, com as turmas e o papel dela (em todas as páginas).
+        $this->como('equipe.sted', true)->post('/admin/ver-como', ['login' => 'marina.costa'])->assertRedirect('/');
+        $sessao = ['ver_como' => session('ver_como')];
+        $this->como('equipe.sted', true)->withSession($sessao)->get('/')->assertInertia(fn (Assert $p) => $p
+            ->component('Docente/Inicio')->where('ver_como.nome', 'Marina Costa')->where('usuario.login', 'marina.costa'));
+        $this->como('equipe.sted', true)->withSession($sessao)->get('/turmas/lc110-01')->assertOk()->assertInertia(fn (Assert $p) => $p->where('papel', 'mediador'));
+
+        // Nada é gravado (nem nota, nem aviso lido).
+        $this->como('equipe.sted', true)->withSession($sessao)->post('/turmas/lc110-01/notas', ['avaliacao_id' => 'av1', 'notas' => [['matricula' => '2025200101', 'nota' => 9]]])->assertSessionHas('aviso');
+        $this->assertNull(collect(app(SigaaGateway::class)->avaliacoes('lc110-01'))->firstWhere('id', 'av1')['notas']['2025200101'] ?? null);
+
+        $this->como('equipe.sted', true)->withSession($sessao)->post('/ver-como/sair')->assertRedirect('/admin/ver-como');
+        $this->assertNull(session('ver_como'));
+    }
+
+    public function test_ver_como_aluno_sem_login_mostra_os_dados_dele_sem_gravar(): void
+    {
+        $this->como('equipe.sted', true)->post('/admin/ver-como', ['matricula' => '2025200101', 'q' => 'bianca'])->assertRedirect('/');
+        $sessao = ['ver_como' => session('ver_como')];
 
         $this->como('equipe.sted', true)->withSession($sessao)->get('/disciplinas/lc110-01')->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->component('Disciplina/Show')
-                ->where('frequencia_ead.percentual', 45)
-                ->where('ver_como_aluno.nome', 'Bianca Sousa')
-                // Equipe que a Bianca vê: professor e mediação de Codó (sem Grajaú nem coordenação).
+            ->assertInertia(fn (Assert $p) => $p->component('Disciplina/Show')->where('frequencia_ead.percentual', 45)
                 ->where('participantes.equipe', fn ($e) => collect($e)->pluck('login')->sort()->values()->all() === ['marina.costa', 'paulo.ramos', 'rita.campos']));
         $antes = \App\Models\ProgressoItem::count();
         $this->como('equipe.sted', true)->withSession($sessao)->get('/disciplinas/lc110-01/aulas/u1?item=e1-i4')->assertOk();
         $this->assertSame($antes, \App\Models\ProgressoItem::count()); // abrir não conta como "Visualizado"
-
-        // Nada é gravado.
-        $this->como('equipe.sted', true)->withSession($sessao)->post('/disciplinas/lc110-01/aulas/u1/forum', ['texto' => 'Dúvida de teste no modo aluno.'])->assertSessionHas('aviso');
         $this->como('equipe.sted', true)->withSession($sessao)->post('/disciplinas/lc110-01/itens/e1-i2/feito', ['feito' => false])->assertSessionHas('aviso');
-        $this->assertFalse(collect(app(SigaaGateway::class)->forum('lc110-01', 'u1'))->contains('texto', 'Dúvida de teste no modo aluno.'));
         $this->assertSame(45.0, (float) app(\App\Services\Frequencia::class)->doAluno('lc110-01', '2025200101')['percentual']);
-
-        $this->como('equipe.sted', true)->withSession($sessao)->post('/ver-como-aluno/sair')->assertRedirect('/admin/ver-como-aluno?turma=lc110-01');
-        $this->assertNull(session('ver_como_aluno'));
+        $this->como('equipe.sted', true)->withSession($sessao)->post('/ver-como/sair')->assertRedirect('/admin/ver-como?q=bianca');
     }
 
-    public function test_ver_como_aluno_so_da_administracao_ou_de_quem_recebeu_a_permissao(): void
+    public function test_ver_como_so_da_administracao_ou_de_quem_recebeu_a_permissao(): void
     {
-        // Por padrão, nem o professor nem a mediação.
+        $this->como('paulo.ramos')->get('/admin/ver-como')->assertForbidden();
+        $this->como('paulo.ramos')->post('/admin/ver-como', ['login' => 'joao.silva'])->assertForbidden();
         $this->como('paulo.ramos')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertForbidden();
-        $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertForbidden();
 
-        // A administração marca a permissão no papel do mediador: vale só para os alunos do escopo dela.
+        // Com a permissão marcada no papel: só os alunos do escopo, a partir da turma.
         $m = Papel::where('chave', 'mediador')->first();
         $m->update(['permissoes' => [...$m->permissoes, 'ver_como_aluno']]);
         app()->forgetInstance('papeis.cache');
         $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200101'])->assertRedirect('/disciplinas/lc110-01');
         $this->como('marina.costa')->post('/turmas/lc110-01/ver-como-aluno', ['matricula' => '2025200106'])->assertForbidden(); // Grajaú
+    }
+
+    public function test_ver_como_filtra_por_curso(): void
+    {
+        // Só o curso: todas as pessoas dele (alunos, professor e mediação vinculada no AVA).
+        $this->como('equipe.sted', true)->get('/admin/ver-como?curso=LC-EAD')->assertInertia(fn (Assert $p) => $p
+            ->where('pessoas', fn ($ps) => collect($ps)->pluck('nome')->map(fn ($n) => \App\Sigaa\Destaque::limpar($n))->intersect(['Bianca Sousa', 'Paulo Ramos', 'Marina Costa', 'Joana Reis'])->count() === 4
+                && ! collect($ps)->contains('login', 'joao.silva')));
+        // Nome e curso: a Marina não está em Ciência da Computação.
+        $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina&curso=CC')->assertInertia(fn (Assert $p) => $p->where('pessoas', []));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina&curso=LM-EAD')->assertInertia(fn (Assert $p) => $p->where('pessoas.0.login', 'marina.costa'));
     }
 }

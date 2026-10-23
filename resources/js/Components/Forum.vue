@@ -85,7 +85,7 @@ const abrirResposta = (id) => {
                     </div>
                     <p class="whitespace-pre-line max-w-prose">{{ r.texto }}</p>
                 </article>
-                <div v-if="responde && !$page.props.ver_como_aluno" class="ml-9">
+                <div v-if="responde && !$page.props.ver_como" class="ml-9">
                     <!-- Para a equipe, responder a uma dúvida que espera é a ação principal. -->
                     <Button v-if="respondendo !== p.id" label="Responder" icon="pi pi-reply" :text="!(equipe && aguardando(p))" size="small" :aria-label="`Responder ${p.autor}`" @click="abrirResposta(p.id)" />
                     <form v-else class="space-y-2" @submit.prevent="enviar(resposta, () => (respondendo = null))">
@@ -103,7 +103,7 @@ const abrirResposta = (id) => {
         </ol>
 
         <!-- Nova dúvida é do aluno; a equipe responde na fila acima. -->
-        <form v-if="!equipe && !$page.props.ver_como_aluno" class="space-y-1.5" @submit.prevent="enviar(nova)">
+        <form v-if="!equipe && !$page.props.ver_como" class="space-y-1.5" @submit.prevent="enviar(nova)">
             <label for="nova-duvida" class="sr-only">Nova dúvida (o professor e a mediação são avisados)</label>
             <div class="caixa-duvida" :class="{ invalida: nova.errors.texto }">
                 <Textarea id="nova-duvida" v-model="nova.texto" rows="1" auto-resize fluid :invalid="!!nova.errors.texto" :aria-describedby="nova.errors.texto ? 'erro-duvida' : undefined" placeholder="Escreva sua dúvida…" class="!border-0 !shadow-none !bg-transparent" />

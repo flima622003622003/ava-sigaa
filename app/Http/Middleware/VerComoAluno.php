@@ -6,15 +6,14 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** No modo "ver como aluno", nada é gravado nas páginas daquela turma (fórum, marcar como feito...). */
+/** No modo "ver como", nada é gravado: só trocar de pessoa, voltar ao próprio papel e sair do AVA. */
 class VerComoAluno
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $modo = $request->session()->get('ver_como_aluno');
-        // Trocar de aluno (ou sair do modo) é permitido; o resto que grava, não.
-        if ($modo && ! $request->isMethodSafe() && $request->route('turma') === $modo['turma_id'] && ! $request->routeIs('ver-como-aluno')) {
-            return back()->with('aviso', 'Você está vendo a disciplina como aluno: nada foi gravado. Volte ao seu papel para agir.');
+        if ($request->session()->has('ver_como') && ! $request->isMethodSafe()
+            && ! $request->routeIs('ver-como-aluno', 'ver-como.admin', 'ver-como.sair') && ! $request->is('sair')) {
+            return back()->with('aviso', 'Você está vendo o AVA como outra pessoa: nada foi gravado. Volte ao seu papel para agir.');
         }
 
         return $next($request);

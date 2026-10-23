@@ -43,9 +43,11 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.avaliativo.store');
 
     Route::get('/turmas/{turma}', [TurmaController::class, 'show'])->name('docente.turma');
+    // "Ver como" (suporte): a administração vê como qualquer pessoa; um papel com a permissão, como os alunos do seu escopo.
     Route::post('/turmas/{turma}/ver-como-aluno', [\App\Http\Controllers\VerComoAlunoController::class, 'entrar'])->name('ver-como-aluno');
-    Route::get('/admin/ver-como-aluno', [\App\Http\Controllers\VerComoAlunoController::class, 'index'])->name('admin.ver-como-aluno');
-    Route::post('/ver-como-aluno/sair', [\App\Http\Controllers\VerComoAlunoController::class, 'sair'])->name('ver-como-aluno.sair');
+    Route::get('/admin/ver-como', [\App\Http\Controllers\VerComoAlunoController::class, 'index'])->name('admin.ver-como');
+    Route::post('/admin/ver-como', [\App\Http\Controllers\VerComoAlunoController::class, 'entrarAdmin'])->name('ver-como.admin');
+    Route::post('/ver-como/sair', [\App\Http\Controllers\VerComoAlunoController::class, 'sair'])->name('ver-como.sair');
     Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->middleware('envio.unico')->name('docente.notas');
     Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->middleware('envio.unico')->name('docente.presenca');
     Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->middleware(['envio.unico', 'throttle:escrita'])->name('docente.equipe');
