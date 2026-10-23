@@ -66,6 +66,8 @@ export const opcoesEscala = (max) =>
 export const tipoAvaliacao = { regular: null, reposicao: 'Reposição', final: 'Final' };
 
 export const modalidadeRotulo = { assincrona: 'Assíncrona', sincrona: 'Síncrona', sincrona_mediada: 'Síncrona mediada', presencial: 'Presencial no polo' };
+// Na proposta V3, assíncrona é azul (c-info) e as síncronas ficam neutras (c-mute).
+export const modalidadeSeveridade = { assincrona: 'info', sincrona: 'secondary', sincrona_mediada: 'secondary', presencial: 'secondary' };
 
 export const tipoOfertaRotulo = { presencial: 'Presencial com carga a distância', ead: 'A distância (UAB)' };
 

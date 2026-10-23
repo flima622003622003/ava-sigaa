@@ -13,6 +13,10 @@ export default defineConfig({
                 bunny('Inter', {
                     weights: [400, 500, 600, 700],
                 }),
+                // Códigos e números de dados, como na proposta V3.
+                bunny('IBM Plex Mono', {
+                    weights: [500],
+                }),
             ],
         }),
         vue({

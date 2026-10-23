@@ -27,14 +27,14 @@ const props = defineProps({
     frequencia_ead: Object, // EaD: % pela conclusão das atividades (Nota Técnica 6/2025)
 });
 
-// Percurso do curso: o que é, com quem, o que estudar, o que entregar, como está indo.
+// Abas na ordem da proposta V3.
 const secoes = [
     { valor: 'visao', rotulo: 'Visão geral' },
-    { valor: 'plano', rotulo: 'Plano de curso' },
-    { valor: 'participantes', rotulo: 'Participantes' },
     { valor: 'aulas', rotulo: 'Aulas' },
     { valor: 'atividades', rotulo: 'Atividades' },
     { valor: 'notas', rotulo: 'Notas e frequência' },
+    { valor: 'participantes', rotulo: 'Participantes' },
+    { valor: 'plano', rotulo: 'Plano de curso' },
 ];
 const abas = secoes.map((s) => s.valor);
 const aba = ref(abas.includes(new URLSearchParams(location.search).get('aba')) ? new URLSearchParams(location.search).get('aba') : 'visao');
@@ -55,14 +55,10 @@ onBeforeUnmount(() => window.removeEventListener('popstate', aoVoltar));
 const atual = computed(() => props.topicos.find((t) => t.status === 'em_andamento' || t.status === 'pendencias') ?? props.topicos[0]);
 const atividadesPorId = computed(() => Object.fromEntries(props.atividades.map((a) => [a.id, a])));
 
-// Próximo passo (Regra do Agora Primeiro): o que está atrasado e o que vence ou acontece nos próximos 7 dias.
-const proximos = computed(() => {
-    const limite = Date.now() + 7 * 864e5;
-    return props.atividades
-        .filter((a) => a.situacao === 'atrasada' || (['pendente', 'agendada'].includes(a.situacao) && new Date(a.prazo) <= limite))
-        .sort((a, b) => (b.situacao === 'atrasada') - (a.situacao === 'atrasada') || new Date(a.prazo) - new Date(b.prazo))
-        .slice(0, 3);
-});
+// "Sua situação" da proposta, sem média (decisão: a consolidação é no SIGAA): a última nota registrada.
+const ultimaNota = computed(() => [...props.avaliacoes].filter((a) => a.tipo === 'regular' && a.resultado).pop() ?? null);
+// Bibliografia resumida: quantos títulos, quantos na biblioteca virtual e os autores (primeira palavra da referência).
+const autores = (lista) => lista.map((b) => b.referencia.split(/[,.]/)[0].trim()).map((a) => a.toLowerCase().replace(/\p{L}/u, (c) => c.toUpperCase())).join(' · ');
 // Cor da barra pela distância do mínimo: verde com folga, aviso perto do limite, perigo abaixo.
 const corFrequencia = computed(() => {
     const f = props.resumo.frequencia;
@@ -86,21 +82,19 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
         <Link href="/" class="texto-3">Início</Link> / <span class="texto-2">{{ turma.codigo }}</span>
     </nav>
 
-    <header class="flex flex-wrap items-start justify-between gap-4 mb-5">
-        <div class="space-y-1 min-w-0">
-            <h1 class="text-2xl font-semibold tracking-tight">{{ turma.nome }}</h1>
-            <p class="text-sm texto-3">
-                <span class="etiqueta-modalidade mr-1">{{ turma.modalidade.rotulo }}</span>
+    <header class="flex flex-wrap items-start justify-between gap-4 mb-4">
+        <div class="space-y-1.5 min-w-0">
+            <h1 class="text-xl font-semibold">{{ turma.nome }}</h1>
+            <p class="text-xs texto-3">
                 <span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }} · {{ turma.periodo }}</span>
                 · {{ turma.ch_total }} h<template v-if="turma.ch_distancia"> ({{ turma.ch_presencial }} h presenciais + {{ turma.ch_distancia }} h a distância)</template>
-                · {{ turma.horario }}<template v-if="$page.props.usuario.polo"> · polo {{ $page.props.usuario.polo }}</template>
-                · <button type="button" class="link-texto" @click="aba = 'participantes'">{{ participantes.alunos.length }} {{ participantes.alunos.length === 1 ? 'aluno' : 'alunos' }}</button>
+                <template v-if="$page.props.usuario.polo"> · polo {{ $page.props.usuario.polo }}</template>
             </p>
         </div>
-        <!-- A equipe fica aqui no topo; a aba Participantes lista só os alunos. -->
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Pessoa v-for="p in participantes.equipe" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.polo ? `${p.papel_rotulo} · polo ${p.polo}` : p.papel_rotulo" />
-            <BotaoLink :href="`/disciplinas/${turma.id}/aulas/${atual.id}#duvidas`" label="Tirar dúvida" icon="pi pi-comments" size="small" outlined />
+        <!-- Quem acompanha a turma (regente e mediação), com o caminho direto para tirar dúvida. -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Pessoa v-for="p in participantes.equipe" :key="p.login" :nome="p.nome" :papel="p.papel" :rotulo="p.polo ? `${p.papel_rotulo} · polo ${p.polo}` : p.papel_rotulo" pequeno />
+            <BotaoLink :href="`/disciplinas/${turma.id}/aulas/${atual.id}#duvidas`" label="Tirar dúvida" icon="pi pi-comments" size="small" severity="secondary" outlined />
         </div>
     </header>
 
@@ -117,74 +111,64 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
         <TabPanels class="!px-0 !bg-transparent">
             <!-- Visão geral -->
             <TabPanel value="visao">
-                <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
-                    <div class="space-y-6 min-w-0">
-                        <section class="painel p-5" aria-labelledby="proximo-passo">
-                            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                                <div>
-                                    <h2 id="proximo-passo" class="text-base font-semibold">Próximo passo</h2>
-                                    <p class="text-xs texto-3">atrasados e o que vence nos próximos 7 dias</p>
-                                </div>
-                                <BotaoLink v-if="atual && atual.status !== 'nao_aberta'" :href="`/disciplinas/${turma.id}/aulas/${atual.id}`" :label="`Continuar ${atual.titulo.split(':')[0]}`" icon="pi pi-arrow-right" icon-pos="right" size="small" />
+                <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] items-start">
+                    <div class="space-y-4 min-w-0">
+                        <section class="painel p-4 space-y-3" aria-labelledby="situacao">
+                            <h2 id="situacao" class="text-sm font-semibold">Sua situação</h2>
+                            <div class="grid gap-4 sm:grid-cols-3">
+                                <p class="estatistica">
+                                    <b>{{ ultimaNota ? nota(ultimaNota.resultado.nota) : '–' }}</b>
+                                    <small>{{ ultimaNota ? `Nota da ${ultimaNota.nome.toLowerCase()}` : 'Nenhuma nota ainda' }} ({{ resumo.avaliacoes_com_nota }} de {{ resumo.avaliacoes_regulares }} avaliações)</small>
+                                </p>
+                                <p v-if="resumo.frequencia_ead !== null" class="estatistica"><b>{{ String(resumo.frequencia_ead).replace('.', ',') }}%</b><small>Frequência pelas atividades</small></p>
+                                <p v-else class="estatistica"><b>{{ resumo.frequencia }}%</b><small>Frequência · {{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }}</small></p>
+                                <p class="estatistica"><b>{{ resumo.entregues }} de {{ resumo.total }}</b><small>Atividades entregues<template v-if="resumo.atrasadas"> · <span class="text-[var(--ava-perigo)]">{{ plural(resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></template></small></p>
                             </div>
-                            <div v-if="proximos.length" class="divisoria mt-1">
-                                <PrazoItem v-for="a in proximos" :key="a.id" :atividade="a" :mostrar-turma="false" />
-                            </div>
-                            <p v-else class="py-3 text-sm texto-2">Nada vence nos próximos 7 dias nesta disciplina.</p>
                         </section>
 
-                        <!-- Situação em uma linha: o que já está registrado no SIGAA, sem cartão de número grande. -->
-                        <p class="resumo-linha text-sm texto-2" aria-label="Sua situação">
-                            <span><b class="numero">{{ resumo.avaliacoes_com_nota }} de {{ resumo.avaliacoes_regulares }}</b> avaliações com nota no SIGAA</span>
-                            <span v-if="resumo.frequencia_ead !== null"><b class="numero">{{ String(resumo.frequencia_ead).replace('.', ',') }}%</b> de frequência pelas atividades</span>
-                            <span v-else><b class="numero">{{ resumo.frequencia }}%</b> de frequência ({{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }})</span>
-                            <span><b class="numero">{{ resumo.entregues }} de {{ resumo.total }}</b> atividades entregues<template v-if="resumo.atrasadas"> · <span class="text-[var(--ava-perigo)]">{{ plural(resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></template></span>
-                        </p>
-
-                        <section class="painel p-5" aria-labelledby="unidades">
-                            <div class="flex items-baseline justify-between mb-2"><h2 id="unidades" class="text-base font-semibold">Unidades</h2><span class="text-xs texto-3">situação pela entrega das atividades</span></div>
+                        <section class="painel p-4" aria-labelledby="unidades">
+                            <div class="flex items-baseline justify-between mb-1"><h2 id="unidades" class="text-sm font-semibold">Unidades</h2><span class="text-xs texto-3">Status calculado pelas entregas</span></div>
                             <ul class="divisoria">
-                                <li v-for="t in topicos" :key="t.id" class="flex flex-wrap items-center gap-3 py-3">
+                                <li v-for="t in topicos" :key="t.id" class="flex flex-wrap items-center gap-3 py-2.5">
                                     <i :class="{ concluida: 'pi pi-check-circle text-[var(--ava-sucesso)]', em_andamento: 'pi pi-circle text-[var(--ava-aviso)]', pendencias: 'pi pi-exclamation-circle text-[var(--ava-perigo)]', nao_aberta: 'pi pi-lock texto-3' }[t.status]" aria-hidden="true" />
                                     <div class="min-w-0 flex-1 basis-[calc(100%-2rem)] sm:basis-0">
-                                        <div class="font-medium">{{ t.titulo }}</div>
+                                        <Link v-if="t.status !== 'nao_aberta' && !t.bloqueio" :href="`/disciplinas/${turma.id}/aulas/${t.id}`" class="font-semibold no-underline text-inherit hover:underline">{{ t.titulo }}</Link>
+                                        <span v-else class="font-semibold">{{ t.titulo }}</span>
                                         <div class="text-xs texto-3">
-                                            {{ data(t.inicio) }} a {{ data(t.fim) }}
+                                            <template v-if="t.status === 'nao_aberta'">abre em {{ data(t.inicio) }}</template>
+                                            <template v-else>{{ data(t.inicio) }} a {{ data(t.fim) }}</template>
                                             <template v-if="t.bloqueio"> · {{ t.bloqueio }}</template>
                                             <template v-else-if="t.status !== 'nao_aberta'"> · {{ t.entregues }} de {{ t.total }} atividades entregues<template v-if="t.proximo_prazo"> · próximo prazo {{ data(t.proximo_prazo) }}</template></template>
                                         </div>
                                     </div>
                                     <Tag :value="statusTopicoTag[t.status].rotulo" :severity="statusTopicoTag[t.status].severidade" class="ml-7 sm:ml-0" />
-                                    <!-- Contornado: o botão cheio da área é o "Continuar" do Próximo passo. -->
-                                    <BotaoLink v-if="t.status !== 'nao_aberta' && !t.bloqueio" :href="`/disciplinas/${turma.id}/aulas/${t.id}`" :label="t.status === 'concluida' ? 'Revisar' : 'Abrir'" :aria-label="`${t.status === 'concluida' ? 'Revisar' : 'Abrir'} ${t.titulo}`" size="small" outlined />
+                                    <!-- "Continuar" só na unidade em andamento: leva à próxima pendência, na Sala de Aula. -->
+                                    <BotaoLink v-if="t.id === atual?.id && ['em_andamento', 'pendencias'].includes(t.status) && !t.bloqueio" :href="`/disciplinas/${turma.id}/aulas/${t.id}`" label="Continuar" :aria-label="`Continuar ${t.titulo}`" size="small" />
                                 </li>
                             </ul>
                         </section>
                     </div>
 
-                    <aside class="space-y-6">
-                        <section class="painel p-5" aria-labelledby="avaliado">
-                            <h2 id="avaliado" class="text-base font-semibold mb-2">Como você é avaliado</h2>
+                    <aside class="space-y-4">
+                        <section class="painel p-4" aria-labelledby="avaliado">
+                            <h2 id="avaliado" class="text-sm font-semibold mb-1">Como você é avaliado</h2>
                             <ul class="divisoria">
-                                <li v-for="av in avaliacoes" :key="av.id" class="flex justify-between gap-3 py-2.5">
+                                <li v-for="av in regulares" :key="av.id" class="flex justify-between gap-3 py-2">
                                     <div class="min-w-0">
-                                        <div class="font-medium">{{ av.nome }}<Tag v-if="tipoAvaliacao[av.tipo]" :value="tipoAvaliacao[av.tipo]" severity="secondary" class="ml-2 !text-[0.7rem]" /></div>
+                                        <div class="text-sm font-semibold">{{ av.nome }}</div>
                                         <div class="text-xs texto-3">{{ av.composicao }}</div>
                                     </div>
                                     <Tag v-if="av.resultado" :value="nota(av.resultado.nota)" :severity="av.resultado.nota >= turma.media_aprovacao ? 'success' : 'warn'" class="self-start" />
-                                    <span v-else class="text-xs texto-3 numero shrink-0">em {{ data(av.data) }}</span>
+                                    <span v-else class="text-xs texto-3 numero shrink-0">{{ data(av.data) }}</span>
                                 </li>
                             </ul>
                         </section>
-                        <section class="painel p-5" aria-labelledby="avisos-turma" v-if="avisos.length">
-                            <h2 id="avisos-turma" class="text-base font-semibold mb-2">Avisos</h2>
-                            <ul class="divisoria">
-                                <li v-for="a in avisos" :key="a.id" class="py-2.5">
-                                    <div class="font-medium">{{ a.titulo }}</div>
-                                    <p class="text-xs texto-2">{{ a.texto }}</p>
-                                    <div class="text-xs texto-3">{{ a.autor }} · {{ relativo(a.publicado_em) }}</div>
-                                </li>
-                            </ul>
+                        <section v-if="turma.bibliografia.basica.length" class="painel p-4 space-y-1.5 text-sm" aria-labelledby="biblio">
+                            <h2 id="biblio" class="text-sm font-semibold">Bibliografia</h2>
+                            <p><b>Básica</b> · {{ plural(turma.bibliografia.basica.length, 'título', 'títulos') }}<Tag v-if="turma.bibliografia.basica.some((b) => b.virtual)" :value="`${turma.bibliografia.basica.filter((b) => b.virtual).length} na biblioteca virtual`" severity="success" class="ml-1.5" /></p>
+                            <p class="text-xs texto-3">{{ autores(turma.bibliografia.basica) }}</p>
+                            <p v-if="turma.bibliografia.complementar.length"><b>Complementar</b> · {{ plural(turma.bibliografia.complementar.length, 'título', 'títulos') }}</p>
+                            <button type="button" class="link-texto text-xs" @click="aba = 'plano'">Ver no Plano de curso</button>
                         </section>
                     </aside>
                 </div>
@@ -228,7 +212,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
                     <section class="painel p-5 min-w-0" aria-labelledby="avaliacoes">
                         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-                            <h2 id="avaliacoes" class="text-base font-semibold">Avaliações</h2>
+                            <h2 id="avaliacoes" class="text-sm font-semibold">Avaliações</h2>
                             <span class="text-xs texto-3">Média para aprovação: {{ nota(turma.media_aprovacao) }}</span>
                         </div>
                         <!-- Celular: lista empilhada; a tabela de 4 colunas quebrava palavra por palavra. -->
@@ -272,7 +256,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                     </section>
 
                     <section class="painel p-5 space-y-3" aria-labelledby="freq">
-                        <h2 id="freq" class="text-base font-semibold">Frequência</h2>
+                        <h2 id="freq" class="text-sm font-semibold">Frequência</h2>
                         <!-- EaD: a frequência vem da conclusão das atividades, cada uma com o seu peso. -->
                         <div v-if="frequencia_ead" class="space-y-2">
                             <div><span class="text-2xl font-bold numero">{{ String(frequencia_ead.percentual).replace('.', ',') }}%</span> <span class="text-xs texto-3">pelas atividades concluídas</span></div>
@@ -288,7 +272,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                             <h3 class="text-sm font-semibold pt-2">Diário de frequência</h3>
                             <p class="text-xs texto-3">Os encontros presenciais registrados no SIGAA.</p>
                         </div>
-                        <div v-if="!frequencia_ead"><span class="text-2xl font-bold numero">{{ resumo.frequencia }}%</span> <span class="text-xs texto-3">{{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }} · mínimo {{ turma.frequencia_minima }}%</span></div>
+                        <p v-if="!frequencia_ead" class="estatistica"><b>{{ resumo.frequencia }}%</b><small>{{ resumo.presencas }} de {{ plural(resumo.aulas_registradas, 'aula', 'aulas') }} · mínimo {{ turma.frequencia_minima }}%</small></p>
                         <ProgressBar v-if="!frequencia_ead" :value="resumo.frequencia" :show-value="false" class="!h-1.5" :class="corFrequencia" aria-label="Frequência" />
                         <p v-if="!frequencia_ead" class="text-sm">Você ainda pode faltar <b>{{ resumo.faltas_restantes }} {{ resumo.faltas_restantes === 1 ? 'aula' : 'aulas' }}</b> neste semestre.</p>
                         <template v-if="encontros.length">
@@ -306,7 +290,7 @@ const encontros = computed(() => props.atividades.filter((a) => a.tipo === 'enco
                         </template>
                         <ul class="divisoria text-sm max-h-72 overflow-y-auto" tabindex="0" aria-label="Diário de frequência">
                             <li v-for="a in frequencia.aulas" :key="a.data" class="flex justify-between py-2">
-                                <span class="numero">{{ data(a.data) }}</span>
+                                <span class="numero">{{ data(a.data) }} · Aula presencial</span>
                                 <Tag :value="a.presente ? 'Presente' : 'Falta'" :severity="a.presente ? 'success' : 'danger'" />
                             </li>
                         </ul>

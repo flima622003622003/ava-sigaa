@@ -31,6 +31,8 @@ class HandleInertiaRequests extends Middleware
                         'codigo' => $t['codigo'],
                         'nome' => $t['nome'],
                         'periodo' => $t['periodo'],
+                        'turma' => $t['turma'],
+                        'papel_rotulo' => ($usuario['perfil'] ?? null) === 'discente' ? null : (collect($t['docentes'])->firstWhere('login', $usuario['login'])['papel_rotulo'] ?? null),
                         'curso_codigo' => $t['curso']['codigo'],
                         'curso_nome' => $t['oferta']['curso_nome'],
                         'tipo_oferta' => $t['oferta']['tipo_oferta'],
@@ -41,6 +43,10 @@ class HandleInertiaRequests extends Middleware
                     ])
                     ->all()
                 : [],
+            // Menu da equipe (proposta V3): entregas a corrigir e dúvidas sem resposta, no escopo de cada pessoa.
+            'menu_pendencias' => fn () => $usuario && ($usuario['perfil'] ?? null) !== 'discente'
+                ? app(\App\Services\Pendencias::class)->contagem(app(Turmas::class)->doUsuario($usuario), $usuario['login'])
+                : null,
             // Curso do aluno (um só), com o tipo de oferta configurado no painel.
             'curso_usuario' => fn () => ($usuario['perfil'] ?? null) === 'discente' && isset($usuario['curso'])
                 ? ['nome' => $usuario['curso']['nome'], 'tipo_oferta' => app(\App\Services\Ofertas::class)->doCurso($usuario['curso'])['tipo_oferta'], 'polo' => $usuario['polo'] ?? null]

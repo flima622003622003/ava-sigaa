@@ -18,24 +18,28 @@ const props = defineProps({
     envios: Array, // [{id, titulo, sem_envio: [matrículas]}]
     inicial: { type: Object, default: () => ({}) }, // { destinatarios, atividade_id } ao abrir pelo resumo da tarefa
     grupo: String, // "polo Codó · subgrupo Codó 1", para dizer a quem vai
+    selecionados: { type: Array, default: () => [] }, // matrículas marcadas na tabela de alunos (proposta V3)
 });
 
-const form = useForm({ destinatarios: 'todos', atividade_id: null, texto: '' });
+const form = useForm({ destinatarios: 'todos', atividade_id: null, matriculas: [], texto: '' });
 watch(visivel, (v) => {
     if (!v) return;
     form.clearErrors();
-    form.destinatarios = props.inicial.destinatarios ?? 'todos';
+    form.destinatarios = props.selecionados.length ? 'selecionados' : props.inicial.destinatarios ?? 'todos';
+    form.matriculas = [...props.selecionados];
     form.atividade_id = props.inicial.atividade_id ?? null;
 });
 
 const matriculas = computed(() => new Set(props.alunos.map((a) => a.matricula)));
 const contagem = computed(() => {
+    if (form.destinatarios === 'selecionados') return props.selecionados.length;
     if (form.destinatarios === 'atencao') return props.alunos.filter((a) => a.nivel !== 'em_dia').length;
     if (form.destinatarios === 'sem_envio') return (props.envios.find((e) => e.id === form.atividade_id)?.sem_envio ?? []).filter((m) => matriculas.value.has(m)).length;
     return props.alunos.length;
 });
 // "Atenção ou Risco" só quando a tela tem a situação dos alunos (na página da atividade não tem).
 const opcoes = computed(() => [
+    props.selecionados.length && { valor: 'selecionados', rotulo: `Os selecionados na tabela (${props.selecionados.length})` },
     { valor: 'todos', rotulo: 'Todos os meus alunos' },
     props.alunos.some((a) => a.nivel) && { valor: 'atencao', rotulo: 'Quem está em Atenção ou Risco' },
     { valor: 'sem_envio', rotulo: 'Quem não enviou uma atividade' },

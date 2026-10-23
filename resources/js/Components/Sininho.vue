@@ -40,6 +40,8 @@ const rotulo = computed(() => (avisos.value.nao_lidos ? `Avisos: ${avisos.value.
                     </li>
                 </ul>
                 <p v-else class="py-6 text-center text-sm texto-3">Nenhum aviso por enquanto.</p>
+                <!-- Página de avisos: notícias de todas as disciplinas e o histórico do sininho (fora do menu, para não repetir). -->
+                <a href="/avisos" class="flex min-h-8 items-center justify-center border-t border-[var(--ava-borda)] pt-2 text-sm font-medium">Ver todos os avisos</a>
             </div>
         </Popover>
     </div>

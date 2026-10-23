@@ -49,13 +49,17 @@ class InicioController extends Controller
                         'alunos' => count($painel),
                         'precisam_atencao' => count(array_filter($painel, fn ($a) => $a['nivel'] !== 'em_dia')),
                         'duvidas' => count($acomp->duvidasSemResposta($t['id'], $visiveis)),
+                        'correcoes' => collect(app(\App\Services\Pendencias::class)->correcoes([$t], $this->usuario()['login']))->sum(fn ($c) => count($c['alunos'])),
                     ];
                 }, $turmas),
             ]);
         }
 
         $matricula = $usuario['matricula'];
+        // "2 avisos novos" no card da disciplina (proposta V3): notícias dos últimos 3 dias.
+        $noticias = collect($sigaa->avisos(array_column($turmas, 'id')));
         $disciplinas = array_map(fn ($t) => [
+            'avisos_novos' => $noticias->where('turma_id', $t['id'])->filter(fn ($a) => \Illuminate\Support\Carbon::parse($a['publicado_em'])->gte(now()->subDays(3)))->count(),
             'id' => $t['id'],
             'codigo' => $t['codigo'],
             'nome' => $t['nome'],

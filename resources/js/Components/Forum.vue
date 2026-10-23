@@ -39,11 +39,31 @@ const abrirResposta = (id) => {
 </script>
 
 <template>
-    <section id="duvidas" class="painel p-5 scroll-mt-20" aria-labelledby="duvidas-titulo">
+    <section id="duvidas" class="painel p-4 scroll-mt-20" aria-labelledby="duvidas-titulo">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 id="duvidas-titulo" class="text-base font-semibold">{{ equipe ? 'Dúvidas desta unidade' : 'Dúvidas sobre esta aula' }}</h2>
+            <h2 id="duvidas-titulo" class="text-sm font-semibold">{{ equipe ? 'Dúvidas desta unidade' : 'Dúvidas sobre esta aula' }}</h2>
             <span class="text-xs" :class="equipe && semResposta ? 'font-medium text-[var(--ava-aviso)]' : 'texto-3'">
-                {{ perguntas.length }} {{ perguntas.length === 1 ? 'pergunta' : 'perguntas' }}<template v-if="perguntas.length"> · {{ semResposta ? `${semResposta} sem resposta` : 'todas respondidas' }}</template><template v-if="equipe && polo"> · polo {{ polo }}</template>
+                {{ perguntas.length }} {{ perguntas.length === 1 ? 'pergunta' : 'perguntas' }}<template v-if="perguntas.length"> · {{ equipe ? (semResposta ? `${semResposta} sem resposta` : 'todas respondidas') : `${perguntas.length - semResposta} ${perguntas.length - semResposta === 1 ? 'respondida' : 'respondidas'}` }}</template><template v-if="equipe && polo"> · polo {{ polo }}</template>
+
+<style scoped>
+/* Caixa de dúvida da proposta: campo e "Enviar" na mesma linha, com a borda do campo. */
+.caixa-duvida {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    padding: 0.25rem 0.375rem 0.25rem 0.25rem;
+    border: 1px solid var(--p-form-field-border-color);
+    border-radius: 0.5rem;
+    background: var(--ava-painel);
+}
+.caixa-duvida:focus-within {
+    outline: 2px solid var(--ava-marca);
+    outline-offset: 1px;
+}
+.caixa-duvida.invalida {
+    border-color: var(--ava-perigo);
+}
+</style>
             </span>
         </div>
         <p v-if="equipe && prazoHoras" class="mb-4 text-xs texto-3">Meta do curso: responder em até {{ prazoHoras }} horas. Quem responder primeiro tira a dúvida da fila.</p>
@@ -52,7 +72,7 @@ const abrirResposta = (id) => {
             <li v-for="p in perguntas" :key="p.id" class="space-y-3">
                 <article class="space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <Pessoa :nome="p.autor" :papel="p.papel" :rotulo="p.papel_rotulo ?? undefined" pequeno /><span class="text-xs texto-3">· {{ relativo(p.publicado_em) }}</span>
+                        <Pessoa :nome="p.autor" :papel="p.papel" :rotulo="p.papel === 'discente' ? '' : p.papel_rotulo ?? undefined" pequeno /><span class="text-xs texto-3">· {{ relativo(p.publicado_em) }}</span>
                         <Tag v-if="equipe && aguardando(p)" :value="foraDoPrazo(p) ? 'Aguardando · fora do prazo' : 'Aguardando resposta'" :severity="foraDoPrazo(p) ? 'danger' : 'warn'" />
                     </div>
                     <p class="pl-9 whitespace-pre-line max-w-prose">{{ p.texto }}</p>
@@ -83,11 +103,33 @@ const abrirResposta = (id) => {
         </ol>
 
         <!-- Nova dúvida é do aluno; a equipe responde na fila acima. -->
-        <form v-if="!equipe" class="space-y-2" @submit.prevent="enviar(nova)">
-            <label for="nova-duvida" class="font-medium">Nova dúvida</label>
-            <Textarea id="nova-duvida" v-model="nova.texto" rows="3" auto-resize fluid :invalid="!!nova.errors.texto" placeholder="Escreva sua dúvida. O professor e a mediação são avisados." />
-            <Message v-if="nova.errors.texto" severity="error" size="small" variant="simple">{{ nova.errors.texto }}</Message>
-            <Button type="submit" label="Publicar no fórum" icon="pi pi-send" size="small" :loading="nova.processing" />
+        <form v-if="!equipe" class="space-y-1.5" @submit.prevent="enviar(nova)">
+            <label for="nova-duvida" class="sr-only">Nova dúvida (o professor e a mediação são avisados)</label>
+            <div class="caixa-duvida" :class="{ invalida: nova.errors.texto }">
+                <Textarea id="nova-duvida" v-model="nova.texto" rows="1" auto-resize fluid :invalid="!!nova.errors.texto" :aria-describedby="nova.errors.texto ? 'erro-duvida' : undefined" placeholder="Escreva sua dúvida…" class="!border-0 !shadow-none !bg-transparent" />
+                <Button type="submit" label="Enviar" size="small" :loading="nova.processing" class="self-end shrink-0" />
+            </div>
+            <Message v-if="nova.errors.texto" id="erro-duvida" severity="error" size="small" variant="simple">{{ nova.errors.texto }}</Message>
         </form>
     </section>
 </template>
+
+<style scoped>
+/* Caixa de dúvida da proposta: campo e "Enviar" na mesma linha, com a borda do campo. */
+.caixa-duvida {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    padding: 0.25rem 0.375rem 0.25rem 0.25rem;
+    border: 1px solid var(--p-form-field-border-color);
+    border-radius: 0.5rem;
+    background: var(--ava-painel);
+}
+.caixa-duvida:focus-within {
+    outline: 2px solid var(--ava-marca);
+    outline-offset: 1px;
+}
+.caixa-duvida.invalida {
+    border-color: var(--ava-perigo);
+}
+</style>

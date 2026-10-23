@@ -105,6 +105,8 @@ class TurmaController extends Controller
             )),
             'mensagens' => MensagemEquipe::where('turma_id', $turmaId)->orderBy('created_at')->get(),
             'participantes' => $participantes->daTurma($turma, $this->usuario()),
+            // Correções da proposta V3: entregas enviadas e sem nota no SIGAA, no escopo de quem vê.
+            'correcoes' => app(\App\Services\Pendencias::class)->correcoes([$turma], $this->usuario()['login']),
         ]);
     }
 
@@ -278,7 +280,9 @@ class TurmaController extends Controller
 
         $atividades = collect($sigaa->atividades($turmaId))->whereIn('tipo', self::COM_ENVIO);
         $dados = $request->validate([
-            'destinatarios' => ['required', Rule::in(['todos', 'atencao', 'sem_envio'])],
+            'destinatarios' => ['required', Rule::in(['todos', 'atencao', 'sem_envio', 'selecionados'])],
+            'matriculas' => ['nullable', 'required_if:destinatarios,selecionados', 'array', 'max:500'],
+            'matriculas.*' => ['string'],
             'atividade_id' => ['nullable', 'required_if:destinatarios,sem_envio', Rule::in($atividades->pluck('id')->all())],
             'texto' => ['required', 'string', 'min:3', 'max:2000'],
         ], [
@@ -290,6 +294,8 @@ class TurmaController extends Controller
         $visiveis = array_column(Escopo::filtrar($sigaa->participantes($turmaId), $escopo->alunosDaEquipe($turma, $vinculo)), 'matricula');
         $para = match ($dados['destinatarios']) {
             'atencao' => array_column(array_filter(Escopo::filtrar($acomp->painelTurma($turma), $visiveis), fn ($a) => $a['nivel'] !== 'em_dia'), 'matricula'),
+            // Selecionados na tabela: só os que estão no escopo de quem manda (o resto é ignorado).
+            'selecionados' => array_values(array_intersect($visiveis, $dados['matriculas'] ?? [])),
             'sem_envio' => array_column(array_filter($this->resumoEnvios($turmaId, $atividades->firstWhere('id', $dados['atividade_id']), $visiveis)['alunos'], fn ($a) => in_array($a['situacao'], ['sem_envio', 'atrasado'], true)), 'matricula'),
             default => $visiveis,
         };

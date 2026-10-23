@@ -4,10 +4,11 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Drawer from 'primevue/drawer';
+import Tag from 'primevue/tag';
+import MenuTurmas from '@/Components/MenuTurmas.vue';
 import Toast from 'primevue/toast';
 import { useToast } from 'primevue/usetoast';
 import MenuAcessibilidade from '@/Components/MenuAcessibilidade.vue';
-import MenuTurmas from '@/Components/MenuTurmas.vue';
 import Sininho from '@/Components/Sininho.vue';
 import { iniciais } from '@/formato';
 
@@ -27,6 +28,8 @@ const menuAdmin = [
     { url: '/admin/subgrupos', rotulo: 'Subgrupos de polo', icone: 'pi pi-sitemap' },
     { url: '/admin/avaliacoes', rotulo: 'Avaliação periódica', icone: 'pi pi-clipboard' },
     { url: '/admin/apoio', rotulo: 'Apoio ao estudante', icone: 'pi pi-heart' },
+    { url: '/admin/ldap', rotulo: 'Login LDAP', icone: 'pi pi-key' },
+    { url: '/admin/email', rotulo: 'E-mail de saída', icone: 'pi pi-envelope' },
 ];
 const urlAtual = computed(() => page.url.split('?')[0]);
 
@@ -49,6 +52,29 @@ const contexto = computed(() => {
 });
 
 const ativo = (url) => (url === '/' ? urlAtual.value === '/' : urlAtual.value.startsWith(url));
+
+// Menu da proposta V3. Aluno: Início, Agenda, Notas e frequência, Avisos, disciplinas do período e Ajuda.
+// Equipe: Início, Correções e Dúvidas (com os números), e as turmas.
+const pendencias = computed(() => page.props.menu_pendencias);
+const menuPrincipal = computed(() => (docente.value
+    ? [
+        { url: '/', rotulo: 'Início', icone: 'pi pi-home' },
+        { url: '/correcoes', rotulo: 'Correções', icone: 'pi pi-file-check', n: pendencias.value?.correcoes, cor: 'danger' },
+        { url: '/duvidas', rotulo: 'Dúvidas', icone: 'pi pi-comments', n: pendencias.value?.duvidas, cor: 'warn' },
+    ]
+    : [
+        { url: '/', rotulo: 'Início', icone: 'pi pi-home' },
+        { url: '/agenda', rotulo: 'Agenda', icone: 'pi pi-calendar' },
+        { url: '/notas', rotulo: 'Notas e frequência', icone: 'pi pi-clipboard', curto: 'Notas' },
+        // Avisos ficam no sininho do topo (decisão de 22/10): sem item repetido no menu.
+    ]));
+// Sala de Aula ocupa a tela toda, sem o menu lateral (proposta V3); o topo continua.
+const telaCheia = computed(() => /^\/disciplinas\/[^/]+\/aulas\//.test(urlAtual.value));
+const papelUsuario = computed(() => {
+    if (!docente.value) return [usuario.value.matricula, page.props.curso_usuario?.nome].filter(Boolean).join(' · ');
+    const papeis = [...new Set(turmas.value.map((t) => t.papel_rotulo).filter(Boolean))];
+    return papeis.length ? papeis.join(' · ') : temTurmas.value ? 'Equipe' : 'Administração';
+});
 const urlTurma = (t) => (docente.value ? `/turmas/${t.id}` : `/disciplinas/${t.id}`);
 
 watch(
@@ -63,27 +89,34 @@ router.on('navigate', () => (listaAberta.value = false));
 </script>
 
 <template>
-    <div class="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
+    <div class="min-h-dvh lg:grid" :class="telaCheia ? 'lg:grid-cols-1' : 'lg:grid-cols-[16rem_1fr]'">
         <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[var(--ava-painel)] focus:px-3 focus:py-2">Pular para o conteúdo</a>
 
         <!-- Barra lateral (desktop) -->
-        <aside class="hidden lg:flex flex-col sticky top-0 h-dvh border-r border-[var(--ava-borda)] bg-[var(--ava-painel)]" aria-label="Menu principal">
+        <aside v-if="!telaCheia" class="hidden lg:flex flex-col sticky top-0 h-dvh border-r border-[var(--ava-borda)] bg-[var(--ava-painel)]" aria-label="Menu principal">
             <Link href="/" class="block px-5 pt-4 pb-3 border-b border-[var(--ava-borda)] no-underline">
                 <img src="/img/marca-sted.png" srcset="/img/marca-sted.png 1x, /img/marca-sted-grande.png 2x" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-clara h-14 w-auto" width="187" height="56">
                 <img src="/img/marca-sted-escura.png" srcset="/img/marca-sted-escura.png 1x, /img/marca-sted-escura-grande.png 2x" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-escura h-14 w-auto" width="187" height="56">
                 <span class="mt-2 block text-xs font-medium texto-3">Ambiente Virtual{{ secao }}</span>
             </Link>
 
-            <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
-                <Link v-if="temTurmas" href="/" class="item-menu" :class="{ ativo: ativo('/') }"><i class="pi pi-home" aria-hidden="true" />Início</Link>
+            <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
+                <template v-if="temTurmas">
+                    <Link v-for="m in menuPrincipal" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: ativo(m.url) }" :aria-current="ativo(m.url) ? 'page' : undefined">
+                        <i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}
+                        <Tag v-if="m.n" :value="m.n" :severity="m.cor" class="ml-auto" :aria-label="`${m.n} pendentes`" />
+                    </Link>
 
-                <template v-if="usuario.admin">
-                    <div class="px-3 pt-5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">Administração</div>
-                    <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
+                    <!-- Curso › período › disciplina, em cascata. -->
+                    <MenuTurmas :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :rotulo="docente ? 'Minhas turmas' : 'Disciplinas'" :com-turma="docente" />
+
+                    <!-- Ajuda/Apoio ao estudante fica no cartão do Início (decisão de 22/10), não no menu. -->
                 </template>
 
-                <!-- Curso > período > disciplina; o nome longo é cortado e o tooltip mostra o nome inteiro. -->
-                <MenuTurmas v-if="temTurmas" :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :rotulo="docente ? 'Minhas turmas' : 'Disciplinas'" />
+                <template v-if="usuario.admin">
+                    <div class="titulo-secao">Administração</div>
+                    <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
+                </template>
             </nav>
 
             <div class="border-t border-[var(--ava-borda)] p-4">
@@ -91,7 +124,7 @@ router.on('navigate', () => (listaAberta.value = false));
                     <Avatar :label="iniciais(usuario.nome)" shape="circle" class="!bg-[var(--ava-marca-forte)] !text-white shrink-0" />
                     <div class="min-w-0 flex-1 leading-tight">
                         <div class="font-medium truncate">{{ usuario.nome }}</div>
-                        <div class="text-xs texto-3 truncate">{{ usuario.matricula ?? (temTurmas ? 'Equipe' : 'Administração') }}</div>
+                        <div class="text-xs texto-3">{{ papelUsuario }}</div>
                     </div>
                 </div>
             </div>
@@ -117,6 +150,11 @@ router.on('navigate', () => (listaAberta.value = false));
             </p>
             <!-- Topo (desktop): tema, acessibilidade e sair à direita, como no painel da Tutoria UAB. -->
             <header class="hidden lg:flex items-center justify-end gap-2 border-b border-[var(--ava-borda)] bg-[var(--ava-painel)] px-8 py-1.5" aria-label="Curso, preferências e saída">
+                <!-- Sem o menu lateral (Sala de Aula), a marca vai para o topo e leva ao Início. -->
+                <Link v-if="telaCheia" href="/" class="mr-4 block shrink-0 no-underline" aria-label="Início">
+                    <img src="/img/marca-sted.png" alt="UFMA — STED · Ambiente Virtual" class="marca-clara h-9 w-auto" width="120" height="36">
+                    <img src="/img/marca-sted-escura.png" alt="UFMA — STED · Ambiente Virtual" class="marca-escura h-9 w-auto" width="120" height="36">
+                </Link>
                 <!-- Em que curso a pessoa está; quem atua em vários vê o primeiro e quantos mais (lista completa no tooltip). -->
                 <p v-if="contexto" v-tooltip.bottom="contexto.todos ? { value: contexto.todos, showDelay: 300 } : null" class="mr-auto min-w-0 truncate text-sm" :tabindex="contexto.todos ? 0 : undefined">
                     <span class="font-medium">{{ contexto.texto }}</span><span v-if="contexto.detalhe" class="texto-3"> · {{ contexto.detalhe }}</span>
@@ -129,24 +167,29 @@ router.on('navigate', () => (listaAberta.value = false));
             </header>
 
             <main id="conteudo" class="min-w-0 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
-                <div class="mx-auto max-w-6xl">
+                <div class="mx-auto" :class="telaCheia ? 'max-w-7xl' : 'max-w-6xl'">
                     <slot />
                 </div>
             </main>
         </div>
 
-        <!-- Abas (celular) -->
-        <nav class="lg:hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-[var(--ava-borda)] bg-[var(--ava-painel)] pb-[env(safe-area-inset-bottom)]" aria-label="Menu">
-            <Link href="/" class="aba" :class="{ ativo: ativo('/') }"><i class="pi pi-home" aria-hidden="true" />Início</Link>
-            <button type="button" class="aba" :class="{ ativo: urlAtual !== '/' }" @click="listaAberta = true"><i :class="temTurmas ? 'pi pi-book' : 'pi pi-bars'" aria-hidden="true" />{{ !temTurmas ? 'Menu' : docente ? 'Turmas' : 'Disciplinas' }}</button>
+        <!-- Abas (celular), como na proposta V3: Início, Disciplinas, Agenda e Notas (Avisos ficam no sininho); equipe: Início, Turmas, Correções, Dúvidas. -->
+        <nav class="lg:hidden fixed inset-x-0 bottom-0 z-20 grid border-t border-[var(--ava-borda)] bg-[var(--ava-painel)] pb-[env(safe-area-inset-bottom)]" :class="temTurmas ? 'grid-cols-4' : 'grid-cols-2'" aria-label="Menu">
+            <Link href="/" class="aba" :class="{ ativo: ativo('/') && !listaAberta }" :aria-current="ativo('/') ? 'page' : undefined"><i class="pi pi-home" aria-hidden="true" />Início</Link>
+            <button type="button" class="aba" :class="{ ativo: listaAberta || /^\/(disciplinas|turmas)\//.test(urlAtual) }" @click="listaAberta = true"><i :class="temTurmas ? 'pi pi-book' : 'pi pi-bars'" aria-hidden="true" />{{ !temTurmas ? 'Menu' : docente ? 'Turmas' : 'Disciplinas' }}</button>
+            <template v-if="temTurmas">
+                <Link v-for="m in menuPrincipal.filter((x) => ['/agenda', '/notas', '/correcoes', '/duvidas'].includes(x.url))" :key="m.url" :href="m.url" class="aba" :class="{ ativo: ativo(m.url) && !listaAberta }" :aria-current="ativo(m.url) ? 'page' : undefined">
+                    <span class="relative"><i :class="m.icone" aria-hidden="true" /><span v-if="m.n" class="contador">{{ m.n }}</span></span>{{ m.curto ?? m.rotulo }}
+                </Link>
+            </template>
         </nav>
 
         <Drawer v-model:visible="listaAberta" position="bottom" :header="!temTurmas ? 'Administração' : docente ? 'Minhas turmas' : 'Minhas disciplinas'" class="!h-auto">
             <nav v-if="usuario.admin" class="space-y-0.5 mb-3" aria-label="Administração">
                 <Link v-for="m in menuAdmin" :key="m.url" :href="m.url" class="item-menu" :class="{ ativo: m.url === '/admin' ? urlAtual === '/admin' : ativo(m.url) }"><i :class="m.icone" aria-hidden="true" />{{ m.rotulo }}</Link>
             </nav>
-            <nav class="space-y-0.5">
-                <MenuTurmas v-if="temTurmas" :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :rotulo="docente ? 'Minhas turmas' : 'Disciplinas'" />
+            <nav v-if="temTurmas" class="space-y-0.5" :aria-label="docente ? 'Minhas turmas' : 'Minhas disciplinas'">
+                <MenuTurmas :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :rotulo="docente ? 'Minhas turmas' : 'Disciplinas'" :com-turma="docente" />
             </nav>
         </Drawer>
 
@@ -175,8 +218,44 @@ router.on('navigate', () => (listaAberta.value = false));
     color: var(--ava-marca-texto);
     font-weight: 600;
 }
-.item-menu.ativo .codigo {
+.item-menu.ativo .codigo-menu {
     color: inherit;
+}
+/* Disciplina no menu: código em fonte de dados à esquerda e o nome quebrando linha, como na proposta. */
+.item-menu.disciplina {
+    align-items: flex-start;
+    font-size: 0.8rem;
+    padding-block: 0.4rem;
+    min-height: 2.25rem;
+}
+.codigo-menu {
+    font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    color: var(--ava-texto-3);
+    min-width: 4.4rem;
+    padding-top: 0.1rem;
+    white-space: nowrap;
+}
+.titulo-secao {
+    padding: 0.9rem 0.75rem 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ava-texto-3);
+}
+.contador {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.7rem;
+    min-width: 1rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    background: var(--ava-marca-forte);
+    color: #fff;
+    font-size: 0.6rem;
+    line-height: 1rem;
+    font-weight: 700;
 }
 .aba {
     display: grid;

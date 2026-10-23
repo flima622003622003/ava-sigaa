@@ -1,7 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import Tag from 'primevue/tag';
-import { dataExtenso, diaMes, diaSemana, hora, mesCurto, modalidadeRotulo, situacaoTag, tipoIcone } from '@/formato';
+import { dataExtenso, diaMes, diaSemana, hora, modalidadeRotulo, modalidadeSeveridade, situacaoTag } from '@/formato';
 
 defineProps({
     atividade: { type: Object, required: true },
@@ -14,11 +14,9 @@ defineProps({
         <span class="data" :class="{ atrasada: atividade.situacao === 'atrasada' }" aria-hidden="true">
             <small>{{ diaSemana(atividade.prazo) }}</small>
             <b class="numero">{{ diaMes(atividade.prazo) }}</b>
-            <small class="mes">{{ mesCurto(atividade.prazo) }}</small>
         </span>
         <span class="min-w-0 flex-1 basis-[11rem]">
-            <span class="flex items-center gap-2 font-medium">
-                <i :class="tipoIcone[atividade.tipo]" class="texto-3 text-xs" aria-hidden="true" />
+            <span class="flex items-center gap-2 font-semibold">
                 <span class="truncate">{{ atividade.titulo }}</span>
             </span>
             <span class="block text-xs texto-3 truncate">
@@ -32,7 +30,7 @@ defineProps({
             </span>
         </span>
         <span class="flex flex-wrap justify-end gap-1.5 shrink-0 ml-auto">
-            <span class="hidden sm:inline"><Tag :value="modalidadeRotulo[atividade.modalidade]" severity="secondary" /></span>
+            <span class="hidden sm:inline"><Tag :value="modalidadeRotulo[atividade.modalidade]" :severity="modalidadeSeveridade[atividade.modalidade]" /></span>
             <Tag v-if="atividade.bloqueio" value="Bloqueada" severity="secondary" icon="pi pi-lock" />
             <Tag v-else :value="situacaoTag[atividade.situacao].rotulo" :severity="situacaoTag[atividade.situacao].severidade" />
         </span>

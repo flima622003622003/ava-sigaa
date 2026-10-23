@@ -25,6 +25,15 @@ Route::post('/sair', [EntrarController::class, 'destroy'])->name('sair');
 Route::middleware(Autenticado::class)->group(function () {
     Route::get('/', InicioController::class)->name('inicio');
 
+    // Menu da proposta V3.
+    Route::get('/agenda', [\App\Http\Controllers\GeralController::class, 'agenda'])->name('agenda');
+    Route::get('/notas', [\App\Http\Controllers\GeralController::class, 'notas'])->name('notas');
+    Route::get('/avisos', [\App\Http\Controllers\GeralController::class, 'avisos'])->name('avisos');
+    Route::get('/apoio', [\App\Http\Controllers\GeralController::class, 'apoio'])->name('apoio');
+    Route::get('/busca', \App\Http\Controllers\BuscaController::class)->name('busca');
+    Route::get('/correcoes', [\App\Http\Controllers\GeralController::class, 'correcoes'])->name('correcoes');
+    Route::get('/duvidas', [\App\Http\Controllers\GeralController::class, 'duvidas'])->name('duvidas');
+
     Route::get('/disciplinas/{turma}', [DisciplinaController::class, 'show'])->name('disciplina');
     Route::get('/disciplinas/{turma}/participantes', [ParticipantesController::class, 'show'])->name('participantes');
     Route::get('/disciplinas/{turma}/aulas/{topico}', [SalaDeAulaController::class, 'show'])->name('sala');

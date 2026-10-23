@@ -2,13 +2,14 @@
 import { computed, ref, useId, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 
-// Disciplinas do menu agrupadas por curso e, dentro dele, por período. Com mais de uma disciplina,
-// cada curso abre e fecha; o curso da página atual começa aberto.
+// Disciplinas (ou turmas) do menu em cascata: curso › período › disciplina (pedido de 22/10). Cada curso
+// abre e fecha; o curso da página atual começa aberto (com um curso só, ele fica aberto).
 const props = defineProps({
     turmas: Array, // menu_turmas: id, codigo, nome, periodo, curso_codigo, curso_nome, tipo_oferta, polo
     urlTurma: Function,
     ativo: Function,
     rotulo: String, // "Minhas turmas" | "Disciplinas"
+    comTurma: Boolean, // equipe: "· T01" depois do nome
 });
 
 const id = useId();
@@ -23,7 +24,7 @@ const grupos = computed(() => {
     }
     return [...mapa.values()].map((g) => ({ ...g, periodos: [...g.periodos.entries()].sort((a, b) => b[0].localeCompare(a[0])) }));
 });
-const agrupar = computed(() => props.turmas.length > 1);
+const agrupar = computed(() => props.turmas.length > 0);
 
 const abertos = ref(new Set());
 const doAtual = () => grupos.value.find((g) => g.periodos.flatMap(([, lista]) => lista).some((t) => props.ativo(props.urlTurma(t))))?.codigo;
@@ -68,9 +69,9 @@ const alternar = (codigo) => (abertos.value.has(codigo) ? abertos.value.delete(c
             <div v-show="abertos.has(g.codigo)" :id="`${id}-${g.codigo}`" class="pl-3 space-y-0.5">
                 <template v-for="[periodo, lista] in g.periodos" :key="periodo">
                     <div class="px-3 pt-1.5 pb-0.5 text-[0.7rem] font-semibold texto-3 numero">{{ periodo }}</div>
-                    <Link v-for="t in lista" :key="t.id" v-tooltip.right="{ value: `${t.codigo} · ${t.nome}`, showDelay: 300 }" :href="urlTurma(t)" class="item-menu" :class="{ ativo: ativo(urlTurma(t)) }">
-                        <span class="codigo text-[0.7rem] w-[4.6rem] shrink-0 whitespace-nowrap">{{ t.codigo }}</span>
-                        <span class="truncate">{{ t.nome }}</span>
+                    <Link v-for="t in lista" :key="t.id" :href="urlTurma(t)" class="item-menu disciplina" :class="{ ativo: ativo(urlTurma(t)) }" :aria-current="ativo(urlTurma(t)) ? 'page' : undefined">
+                        <span class="codigo-menu">{{ t.codigo }}</span>
+                        <span class="min-w-0">{{ t.nome }}<template v-if="comTurma"> · T{{ t.turma }}</template></span>
                     </Link>
                 </template>
             </div>
@@ -80,11 +81,11 @@ const alternar = (codigo) => (abertos.value.has(codigo) ? abertos.value.delete(c
 
 <style scoped>
 .titulo-secao {
-    padding: 1.25rem 0.75rem 0.375rem;
+    padding: 0.9rem 0.75rem 0.3rem;
     font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: var(--ava-texto-3);
 }
 .grupo {
@@ -124,7 +125,22 @@ const alternar = (codigo) => (abertos.value.has(codigo) ? abertos.value.delete(c
     color: var(--ava-marca-texto);
     font-weight: 600;
 }
-.item-menu.ativo .codigo {
+.item-menu.ativo .codigo-menu {
     color: inherit;
+}
+/* Disciplina como na proposta V3: código em fonte de dados e o nome quebrando linha. */
+.item-menu.disciplina {
+    align-items: flex-start;
+    font-size: 0.8rem;
+    padding-block: 0.4rem;
+    min-height: 2.25rem;
+}
+.codigo-menu {
+    font-family: var(--font-dados);
+    font-size: 0.7rem;
+    color: var(--ava-texto-3);
+    min-width: 4.4rem;
+    padding-top: 0.1rem;
+    white-space: nowrap;
 }
 </style>
