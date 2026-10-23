@@ -77,22 +77,30 @@ return [
     ],
 
     /*
-    | Cargos que o SIGAA não registra, vinculados no painel.
-    | funcao: acompanhamento (só leitura, vê as turmas do curso), interprete
-    | ou monitoria (participam da turma, sem lançar notas).
-    | escopo: curso (todas as turmas do curso), polo ou turma.
+    | Permissões que um papel pode ter no AVA (Administração › Papéis e permissões). Cada uma corresponde a
+    | capacidades do Moodle UAB (coluna moodle), de onde vieram os papéis iniciais. Aluno e professor vêm do
+    | SIGAA: o aluno não tem nenhuma; o professor (regente) tem todas.
     */
-    'cargos' => [
-        'coordenador_curso' => ['rotulo' => 'Coordenação de curso', 'funcao' => 'acompanhamento', 'escopo' => 'curso'],
-        'coordenador_tutoria' => ['rotulo' => 'Coordenação de tutoria', 'funcao' => 'acompanhamento', 'escopo' => 'curso'],
-        'coordenador_polo' => ['rotulo' => 'Coordenação de polo', 'funcao' => 'acompanhamento', 'escopo' => 'polo'],
-        'pedagogo' => ['rotulo' => 'Pedagogia', 'funcao' => 'acompanhamento', 'escopo' => 'curso'],
-        'supervisor_ead' => ['rotulo' => 'Supervisão EaD', 'funcao' => 'acompanhamento', 'escopo' => 'curso'],
-        'secretaria' => ['rotulo' => 'Secretaria do curso', 'funcao' => 'acompanhamento', 'escopo' => 'curso'],
-        'pesquisador' => ['rotulo' => 'Pesquisa', 'funcao' => 'acompanhamento', 'escopo' => 'curso'],
-        'interprete' => ['rotulo' => 'Intérprete de Libras', 'funcao' => 'interprete', 'escopo' => 'turma'],
-        'monitor' => ['rotulo' => 'Monitoria', 'funcao' => 'monitoria', 'escopo' => 'turma'],
+    'permissoes' => [
+        'participantes' => ['rotulo' => 'Ver a turma e os participantes', 'moodle' => 'course:viewparticipants, user:viewdetails'],
+        'todos_polos' => ['rotulo' => 'Ver todos os polos (sem isso, só o polo ou subgrupo do vínculo)', 'moodle' => 'site:accessallgroups'],
+        'acompanhamento' => ['rotulo' => 'Ver a situação dos alunos, a frequência e os relatórios', 'moodle' => 'report/progress:view, completion_progress_dted:overview'],
+        'forum_responder' => ['rotulo' => 'Responder no fórum (dúvidas e avaliativo)', 'moodle' => 'forum:replypost'],
+        'forum_iniciar' => ['rotulo' => 'Abrir tópico no fórum', 'moodle' => 'forum:startdiscussion'],
+        'notas_ver' => ['rotulo' => 'Ver as notas', 'moodle' => 'grade:viewall'],
+        'notas_lancar' => ['rotulo' => 'Lançar notas (vão para o SIGAA)', 'moodle' => 'assign:grade, grade:edit'],
+        'envios_ver' => ['rotulo' => 'Ver os envios das tarefas e as correções', 'moodle' => 'assign:viewgrades'],
+        'presenca_registrar' => ['rotulo' => 'Registrar presença em aulas on-line e encontros', 'moodle' => 'attendance:takeattendances'],
+        'mensagens' => ['rotulo' => 'Mandar mensagem e aviso aos alunos', 'moodle' => 'course:bulkmessaging, forum:addnews'],
+        'conversa_equipe' => ['rotulo' => 'Participar da conversa da equipe', 'moodle' => 'fórum dos professores'],
+        'frequencia_pesos' => ['rotulo' => 'Configurar os pesos da frequência (EaD) e registrá-la no SIGAA', 'moodle' => 'editar o bloco Completion Progress STED'],
+        'liberacao' => ['rotulo' => 'Definir liberação por regra e regras de conclusão', 'moodle' => 'course:sectionvisibility, course:update'],
+        'editar_sigaa' => ['rotulo' => 'Ver o atalho "Editar conteúdo no SIGAA"', 'moodle' => 'course:manageactivities'],
+        'ver_como_aluno' => ['rotulo' => 'Ver a disciplina como aluno (sem gravar nada)', 'moodle' => 'role:switchroles'],
     ],
+
+    // Escopo de um vínculo: o curso inteiro, um polo do curso ou uma turma (na EaD, a turma pode ter polo).
+    'escopos' => ['curso' => 'Curso', 'polo' => 'Polo', 'turma' => 'Turma'],
 
     /*
     | Modelos de questionário da avaliação periódica (IACG 1.14, 1.15, 1.17, 1.19, 2.15).

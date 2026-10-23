@@ -96,6 +96,20 @@ class DatabaseSeeder extends Seeder
             \App\Models\ProgressoItem::create(['turma_id' => 'lc110-01', 'item_id' => 'e1-i2', 'matricula' => $m, 'visualizado_em' => now()->subDays(5), 'concluido_em' => $feito ? now()->subDays(5) : null]);
         }
 
+        // Mediação atribuída no AVA (só aluno e professor vêm do SIGAA): por turma e, na EaD, por polo. A Marina
+        // atua em dois cursos (Codó em LC-110, Grajaú em LM-120); Codó tem duas mediadoras (subgrupos Codó 1 e 2).
+        foreach ([
+            ['silvia.andrade', 'Sílvia Andrade', 'CC', 'comp301-01', null],
+            ['silvia.andrade', 'Sílvia Andrade', 'CC', 'comp320-01', null],
+            ['marina.costa', 'Marina Costa', 'LC-EAD', 'lc110-01', 'Codó'],
+            ['rita.campos', 'Rita Campos', 'LC-EAD', 'lc110-01', 'Codó'],
+            ['joana.reis', 'Joana Reis', 'LC-EAD', 'lc110-01', 'Grajaú'],
+            ['marina.costa', 'Marina Costa', 'LM-EAD', 'lm120-01', 'Grajaú'],
+            ['joana.reis', 'Joana Reis', 'LM-EAD', 'lm120-01', 'Pinheiro'],
+        ] as [$login, $nome, $curso, $turma, $polo]) {
+            EquipeVinculo::create(['login' => $login, 'nome' => $nome, 'cargo' => 'mediador', 'curso_codigo' => $curso, 'turma_id' => $turma, 'polo' => $polo, 'criado_por' => 'equipe.sted']);
+        }
+
         // Cargos que o SIGAA não registra, vinculados no painel.
         EquipeVinculo::create(['login' => 'helena.moura', 'nome' => 'Helena Moura', 'cargo' => 'coordenador_tutoria', 'curso_codigo' => 'LC-EAD', 'criado_por' => 'equipe.sted']);
         EquipeVinculo::create(['login' => 'ines.duarte', 'nome' => 'Inês Duarte', 'cargo' => 'interprete', 'curso_codigo' => 'CC', 'turma_id' => 'comp301-01', 'criado_por' => 'equipe.sted']);

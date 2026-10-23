@@ -12,9 +12,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Cargos que o SIGAA não registra (coordenações, pedagogia, supervisão,
- * secretaria, intérprete, monitoria). Exceção ao "tudo no SIGAA", decidida
- * com a STED: o vínculo fica no AVA, a pessoa continua vindo do LDAP/SIGAA.
+ * Quem tem cada papel do AVA (mediação, tutoria, coordenações, apoio): só aluno e professor vêm do SIGAA.
+ * Exceção ao "tudo no SIGAA", decidida com a STED: o vínculo fica no AVA, a pessoa continua vindo do LDAP/SIGAA.
+ * As permissões de cada papel ficam em Administração › Papéis e permissões.
  */
 class EquipeController extends Controller
 {
@@ -22,13 +22,13 @@ class EquipeController extends Controller
     {
         $cursos = array_map(fn ($c) => $c + [
             'polos' => collect($sigaa->turmasDoCurso($c['codigo']))->pluck('polos')->flatten()->unique()->values()->all(),
-            'turmas' => array_map(fn ($t) => ['id' => $t['id'], 'rotulo' => $t['codigo'].' · '.$t['nome']], $sigaa->turmasDoCurso($c['codigo'])),
+            'turmas' => array_map(fn ($t) => ['id' => $t['id'], 'rotulo' => $t['codigo'].' · '.$t['nome'], 'polos' => $t['polos'] ?? []], $sigaa->turmasDoCurso($c['codigo'])),
         ], $sigaa->cursos());
 
         return Inertia::render('Admin/Equipe', [
             'vinculos' => EquipeVinculo::orderBy('curso_codigo')->orderBy('cargo')->orderBy('nome')->get(),
             'cursos' => $cursos,
-            'cargos' => config('ava.cargos'),
+            'papeis' => \App\Models\Papel::orderBy('ordem')->get(['chave', 'nome', 'escopo', 'ativo']),
         ]);
     }
 
@@ -37,7 +37,7 @@ class EquipeController extends Controller
         $cursos = collect($sigaa->cursos())->pluck('codigo')->all();
         $dados = $request->validate([
             'login' => ['required', 'string', 'max:60'],
-            'cargo' => ['required', Rule::in(array_keys(config('ava.cargos')))],
+            'cargo' => ['required', Rule::in(\App\Models\Papel::where('ativo', true)->pluck('chave')->all())],
             'curso_codigo' => ['required', Rule::in($cursos)],
             'polo' => ['nullable', 'string', 'max:60'],
             'turma_id' => ['nullable', 'string', 'max:60'],
@@ -50,7 +50,7 @@ class EquipeController extends Controller
             throw ValidationException::withMessages(['login' => 'Login não encontrado no SIGAA/LDAP.']);
         }
 
-        $escopo = config("ava.cargos.{$dados['cargo']}.escopo");
+        $escopo = \App\Models\Papel::where('chave', $dados['cargo'])->value('escopo');
         $turmas = collect($sigaa->turmasDoCurso($dados['curso_codigo']));
         if ($escopo === 'polo' && ! $turmas->pluck('polos')->flatten()->contains($dados['polo'] ?? null)) {
             throw ValidationException::withMessages(['polo' => 'Escolha o polo deste vínculo.']);
@@ -58,13 +58,18 @@ class EquipeController extends Controller
         if ($escopo === 'turma' && ! $turmas->contains('id', $dados['turma_id'] ?? null)) {
             throw ValidationException::withMessages(['turma_id' => 'Escolha a turma deste vínculo.']);
         }
+        // Na EaD, o vínculo de turma pode ser de um polo dela (o mediador de LC-110 no polo Codó).
+        $turma = $turmas->firstWhere('id', $dados['turma_id'] ?? null);
+        if ($escopo === 'turma' && ($dados['polo'] ?? null) && ! in_array($dados['polo'], $turma['polos'] ?? [], true)) {
+            throw ValidationException::withMessages(['polo' => 'Esse polo não é desta turma.']);
+        }
 
         EquipeVinculo::create([
             'login' => $usuario['login'],
             'nome' => $usuario['nome'],
             'cargo' => $dados['cargo'],
             'curso_codigo' => $dados['curso_codigo'],
-            'polo' => $escopo === 'polo' ? $dados['polo'] : null,
+            'polo' => in_array($escopo, ['polo', 'turma'], true) ? ($dados['polo'] ?? null) : null,
             'turma_id' => $escopo === 'turma' ? $dados['turma_id'] : null,
             'criado_por' => $this->usuario()['login'],
         ]);

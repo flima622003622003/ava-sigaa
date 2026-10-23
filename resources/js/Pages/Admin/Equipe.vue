@@ -8,17 +8,20 @@ import Message from 'primevue/message';
 import Select from 'primevue/select';
 import Pessoa from '@/Components/Pessoa.vue';
 
-const props = defineProps({ vinculos: Array, cursos: Array, cargos: Object });
+const props = defineProps({ vinculos: Array, cursos: Array, papeis: Array });
 
-const opcoesCargo = Object.entries(props.cargos).map(([valor, c]) => ({ valor, rotulo: c.rotulo }));
+// Papéis do AVA (Administração › Papéis e permissões); os desativados não aparecem para novos vínculos.
+const papel = (chave) => props.papeis.find((p) => p.chave === chave);
+const opcoesCargo = computed(() => props.papeis.filter((p) => p.ativo).map((p) => ({ valor: p.chave, rotulo: p.nome })));
 const escopoRotulo = { curso: 'todas as turmas do curso', polo: 'um polo', turma: 'uma turma' };
 const porCurso = computed(() => props.cursos.map((c) => ({ ...c, vinculos: props.vinculos.filter((v) => v.curso_codigo === c.codigo) })));
 const turmaRotulo = (curso, id) => curso.turmas.find((t) => t.id === id)?.rotulo ?? id;
 
 const dialogo = ref(false);
-const form = useForm({ login: '', cargo: 'coordenador_curso', curso_codigo: props.cursos[0]?.codigo, polo: null, turma_id: null });
-const escopo = computed(() => props.cargos[form.cargo]?.escopo);
+const form = useForm({ login: '', cargo: 'mediador', curso_codigo: props.cursos[0]?.codigo, polo: null, turma_id: null });
+const escopo = computed(() => papel(form.cargo)?.escopo);
 const curso = computed(() => props.cursos.find((c) => c.codigo === form.curso_codigo));
+const polosDaTurma = computed(() => curso.value?.turmas.find((t) => t.id === form.turma_id)?.polos ?? []);
 watch([() => form.cargo, () => form.curso_codigo], () => { form.polo = null; form.turma_id = null; });
 
 const abrir = () => { form.reset(); form.clearErrors(); dialogo.value = true; };
@@ -34,7 +37,7 @@ const remover = (v) => router.delete(`/admin/equipe/${v.id}`, { preserveScroll: 
     <header class="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div class="space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">Equipe dos cursos</h1>
-            <p class="texto-3 max-w-prose">Pessoas que o SIGAA não vincula às turmas: coordenações, pedagogia, supervisão, secretaria, intérprete e monitoria. Professor, mediação e apoio no polo continuam vindo do SIGAA.</p>
+            <p class="texto-3 max-w-prose">Quem tem cada papel do AVA: mediação, tutoria, coordenações, pedagogia, supervisão, secretaria, intérprete e monitoria. Só aluno e professor vêm do SIGAA. O que cada papel pode fazer fica em <Link href="/admin/papeis">Papéis e permissões</Link>.</p>
         </div>
         <Button label="Vincular pessoa" icon="pi pi-plus" size="small" @click="abrir" />
     </header>
@@ -46,8 +49,8 @@ const remover = (v) => router.delete(`/admin/equipe/${v.id}`, { preserveScroll: 
             <h2 :id="`curso-${c.codigo}`" class="font-semibold">{{ c.nome }} <span class="codigo text-xs texto-3">{{ c.codigo }}</span></h2>
             <ul v-if="c.vinculos.length" class="divisoria mt-2">
                 <li v-for="v in c.vinculos" :key="v.id" class="flex flex-wrap items-center gap-3 py-3">
-                    <Pessoa :nome="v.nome" :papel="cargos[v.cargo].funcao" :rotulo="cargos[v.cargo].rotulo" />
-                    <span class="flex-1 text-xs texto-3">{{ v.login }} · {{ v.polo ? `polo ${v.polo}` : v.turma_id ? turmaRotulo(c, v.turma_id) : 'todas as turmas do curso' }}</span>
+                    <Pessoa :nome="v.nome" :papel="v.cargo" :rotulo="papel(v.cargo)?.nome ?? v.cargo" />
+                    <span class="flex-1 text-xs texto-3">{{ v.login }} · {{ [v.turma_id ? turmaRotulo(c, v.turma_id) : null, v.polo ? `polo ${v.polo}` : null].filter(Boolean).join(' · ') || 'todas as turmas do curso' }}<template v-if="papel(v.cargo) && !papel(v.cargo).ativo"> · papel desativado</template></span>
                     <Button icon="pi pi-trash" size="small" text severity="danger" :aria-label="`Remover vínculo de ${v.nome}`" @click="remover(v)" />
                 </li>
             </ul>
@@ -55,7 +58,7 @@ const remover = (v) => router.delete(`/admin/equipe/${v.id}`, { preserveScroll: 
         </section>
     </div>
 
-    <Dialog v-model:visible="dialogo" modal header="Vincular pessoa ao curso" class="w-[min(30rem,calc(100vw-2rem))]">
+    <Dialog v-model:visible="dialogo" modal header="Vincular pessoa a um papel" class="w-[min(30rem,calc(100vw-2rem))]">
         <form class="space-y-4" @submit.prevent="salvar">
             <div class="space-y-1">
                 <label for="login" class="font-medium">Login institucional</label>
@@ -64,7 +67,7 @@ const remover = (v) => router.delete(`/admin/equipe/${v.id}`, { preserveScroll: 
             </div>
             <div class="grid gap-4">
                 <div class="space-y-1">
-                    <label for="cargo" class="font-medium">Cargo</label>
+                    <label for="cargo" class="font-medium">Papel</label>
                     <Select input-id="cargo" v-model="form.cargo" :options="opcoesCargo" option-label="rotulo" option-value="valor" fluid />
                     <p class="text-xs texto-3">Atua em {{ escopoRotulo[escopo] }}.</p>
                 </div>
@@ -82,6 +85,11 @@ const remover = (v) => router.delete(`/admin/equipe/${v.id}`, { preserveScroll: 
                 <label for="turma-v" class="font-medium">Turma</label>
                 <Select input-id="turma-v" v-model="form.turma_id" :options="curso?.turmas ?? []" option-label="rotulo" option-value="id" fluid placeholder="Escolha a turma" :invalid="!!form.errors.turma_id" />
                 <Message v-if="form.errors.turma_id" severity="error" size="small" variant="simple">{{ form.errors.turma_id }}</Message>
+            </div>
+            <div v-if="escopo === 'turma' && polosDaTurma.length" class="space-y-1">
+                <label for="polo-t" class="font-medium">Polo <span class="font-normal texto-3">(opcional)</span></label>
+                <Select input-id="polo-t" v-model="form.polo" :options="polosDaTurma" fluid show-clear placeholder="Todos os polos da turma" :invalid="!!form.errors.polo" />
+                <p class="text-xs texto-3">Na EaD, a mediação atua num polo da turma.</p>
             </div>
             <div class="flex justify-end gap-2">
                 <Button label="Cancelar" text severity="secondary" @click="dialogo = false" />

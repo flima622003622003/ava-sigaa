@@ -43,6 +43,8 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.avaliativo.store');
 
     Route::get('/turmas/{turma}', [TurmaController::class, 'show'])->name('docente.turma');
+    Route::post('/turmas/{turma}/ver-como-aluno', [\App\Http\Controllers\VerComoAlunoController::class, 'entrar'])->name('ver-como-aluno');
+    Route::post('/ver-como-aluno/sair', [\App\Http\Controllers\VerComoAlunoController::class, 'sair'])->name('ver-como-aluno.sair');
     Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->middleware('envio.unico')->name('docente.notas');
     Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->middleware('envio.unico')->name('docente.presenca');
     Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->middleware(['envio.unico', 'throttle:escrita'])->name('docente.equipe');
@@ -72,6 +74,10 @@ Route::middleware(Autenticado::class)->group(function () {
         Route::get('/equipe', [EquipeController::class, 'index'])->name('equipe');
         Route::post('/equipe', [EquipeController::class, 'store']);
         Route::delete('/equipe/{vinculo}', [EquipeController::class, 'destroy']);
+
+        Route::get('/papeis', [\App\Http\Controllers\Admin\PapelController::class, 'index'])->name('papeis');
+        Route::post('/papeis', [\App\Http\Controllers\Admin\PapelController::class, 'store']);
+        Route::put('/papeis/{papel}', [\App\Http\Controllers\Admin\PapelController::class, 'update']);
 
         Route::get('/subgrupos', [\App\Http\Controllers\Admin\SubgrupoController::class, 'index'])->name('subgrupos');
         Route::post('/subgrupos', [\App\Http\Controllers\Admin\SubgrupoController::class, 'store']);

@@ -32,12 +32,13 @@ class Avisos
     }
 
     /** Equipe que deve ser avisada sobre um aluno: quem tem esse aluno no seu escopo e responde dúvidas. */
-    public function equipeDoAluno(array $turma, string $matricula, array $papeis = ['regente', 'mediador']): array
+    public function equipeDoAluno(array $turma, string $matricula, string $permissao = 'forum_responder'): array
     {
         $escopo = app(Escopo::class);
 
         return collect($turma['docentes'])
-            ->filter(fn ($d) => in_array($d['papel'], $papeis, true))
+            // Professor e mediação (com a permissão de responder no fórum): quem atende a fila de dúvidas.
+            ->filter(fn ($d) => Permissoes::pode($d, $permissao) && in_array($d['papel'], ['regente', 'mediador'], true))
             ->filter(function ($d) use ($turma, $escopo, $matricula) {
                 $alunos = $escopo->alunosDaEquipe($turma, $d);
 

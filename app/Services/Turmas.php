@@ -31,35 +31,42 @@ class Turmas
     {
         $turmas = collect($this->sigaa->turmasDoUsuario($usuario))->keyBy('id');
 
-        // Cargos vinculados no AVA: a pessoa entra na lista de equipe da turma.
+        // Papéis vinculados no AVA (mediação, coordenações, apoio): a pessoa entra na equipe das turmas do vínculo
+        // (o curso todo, as turmas do polo ou uma turma) com o papel e as permissões dele.
         foreach (EquipeVinculo::where('login', $usuario['login'])->get() as $v) {
-            $cargo = $v->definicao();
-
+            $papel = $v->papel();
+            if (! $papel?->ativo) {
+                continue;
+            }
             foreach ($this->sigaa->turmasDoCurso($v->curso_codigo) as $t) {
-                if ($v->turma_id && $t['id'] !== $v->turma_id) {
+                if (($v->turma_id && $t['id'] !== $v->turma_id) || ($v->polo && ! $v->turma_id && ! in_array($v->polo, $t['polos'] ?? [], true))) {
                     continue;
                 }
                 $turma = $turmas[$t['id']] ?? $t;
-                $turma['docentes'][] = array_filter([
-                    'login' => $v->login,
-                    'nome' => $v->nome,
-                    'papel' => $cargo['funcao'],
-                    'cargo' => $cargo['rotulo'],
-                    'polo' => $v->polo,
-                ]);
+                $turma['docentes'] = $this->comMembro($turma['docentes'] ?? [], $v, $papel);
                 $turmas[$t['id']] = $turma;
             }
         }
 
-        // O aluno vê o intérprete e a monitoria vinculados às turmas dele.
-        if ($usuario['perfil'] === 'discente' && $turmas->isNotEmpty()) {
-            $apoio = EquipeVinculo::whereIn('turma_id', $turmas->keys())->get()
-                ->filter(fn ($v) => in_array($v->definicao()['funcao'], ['interprete', 'monitoria'], true));
-
-            foreach ($apoio as $v) {
-                $turma = $turmas[$v->turma_id];
-                $turma['docentes'][] = ['login' => $v->login, 'nome' => $v->nome, 'papel' => $v->definicao()['funcao'], 'cargo' => $v->definicao()['rotulo']];
-                $turmas[$v->turma_id] = $turma;
+        // Equipe das turmas: os vínculos do AVA também aparecem para os outros (aluno, professor, colegas de equipe).
+        // Para o aluno, só os papéis marcados "aparece para o aluno" e a mediação do polo dele.
+        if ($turmas->isNotEmpty()) {
+            $discente = $usuario['perfil'] === 'discente';
+            foreach (EquipeVinculo::whereIn('curso_codigo', $turmas->pluck('curso.codigo')->unique())->where('login', '!=', $usuario['login'])->get() as $v) {
+                $papel = $v->papel();
+                if (! $papel?->ativo || ($discente && ! $papel->aparece_para_aluno && $papel->chave !== 'mediador')) {
+                    continue;
+                }
+                foreach ($turmas as $id => $turma) {
+                    if ($turma['curso']['codigo'] !== $v->curso_codigo || ($v->turma_id && $v->turma_id !== $id) || ($v->polo && ! in_array($v->polo, $turma['polos'] ?? [], true))) {
+                        continue;
+                    }
+                    if ($discente && $papel->chave === 'mediador' && $v->polo && $v->polo !== ($usuario['polo'] ?? null)) {
+                        continue;
+                    }
+                    $turma['docentes'] = $this->comMembro($turma['docentes'] ?? [], $v, $papel);
+                    $turmas[$id] = $turma;
+                }
             }
         }
 
@@ -67,5 +74,22 @@ class Turmas
             ->map(fn ($t) => $this->ofertas->decorar(Arr::except($t, ['matriculados']), $usuario))
             ->values()
             ->all();
+    }
+
+    /** Acrescenta a pessoa à equipe da turma (uma vez por login e polo). O mediador usa o nome configurado no curso. */
+    private function comMembro(array $docentes, $v, $papel): array
+    {
+        if (collect($docentes)->contains(fn ($d) => $d['login'] === $v->login && ($d['polo'] ?? null) === $v->polo)) {
+            return $docentes;
+        }
+        $docentes[] = array_filter([
+            'login' => $v->login,
+            'nome' => $v->nome,
+            'papel' => $papel->chave,
+            'cargo' => $papel->chave === 'mediador' ? null : $papel->nome,
+            'polo' => $v->polo,
+        ]);
+
+        return $docentes;
     }
 }

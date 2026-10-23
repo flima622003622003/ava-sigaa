@@ -23,7 +23,8 @@ class Escopo
             return $subgrupos->flatMap(fn ($s) => $s->alunos->pluck('matricula'))->unique()->values()->all();
         }
 
-        if ($polo = $vinculo['polo'] ?? null) {
+        // Papel com "ver todos os polos" (coordenação de curso, secretaria...) vê a turma toda, mesmo vinculado a um polo.
+        if (($polo = $vinculo['polo'] ?? null) && ! Permissoes::pode($vinculo, 'todos_polos')) {
             return collect($this->sigaa->participantes($turma['id']))->where('polo', $polo)->pluck('matricula')->values()->all();
         }
 

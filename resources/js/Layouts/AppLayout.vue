@@ -25,6 +25,7 @@ const secao = computed(() => (urlAtual.value.startsWith('/admin') ? ' · Adminis
 const menuAdmin = [
     { url: '/admin', rotulo: 'Visão geral', icone: 'pi pi-chart-bar' },
     { url: '/admin/equipe', rotulo: 'Equipe dos cursos', icone: 'pi pi-users' },
+    { url: '/admin/papeis', rotulo: 'Papéis e permissões', icone: 'pi pi-shield' },
     { url: '/admin/subgrupos', rotulo: 'Subgrupos de polo', icone: 'pi pi-sitemap' },
     { url: '/admin/avaliacoes', rotulo: 'Avaliação periódica', icone: 'pi pi-clipboard' },
     { url: '/admin/apoio', rotulo: 'Apoio ao estudante', icone: 'pi pi-heart' },
@@ -82,6 +83,14 @@ watch(
     (msg) => msg && toast.add({ severity: 'success', summary: msg, life: 4000 }),
     { immediate: true },
 );
+watch(
+    () => page.props.flash?.aviso,
+    (msg) => msg && toast.add({ severity: 'warn', summary: msg, life: 6000 }),
+    { immediate: true },
+);
+// "Ver como aluno" (como no Moodle): faixa fixa com o caminho de volta.
+const verComo = computed(() => page.props.ver_como_aluno);
+const voltarAoPapel = () => router.post('/ver-como-aluno/sair');
 
 const sair = () => router.post('/sair');
 const listaAberta = ref(false);
@@ -144,6 +153,12 @@ router.on('navigate', () => (listaAberta.value = false));
         </header>
 
         <div class="min-w-0">
+            <div v-if="verComo" class="faixa-ver-como" role="status">
+                <i class="pi pi-eye" aria-hidden="true" />
+                <span>Você está vendo <b>{{ verComo.codigo }}</b> como aluno<template v-if="verComo.polo"> do polo {{ verComo.polo }}</template>, sem entregas nem notas. Nada é gravado.</span>
+                <Link :href="`/disciplinas/${verComo.turma_id}`" class="underline">Ir para a disciplina</Link>
+                <Button label="Voltar ao meu papel" icon="pi pi-undo" size="small" severity="secondary" class="ml-auto" @click="voltarAoPapel" />
+            </div>
             <!-- TEMPORÁRIO: de-para com o SIGAA. -->
             <p v-if="page.props.destacar_sigaa" class="faixa-sigaa" role="note">
                 Modo de-para: o texto em <b class="destaque-exemplo">vermelho e negrito</b> vem do SIGAA. O restante é do AVA.
@@ -198,6 +213,23 @@ router.on('navigate', () => (listaAberta.value = false));
 </template>
 
 <style scoped>
+.faixa-ver-como {
+    position: sticky;
+    top: 0;
+    z-index: 31;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 2rem;
+    background: var(--ava-info-suave);
+    color: var(--ava-texto);
+    border-bottom: 1px solid var(--ava-borda);
+    font-size: 0.85rem;
+}
+.faixa-ver-como > i {
+    color: var(--ava-info);
+}
 .item-menu {
     display: flex;
     align-items: center;

@@ -15,6 +15,7 @@ const props = defineProps({
     atividade: Object,
     equipe: Boolean,
     pode_postar: Boolean,
+    pode_iniciar: Boolean,
     encerrado: Boolean,
     bloqueio: String,
     posts: Array,
@@ -97,7 +98,7 @@ const abrirResposta = (id) => { respondendo.value = id; resposta.reset(); respos
                         </div>
                         <p class="whitespace-pre-line max-w-prose">{{ r.texto }}</p>
                     </article>
-                    <div v-if="pode_postar" class="ml-9">
+                    <div v-if="pode_postar && !$page.props.ver_como_aluno" class="ml-9">
                         <Button v-if="respondendo !== p.id" label="Responder" icon="pi pi-reply" text size="small" :aria-label="`Responder ${p.autor}`" @click="abrirResposta(p.id)" />
                         <form v-else class="space-y-2" @submit.prevent="enviar(resposta, () => (respondendo = null))">
                             <label :for="`resp-${p.id}`" class="sr-only">Sua resposta a {{ p.autor }}</label>
@@ -113,14 +114,14 @@ const abrirResposta = (id) => { respondendo.value = id; resposta.reset(); respos
                 <li v-if="!raizes.length" class="texto-3">{{ equipe ? 'Nenhuma postagem neste grupo ainda.' : 'Ninguém do seu grupo postou ainda. Comece a conversa.' }}</li>
             </ol>
 
-            <form v-if="pode_postar" class="space-y-2 border-t border-[var(--ava-borda)] pt-4" @submit.prevent="enviar(nova)">
+            <form v-if="pode_iniciar && !$page.props.ver_como_aluno" class="space-y-2 border-t border-[var(--ava-borda)] pt-4" @submit.prevent="enviar(nova)">
                 <label for="nova-postagem" class="font-medium">{{ equipe ? 'Nova postagem da equipe' : 'Sua postagem' }}</label>
                 <Textarea id="nova-postagem" v-model="nova.texto" rows="4" auto-resize fluid :invalid="!!nova.errors.texto" :aria-describedby="nova.errors.texto ? 'erro-nova' : undefined" />
                 <Message v-if="nova.errors.texto" id="erro-nova" severity="error" size="small" variant="simple">{{ nova.errors.texto }}</Message>
                 <Button type="submit" label="Publicar" icon="pi pi-send" size="small" :loading="nova.processing" />
             </form>
             <p v-else-if="encerrado && !equipe" class="text-sm texto-2 border-t border-[var(--ava-borda)] pt-4">O prazo terminou: as postagens ficam para leitura.</p>
-            <p v-else-if="equipe" class="text-xs texto-3 border-t border-[var(--ava-borda)] pt-4">Seu papel nesta turma acompanha o fórum, sem postar.</p>
+            <p v-else-if="equipe" class="text-xs texto-3 border-t border-[var(--ava-borda)] pt-4">{{ pode_postar ? 'Seu papel nesta turma responde às postagens, sem abrir tópicos.' : 'Seu papel nesta turma acompanha o fórum, sem postar.' }}</p>
         </section>
     </div>
 </template>

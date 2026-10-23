@@ -24,8 +24,11 @@ class Pendencias
      */
     public function correcoes(array $turmas, string $login): array
     {
-        return $this->memo['correcoes:'.$login] ??= collect($turmas)->flatMap(function ($t) use ($login) {
+        return $this->memo['correcoes:'.$login.':'.implode(',', array_column($turmas, 'id'))] ??= collect($turmas)->flatMap(function ($t) use ($login) {
             $vinculo = collect($t['docentes'])->firstWhere('login', $login) ?? [];
+            if (! Permissoes::pode($vinculo, 'envios_ver')) {
+                return [];
+            }
             $visiveis = $this->escopo->alunosDaEquipe($t, $vinculo);
             $nomes = collect($this->sigaa->participantes($t['id']))->keyBy('matricula');
 
@@ -51,7 +54,7 @@ class Pendencias
     /** Dúvidas sem resposta em todas as turmas: [{...post, topico, turma}], a mais antiga primeiro. */
     public function duvidas(array $turmas, string $login): array
     {
-        return $this->memo['duvidas:'.$login] ??= collect($turmas)->flatMap(function ($t) use ($login) {
+        return $this->memo['duvidas:'.$login.':'.implode(',', array_column($turmas, 'id'))] ??= collect($turmas)->flatMap(function ($t) use ($login) {
             $vinculo = collect($t['docentes'])->firstWhere('login', $login) ?? [];
 
             return array_map(

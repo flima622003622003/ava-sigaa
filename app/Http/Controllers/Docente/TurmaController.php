@@ -25,13 +25,7 @@ use Inertia\Response;
 /** Visão da equipe da turma: professor, mediação, acompanhamento, intérprete e monitoria. */
 class TurmaController extends Controller
 {
-    /** Quem lança notas e registra presença: o professor e a mediação pedagógica (a do polo, só no seu polo). */
-    private const LANCA_NOTAS = ['regente', 'mediador'];
-
-    private const REGISTRA_PRESENCA = ['regente', 'mediador'];
-
-    /** Quem manda mensagem em lote aos alunos do seu escopo. */
-    private const MANDA_MENSAGEM = ['regente', 'mediador'];
+    // Quem faz o quê vem do papel (Administração › Papéis e permissões); o professor do SIGAA pode tudo.
 
     /** Atividades com envio (as aulas e encontros têm presença, não envio). */
     private const COM_ENVIO = ['tarefa', 'questionario', 'forum'];
@@ -65,21 +59,21 @@ class TurmaController extends Controller
             'polo' => $polo,
             'subgrupo' => $escopo->nomesDosSubgrupos($turmaId, $vinculo['login']),
             'pode' => [
-                'lancar_notas' => in_array($papel, self::LANCA_NOTAS, true),
-                'registrar_presenca' => in_array($papel, self::REGISTRA_PRESENCA, true),
-                // Liberação por regra: quem monta a disciplina decide.
-                'liberar' => $papel === 'regente',
-                'pesos_frequencia' => $papel === 'regente',
-                'mensagem' => in_array($papel, self::MANDA_MENSAGEM, true),
-            ],
+                'lancar_notas' => $this->pode($turma, 'notas_lancar'),
+                'registrar_presenca' => $this->pode($turma, 'presenca_registrar'),
+                'liberar' => $this->pode($turma, 'liberacao'),
+                'pesos_frequencia' => $this->pode($turma, 'frequencia_pesos'),
+                'mensagem' => $this->pode($turma, 'mensagens'),
+            ] + \App\Services\Permissoes::mapa($vinculo),
             // Resumo de envios por atividade, no escopo de quem vê (sem lista de nomes: ela fica na página da atividade).
-            'envios' => array_values(array_map(function ($a) use ($turmaId, $doPolo) {
+            'envios' => ! $this->pode($turma, 'envios_ver') ? [] : array_values(array_map(function ($a) use ($turmaId, $doPolo) {
                 $r = $this->resumoEnvios($turmaId, $a, $doPolo);
 
                 return ['id' => $a['id'], 'titulo' => $a['titulo'], 'tipo' => $a['tipo'], 'prazo' => $a['prazo'], 'topico_id' => $a['topico_id']]
                     + array_diff_key($r, ['alunos' => 1]) + ['sem_envio' => array_column(array_filter($r['alunos'], fn ($x) => in_array($x['situacao'], ['sem_envio', 'atrasado'], true)), 'matricula')];
             }, array_filter($atividades, fn ($a) => in_array($a['tipo'], self::COM_ENVIO, true)))),
-            'alunos' => $alunos,
+            // Sem "ver as notas", as notas saem do resumo de cada aluno (a situação continua).
+            'alunos' => $this->pode($turma, 'notas_ver') || $this->pode($turma, 'notas_lancar') ? $alunos : array_map(fn ($a) => ['resumo' => ['notas' => []] + $a['resumo']] + $a, $alunos),
             'duvidas' => $acomp->duvidasSemResposta($turmaId, $visiveis),
             'frequencia' => $ead ? [
                 'tipos' => $frequencia->tipos(),
@@ -97,7 +91,7 @@ class TurmaController extends Controller
                 'atividades' => array_values(array_map(fn ($a) => ['id' => $a['id'], 'titulo' => $a['titulo'], 'tipo' => $a['tipo'], 'topico_id' => $a['topico_id']], $atividades)),
             ],
             'avaliacoes' => array_map(
-                fn ($av) => ['notas' => array_intersect_key($av['notas'], array_flip($doPolo))] + $av,
+                fn ($av) => ['notas' => $this->pode($turma, 'notas_ver') || $this->pode($turma, 'notas_lancar') ? array_intersect_key($av['notas'], array_flip($doPolo)) : []] + $av,
                 $sigaa->avaliacoes($turmaId),
             ),
             'topicos' => array_map(fn ($t) => ['id' => $t['id'], 'titulo' => $t['titulo'], 'inicio' => $t['inicio'], 'fim' => $t['fim']], $sigaa->topicos($turmaId)),
@@ -105,10 +99,10 @@ class TurmaController extends Controller
                 fn ($a) => ['presencas' => array_intersect_key($a['presencas'] ?? [], array_flip($doPolo))] + $a,
                 array_filter($atividades, fn ($a) => $a['tipo'] === 'encontro'),
             )),
-            'mensagens' => MensagemEquipe::where('turma_id', $turmaId)->orderBy('created_at')->get(),
+            'mensagens' => $this->pode($turma, 'conversa_equipe') ? MensagemEquipe::where('turma_id', $turmaId)->orderBy('created_at')->get() : [],
             'participantes' => $participantes->daTurma($turma, $this->usuario()),
             // Correções da proposta V3: entregas enviadas e sem nota no SIGAA, no escopo de quem vê.
-            'correcoes' => app(\App\Services\Pendencias::class)->correcoes([$turma], $this->usuario()['login']),
+            'correcoes' => $this->pode($turma, 'envios_ver') ? app(\App\Services\Pendencias::class)->correcoes([$turma], $this->usuario()['login']) : [],
         ]);
     }
 
@@ -117,7 +111,7 @@ class TurmaController extends Controller
     {
         $turma = $this->turmaDoUsuario($turmaId);
         $vinculo = $this->vinculo($turma);
-        abort_unless(in_array($vinculo['papel'], self::LANCA_NOTAS, true), 403, 'Seu papel nesta turma não lança notas.');
+        abort_unless($this->pode($turma, 'notas_lancar'), 403, 'Seu papel nesta turma não lança notas.');
 
         $avaliacoes = collect($sigaa->avaliacoes($turmaId))->keyBy('id');
         // Quem atua num polo ou subgrupo lança só para os seus alunos.
@@ -154,7 +148,7 @@ class TurmaController extends Controller
     {
         $turma = $this->turmaDoUsuario($turmaId);
         $vinculo = $this->vinculo($turma);
-        abort_unless(in_array($vinculo['papel'], self::REGISTRA_PRESENCA, true), 403, 'Seu papel nesta turma não registra presença.');
+        abort_unless($this->pode($turma, 'presenca_registrar'), 403, 'Seu papel nesta turma não registra presença.');
 
         $encontro = collect($sigaa->atividades($turmaId))->where('tipo', 'encontro')->firstWhere('id', $atividadeId) ?? abort(404);
         abort_if(now()->lt($encontro['prazo']), 422, 'A presença só pode ser registrada depois do início da aula.');
@@ -177,7 +171,7 @@ class TurmaController extends Controller
     public function salvarRestricao(Request $request, SigaaGateway $sigaa, string $turmaId)
     {
         $turma = $this->turmaDoUsuario($turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente', 403, 'Só o professor define a liberação.');
+        abort_unless($this->pode($turma, 'liberacao'), 403, 'Seu papel nesta turma não define a liberação.');
 
         $topicos = array_column($sigaa->topicos($turmaId), 'id');
         $atividades = array_column($sigaa->atividades($turmaId), 'id');
@@ -207,7 +201,7 @@ class TurmaController extends Controller
     public function salvarPesos(Request $request, SigaaGateway $sigaa, Frequencia $frequencia, string $turmaId)
     {
         $turma = $this->turmaDoUsuario($turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente' && $turma['oferta']['tipo_oferta'] === 'ead', 403);
+        abort_unless($this->pode($turma, 'frequencia_pesos') && $turma['oferta']['tipo_oferta'] === 'ead', 403);
 
         $dados = $request->validate([
             'itens' => ['present', 'array'],
@@ -237,7 +231,7 @@ class TurmaController extends Controller
     public function enviarFrequencia(SigaaGateway $sigaa, Frequencia $frequencia, Escopo $escopo, string $turmaId)
     {
         $turma = $this->turmaDoUsuario($turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente' && $turma['oferta']['tipo_oferta'] === 'ead', 403);
+        abort_unless($this->pode($turma, 'frequencia_pesos') && $turma['oferta']['tipo_oferta'] === 'ead', 403);
         abort_unless($frequencia->resumo($turmaId)['configurada'], 422, 'Configure os pesos antes de enviar.');
 
         $alunos = collect($sigaa->participantes($turmaId))->pluck('matricula')->all();
@@ -256,6 +250,7 @@ class TurmaController extends Controller
 
         $atividade = collect($sigaa->atividades($turmaId))->firstWhere('id', $atividadeId);
         abort_unless($atividade && in_array($atividade['tipo'], self::COM_ENVIO, true), 404);
+        abort_unless($this->pode($turma, 'envios_ver'), 403, 'Seu papel nesta turma não vê os envios.');
 
         $visiveis = array_column(Escopo::filtrar($sigaa->participantes($turmaId), $escopo->alunosDaEquipe($turma, $vinculo)), 'matricula');
 
@@ -265,7 +260,7 @@ class TurmaController extends Controller
             'resumo' => $this->resumoEnvios($turmaId, $atividade, $visiveis),
             'polo' => $vinculo['polo'] ?? null,
             'subgrupo' => $escopo->nomesDosSubgrupos($turmaId, $vinculo['login']),
-            'pode' => ['mensagem' => in_array($vinculo['papel'], self::MANDA_MENSAGEM, true)],
+            'pode' => ['mensagem' => $this->pode($turma, 'mensagens')],
             'unidade' => collect($sigaa->topicos($turmaId))->firstWhere('id', $atividade['topico_id']),
         ]);
     }
@@ -279,7 +274,7 @@ class TurmaController extends Controller
     {
         $turma = $this->turmaDoUsuario($turmaId);
         $vinculo = $this->vinculo($turma);
-        abort_unless(in_array($vinculo['papel'], self::MANDA_MENSAGEM, true), 403, 'Seu papel nesta turma não manda mensagens aos alunos.');
+        abort_unless($this->pode($turma, 'mensagens'), 403, 'Seu papel nesta turma não manda mensagens aos alunos.');
 
         $atividades = collect($sigaa->atividades($turmaId))->whereIn('tipo', self::COM_ENVIO);
         $dados = $request->validate([
@@ -349,7 +344,7 @@ class TurmaController extends Controller
     public function salvarConclusao(Request $request, SigaaGateway $sigaa, Conclusao $conclusao, string $turmaId)
     {
         $turma = $this->turmaDoUsuario($turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente', 403);
+        abort_unless($this->pode($turma, 'liberacao'), 403);
 
         $atividades = collect($sigaa->atividades($turmaId))->keyBy('id');
         $dados = $request->validate([
@@ -384,7 +379,7 @@ class TurmaController extends Controller
     public function removerRestricao(string $turmaId, Restricao $restricao)
     {
         $turma = $this->turmaDoUsuario($turmaId);
-        abort_unless($this->papelNaTurma($turma) === 'regente' && $restricao->turma_id === $turmaId, 403);
+        abort_unless($this->pode($turma, 'liberacao') && $restricao->turma_id === $turmaId, 403);
         $restricao->delete();
 
         return back()->with('sucesso', 'Regra removida: a liberação volta a seguir só o SIGAA.');
@@ -395,6 +390,7 @@ class TurmaController extends Controller
     {
         $turma = $this->turmaDoUsuario($turmaId);
         abort_if($this->usuario()['perfil'] === 'discente', 403);
+        abort_unless($this->pode($turma, 'conversa_equipe'), 403, 'Seu papel nesta turma não participa da conversa da equipe.');
         $vinculo = $this->vinculo($turma);
 
         $dados = $request->validate([

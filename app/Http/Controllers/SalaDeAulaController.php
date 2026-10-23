@@ -10,8 +10,6 @@ use Inertia\Response;
 
 class SalaDeAulaController extends Controller
 {
-    /** Quem responde dúvidas no fórum da aula (o mesmo critério da tela da turma). */
-    private const RESPONDE = ['regente', 'mediador', 'monitoria', 'interprete'];
 
     public function show(Request $request, SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId, string $topicoId): Response
     {
@@ -50,7 +48,7 @@ class SalaDeAulaController extends Controller
         // na frequência tem "Marcar como feito".
         $contaFrequencia = [];
         $feitos = [];
-        if ($matricula && $turma['oferta']['tipo_oferta'] === 'ead') {
+        if ($matricula && $turma['oferta']['tipo_oferta'] === 'ead' && ! isset($this->usuario()['ver_como'])) {
             $freq = app(\App\Services\Frequencia::class);
             $contaFrequencia = array_column($freq->contados($turmaId), 'id');
             if ($atual && ! ($topico['bloqueio'] ?? false)) {
@@ -105,7 +103,7 @@ class SalaDeAulaController extends Controller
             'papel' => $papel,
             // Modo equipe: sem progresso nem botões de entrega; o fórum vira a fila de dúvidas.
             'equipe' => $equipe,
-            'responde' => in_array($papel, self::RESPONDE, true),
+            'responde' => $equipe && $this->pode($turma, 'forum_responder'),
             'polo' => $polo,
             'conta_frequencia' => $contaFrequencia,
             'feitos' => $feitos,

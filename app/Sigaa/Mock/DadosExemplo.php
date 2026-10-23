@@ -95,11 +95,8 @@ class DadosExemplo
                 'nome' => 'Desenvolvimento de Software',
                 'ch_total' => 60, 'ch_presencial' => 45, 'ch_distancia' => 15,
                 'horario' => 'Seg e Qua, 14h às 15h40',
-                'docentes' => [
-                    $docente('davi.viana', 'Davi Viana', 'regente'),
-                    // Presencial: mediadora da turma, sem polo. A Marina fica só nos exemplos da EaD.
-                    $docente('silvia.andrade', 'Sílvia Andrade', 'mediador'),
-                ],
+                // Do SIGAA vêm só o professor e os alunos; a mediação é atribuída no AVA (Equipe dos cursos).
+                'docentes' => [$docente('davi.viana', 'Davi Viana', 'regente')],
                 'matriculados' => $turmaComp301,
                 'ementa' => 'Conceitos de Engenharia de Software. Processo de desenvolvimento de software. Levantamento, especificação e análise de requisitos. Métodos de desenvolvimento. Verificação, validação e manutenção de software. Planejamento e gestão de projetos.',
                 'objetivos' => [
@@ -141,21 +138,15 @@ class DadosExemplo
             'comp320-01' => $turma([
                 'id' => 'comp320-01', 'codigo' => 'COMP-320', 'nome' => 'Interação Humano-Computador',
                 'ch_total' => 60, 'ch_presencial' => 42, 'ch_distancia' => 18, 'horario' => 'Ter, 14h às 17h30',
-                'docentes' => [$docente('lia.prado', 'Lia Prado', 'regente'), $docente('silvia.andrade', 'Sílvia Andrade', 'mediador')],
+                'docentes' => [$docente('lia.prado', 'Lia Prado', 'regente')],
                 'matriculados' => [$joao, '2024001105'],
             ]),
             'lc110-01' => $turma([
                 'id' => 'lc110-01', 'codigo' => 'LC-110', 'nome' => 'Fundamentos da Educação a Distância',
                 'curso' => $cursos['LC-EAD'], 'polos' => ['Codó', 'Grajaú'],
                 'ch_total' => 60, 'ch_presencial' => 12, 'ch_distancia' => 48, 'horario' => 'Encontros no polo aos sábados, 8h às 12h',
-                'docentes' => [
-                    $docente('paulo.ramos', 'Paulo Ramos', 'regente'),
-                    // Na UAB, a mediação é por polo (no Moodle, um grupo por polo). Tutor administrativo: retirado por enquanto.
-                    $docente('marina.costa', 'Marina Costa', 'mediador', 'Codó'),
-                    // Polo grande com duas mediadoras: os subgrupos (Codó 1, Codó 2) ficam no AVA.
-                    $docente('rita.campos', 'Rita Campos', 'mediador', 'Codó'),
-                    $docente('joana.reis', 'Joana Reis', 'mediador', 'Grajaú'),
-                ],
+                // Na UAB, a mediação é por polo e é atribuída no AVA (Equipe dos cursos), não vem do SIGAA.
+                'docentes' => [$docente('paulo.ramos', 'Paulo Ramos', 'regente')],
                 'matriculados' => $turmaEad,
                 'ementa' => 'Histórico e fundamentos da educação a distância. Ambientes virtuais de aprendizagem. Papéis de professor, tutor e estudante. Estratégias de estudo autônomo.',
                 'objetivos' => ['Compreender a organização da EaD no Sistema UAB', 'Desenvolver estratégias de estudo autônomo no AVA'],
@@ -168,13 +159,8 @@ class DadosExemplo
                 'id' => 'lm120-01', 'codigo' => 'LM-120', 'nome' => 'Tecnologias Digitais no Ensino de Matemática',
                 'curso' => $cursos['LM-EAD'], 'polos' => ['Grajaú', 'Pinheiro'],
                 'ch_total' => 60, 'ch_presencial' => 12, 'ch_distancia' => 48, 'horario' => 'Encontros no polo aos sábados, 14h às 18h',
-                'docentes' => [
-                    // O mesmo professor de LC-110, em outro curso.
-                    $docente('paulo.ramos', 'Paulo Ramos', 'regente'),
-                    // A mesma mediadora de LC-110 (lá no polo Codó), aqui no polo Grajaú.
-                    $docente('marina.costa', 'Marina Costa', 'mediador', 'Grajaú'),
-                    $docente('joana.reis', 'Joana Reis', 'mediador', 'Pinheiro'),
-                ],
+                // O mesmo professor de LC-110, em outro curso; a mediação vem do AVA.
+                'docentes' => [$docente('paulo.ramos', 'Paulo Ramos', 'regente')],
                 'matriculados' => $turmaLm,
                 'ementa' => 'Softwares de geometria dinâmica, planilhas e calculadoras no ensino de Matemática. Planejamento de aulas com tecnologias digitais.',
                 'objetivos' => ['Usar geometria dinâmica para explorar propriedades', 'Planejar uma aula de Matemática com tecnologia digital'],

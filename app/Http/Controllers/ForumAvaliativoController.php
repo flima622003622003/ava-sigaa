@@ -22,8 +22,6 @@ use Inertia\Response;
  */
 class ForumAvaliativoController extends Controller
 {
-    /** Quem responde no fórum avaliativo (o mesmo critério do fórum de dúvidas). */
-    private const RESPONDE = ['regente', 'mediador', 'monitoria', 'interprete'];
 
     public function show(Request $request, SigaaGateway $sigaa, Acompanhamento $acomp, Conclusao $conclusao, Escopo $escopo, string $turmaId, string $atividadeId): Response
     {
@@ -61,7 +59,9 @@ class ForumAvaliativoController extends Controller
             'turma' => $turma,
             'atividade' => $atividade,
             'equipe' => $equipe,
-            'pode_postar' => $equipe ? in_array($this->papelNaTurma($turma), self::RESPONDE, true) : ! $bloqueio && ! $encerrado,
+            'pode_postar' => $equipe ? $this->pode($turma, 'forum_responder') : ! $bloqueio && ! $encerrado,
+            // Abrir tópico (postagem nova) é permissão à parte: no Moodle a mediação só responde.
+            'pode_iniciar' => $equipe ? $this->pode($turma, 'forum_iniciar') : ! $bloqueio && ! $encerrado,
             'encerrado' => $encerrado,
             'bloqueio' => $bloqueio,
             'posts' => $bloqueio ? [] : $posts->values()->all(),
@@ -84,7 +84,9 @@ class ForumAvaliativoController extends Controller
         $equipe = $papel !== 'discente';
         $atividade = $this->atividade($acomp, $turmaId, $atividadeId, $equipe ? null : $matricula);
 
-        abort_if($equipe && ! in_array($papel, self::RESPONDE, true), 403, 'Seu papel nesta turma acompanha o fórum, sem postar.');
+        abort_if($equipe && ! $this->pode($turma, 'forum_responder'), 403, 'Seu papel nesta turma acompanha o fórum, sem postar.');
+        // Abrir tópico novo é outra permissão (no Moodle, a mediação responde mas não abre tópicos).
+        abort_if($equipe && ! ($request->input('resposta_a')) && ! $this->pode($turma, 'forum_iniciar'), 403, 'Seu papel nesta turma responde no fórum, mas não abre tópicos.');
         if (! $equipe) {
             abort_if(app(Liberacao::class)->doAluno($turmaId, $matricula)['atividade:'.$atividadeId]['motivo'] ?? null, 403, 'Esta atividade ainda está bloqueada.');
             abort_if(Carbon::parse($atividade['prazo'])->isPast(), 422, 'O prazo deste fórum terminou.');

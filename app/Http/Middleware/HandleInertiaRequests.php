@@ -64,7 +64,9 @@ class HandleInertiaRequests extends Middleware
             })() : null,
             // TEMPORÁRIO: de-para com o SIGAA (faixa de aviso no topo).
             'destacar_sigaa' => \App\Sigaa\Destaque::ativo(),
-            'flash' => fn () => ['sucesso' => $request->session()->get('sucesso')],
+            'flash' => fn () => ['sucesso' => $request->session()->get('sucesso'), 'aviso' => $request->session()->get('aviso'), 'papel_novo' => $request->session()->get('papel_novo')],
+            // "Ver como aluno": a faixa no topo e o botão de voltar ao próprio papel.
+            'ver_como_aluno' => fn () => $request->session()->get('ver_como_aluno') ? array_intersect_key($request->session()->get('ver_como_aluno'), array_flip(['turma_id', 'codigo', 'polo'])) : null,
         ];
     }
 }

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
 import Select from 'primevue/select';
@@ -50,7 +50,7 @@ const alunosVisiveis = computed(() => (poloFiltro.value ? props.alunos.filter((a
 const atual = computed(() => props.topicos.find((t) => new Date(t.inicio) <= new Date() && new Date(t.fim + 'T23:59') >= new Date()));
 const prazoResposta = computed(() => props.turma.oferta.prazo_resposta_horas);
 const foraDoPrazo = (d) => Date.now() - new Date(d.publicado_em) > prazoResposta.value * 3600e3;
-const respondeDuvidas = computed(() => ['regente', 'mediador', 'monitoria', 'interprete'].includes(props.papel));
+const respondeDuvidas = computed(() => props.pode.forum_responder);
 const mediacao = computed(() => props.participantes.equipe.filter((p) => p.papel === 'mediador'));
 const escopoRotulo = computed(() => [props.polo && `polo ${props.polo}`, props.subgrupo && `subgrupo ${props.subgrupo}`].filter(Boolean).join(' · '));
 
@@ -65,18 +65,19 @@ const proximaAvaliacao = computed(() => props.avaliacoes.find((a) => a.tipo === 
 const notasPorLancar = computed(() => (props.pode.lancar_notas && proximaAvaliacao.value ? alunosVisiveis.value.filter((al) => !proximaAvaliacao.value.notas[al.matricula]).length : 0));
 const semPresenca = computed(() => (props.pode.registrar_presenca ? props.encontros.filter((e) => new Date(e.prazo) <= new Date() && !alunosVisiveis.value.some((a) => a.matricula in (e.presencas ?? {}))).length : 0));
 
+// Cada aba aparece para quem tem a permissão (Administração › Papéis e permissões).
 const secoes = computed(() => [
-    { valor: 'acompanhamento', rotulo: 'Acompanhamento' },
-    { valor: 'correcoes', rotulo: 'Correções', n: aCorrigir.value, cor: 'danger' },
-    { valor: 'duvidas', rotulo: 'Dúvidas', n: props.duvidas.length, cor: respondeDuvidas.value ? 'warn' : 'secondary' },
-    { valor: 'participantes', rotulo: 'Participantes' },
-    { valor: 'presenca', rotulo: 'Presença', n: semPresenca.value, cor: 'warn' },
-    { valor: 'notas', rotulo: 'Notas', n: notasPorLancar.value, cor: 'warn' },
-    ...(props.frequencia ? [{ valor: 'frequencia', rotulo: 'Frequência' }] : []),
-    { valor: 'liberacao', rotulo: 'Liberação' },
-    { valor: 'equipe', rotulo: 'Conversa da equipe' },
-]);
-const aba = ref(['correcoes', 'duvidas', 'participantes', 'presenca', 'notas', 'frequencia', 'liberacao', 'equipe'].includes(new URLSearchParams(location.search).get('aba')) ? new URLSearchParams(location.search).get('aba') : 'acompanhamento');
+    { valor: 'acompanhamento', rotulo: 'Acompanhamento', ver: true },
+    { valor: 'correcoes', rotulo: 'Correções', n: aCorrigir.value, cor: 'danger', ver: props.pode.envios_ver },
+    { valor: 'duvidas', rotulo: 'Dúvidas', n: props.duvidas.length, cor: respondeDuvidas.value ? 'warn' : 'secondary', ver: true },
+    { valor: 'participantes', rotulo: 'Participantes', ver: props.pode.participantes },
+    { valor: 'presenca', rotulo: 'Presença', n: semPresenca.value, cor: 'warn', ver: props.pode.presenca_registrar || props.pode.acompanhamento },
+    { valor: 'notas', rotulo: 'Notas', n: notasPorLancar.value, cor: 'warn', ver: props.pode.notas_ver || props.pode.notas_lancar },
+    { valor: 'frequencia', rotulo: 'Frequência', ver: !!props.frequencia && (props.pode.acompanhamento || props.pode.frequencia_pesos) },
+    { valor: 'liberacao', rotulo: 'Liberação', ver: props.pode.liberacao || props.pode.acompanhamento },
+    { valor: 'equipe', rotulo: 'Conversa da equipe', ver: props.pode.conversa_equipe },
+].filter((s) => s.ver));
+const aba = ref(secoes.value.some((s) => s.valor === new URLSearchParams(location.search).get('aba')) ? new URLSearchParams(location.search).get('aba') : 'acompanhamento');
 const abas = ref(null);
 // O cartão leva à aba e põe o foco no painel aberto, para o leitor de tela saber onde está.
 const irPara = async (nome) => {
@@ -117,8 +118,9 @@ const abrirMensagem = (lista) => {
             <p class="text-xs texto-3">Você atua como {{ papel_rotulo.toLowerCase() }} · {{ turma.oferta.curso_nome }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <Button v-if="pode.ver_como_aluno" label="Ver como aluno" icon="pi pi-eye" size="small" severity="secondary" outlined @click="router.post(`/turmas/${turma.id}/ver-como-aluno`)" />
             <Button v-if="pode.mensagem" label="Aviso à turma" icon="pi pi-bell" size="small" severity="secondary" outlined @click="abrirMensagem([])" />
-            <BotaoLink v-if="papel === 'regente'" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="pi pi-external-link" size="small" severity="secondary" outlined />
+            <BotaoLink v-if="pode.editar_sigaa" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="pi pi-external-link" size="small" severity="secondary" outlined />
         </div>
     </header>
 

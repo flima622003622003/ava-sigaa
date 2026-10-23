@@ -11,6 +11,8 @@ class ForumController extends Controller
     {
         $turma = $this->turmaDoUsuario($turmaId);
         abort_unless(collect($sigaa->topicos($turmaId))->contains('id', $topicoId), 404);
+        // A equipe responde conforme o papel (Administração › Papéis e permissões).
+        abort_if($this->usuario()['perfil'] !== 'discente' && ! $this->pode($turma, 'forum_responder'), 403, 'Seu papel nesta turma acompanha o fórum, sem responder.');
 
         $dados = $request->validate([
             'texto' => ['required', 'string', 'min:3', 'max:5000'],
