@@ -13,3 +13,27 @@ services:
       # Só nesta máquina: sem acesso pela rede (PHP2Shell, 21/10/2026).
       - "127.0.0.1:8090:8000"
     restart: unless-stopped
+
+  # Fila: e-mails dos avisos (EnviarAvisoPorEmail), com 3 tentativas; o que falhar fica em failed_jobs.
+  fila:
+    image: ava-sigaa-php:8.4
+    container_name: ava_sigaa_fila
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    command: php artisan queue:work --tries=3 --max-time=3600
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  # Agendador: ava:avisar-prazos às 7h (routes/console.php).
+  agenda:
+    image: ava-sigaa-php:8.4
+    container_name: ava_sigaa_agenda
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    command: php artisan schedule:work
+    depends_on:
+      - app
+    restart: unless-stopped

@@ -30,3 +30,5 @@ Thumbs.db
 /.ua/intermediate/
 /.ua/tmp/
 /.ua/.trash-*
+.env.local
+.env.*.local

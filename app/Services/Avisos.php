@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
+use App\Jobs\EnviarAvisoPorEmail;
 use App\Models\AvisoAva;
 use App\Sigaa\Contracts\SigaaGateway;
 use App\Sigaa\Destaque;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 /**
  * Avisos para as pessoas: aparecem no sininho e, quando o SIGAA informa o e-mail, vão também por e-mail.
@@ -57,10 +56,7 @@ class Avisos
         if (! $email || ! config('ava.avisos_por_email')) {
             return;
         }
-        try {
-            Mail::raw(Destaque::limpar($texto ?? $titulo)."\n\n".url($url ?? '/'), fn ($m) => $m->to($email)->subject('[AVA UFMA] '.Destaque::limpar($titulo)));
-        } catch (\Throwable $e) {
-            Log::warning('Aviso por e-mail não enviado', ['destinatario' => $destinatario, 'erro' => $e->getMessage()]);
-        }
+        // Na fila: com muitos destinatários, a requisição não espera o SMTP (EnviarAvisoPorEmail tenta 3 vezes).
+        EnviarAvisoPorEmail::dispatch($email, '[AVA UFMA] '.Destaque::limpar($titulo), Destaque::limpar($texto ?? $titulo)."\n\n".url($url ?? '/'));
     }
 }

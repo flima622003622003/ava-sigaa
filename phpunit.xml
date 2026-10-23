@@ -31,6 +31,9 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="AVA_DESTACAR_SIGAA" value="false"/>
+        <env name="AUTH_DRIVER" value="demo"/>
+        <env name="SIGAA_DRIVER" value="mock"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
 </phpunit>

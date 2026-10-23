@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\Ldap;
+use App\Models\ConfigLdap;
 use App\Sigaa\Contracts\SigaaGateway;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,7 +37,8 @@ class EntrarController extends Controller
 
     public function create(SigaaGateway $sigaa): Response
     {
-        $demo = config('sigaa.auth_driver') === 'demo';
+        // Demonstração nunca aparece em produção, mesmo com AUTH_DRIVER=demo esquecido no .env.
+        $demo = ! ConfigLdap::loginAtivo() && config('sigaa.auth_driver') === 'demo' && ! app()->isProduction();
 
         return Inertia::render('Auth/Entrar', [
             'demo' => $demo,
@@ -50,24 +54,42 @@ class EntrarController extends Controller
         ]);
     }
 
-    public function store(Request $request, SigaaGateway $sigaa)
+    public function store(Request $request, SigaaGateway $sigaa, Ldap $ldap)
     {
         $dados = $request->validate([
             'login' => ['required', 'string'],
             'senha' => ['nullable', 'string'],
         ]);
 
-        if (config('sigaa.auth_driver') !== 'demo') {
-            // TODO: autenticar no LDAP (LdapRecord) quando a TI liberar o acesso.
+        // Força bruta: 5 tentativas por minuto para o mesmo login e endereço.
+        $chave = 'entrar:'.mb_strtolower($dados['login']).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($chave, 5)) {
+            return back()->withErrors(['login' => 'Muitas tentativas. Tente de novo em '.RateLimiter::availableIn($chave).' segundos.']);
+        }
+
+        if (ConfigLdap::loginAtivo()) {
+            // Mesma mensagem para usuário inexistente e senha errada: não revela quem tem conta.
+            if (! $ldap->autenticar($dados['login'], (string) ($dados['senha'] ?? ''))) {
+                RateLimiter::hit($chave, 60);
+
+                return back()->withErrors(['login' => 'Usuário ou senha incorretos.']);
+            }
+            $usuario = $sigaa->usuario($dados['login']);
+            if (! $usuario) {
+                return back()->withErrors(['login' => 'Seu usuário entrou, mas não tem vínculo ativo no SIGAA neste período. Procure a coordenação do curso.']);
+            }
+        } elseif (config('sigaa.auth_driver') === 'demo' && ! app()->isProduction()) {
+            $demo = collect(self::GRUPOS_DEMO)->flatMap(fn ($perfis) => array_keys($perfis))->all();
+            $usuario = in_array($dados['login'], $demo, true) ? $sigaa->usuario($dados['login']) : null;
+            if (! $usuario) {
+                RateLimiter::hit($chave, 60);
+
+                return back()->withErrors(['login' => 'Perfil de demonstração não encontrado.']);
+            }
+        } else {
             return back()->withErrors(['login' => 'O login institucional ainda não está configurado neste ambiente.']);
         }
-
-        $demo = collect(self::GRUPOS_DEMO)->flatMap(fn ($perfis) => array_keys($perfis))->all();
-        $usuario = in_array($dados['login'], $demo, true) ? $sigaa->usuario($dados['login']) : null;
-
-        if (! $usuario) {
-            return back()->withErrors(['login' => 'Perfil de demonstração não encontrado.']);
-        }
+        RateLimiter::clear($chave);
 
         $usuario['admin'] = in_array($usuario['login'], config('ava.administradores'), true);
 

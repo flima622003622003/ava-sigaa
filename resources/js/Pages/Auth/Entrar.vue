@@ -11,13 +11,10 @@ const props = defineProps({
     grupos: Array,
 });
 
+import { vSemPopup } from '@/diretivas';
+
 const form = useForm({ login: '', senha: '' });
 
-// Sem o painel de força da senha (feedback desligado), o campo não abre nada: tira os atributos de popup.
-const vSemPopup = {
-    mounted: (el) => ['aria-expanded', 'aria-haspopup'].forEach((a) => el.querySelector('input')?.removeAttribute(a)),
-    updated: (el) => ['aria-expanded', 'aria-haspopup'].forEach((a) => el.querySelector('input')?.removeAttribute(a)),
-};
 const entrarComo = (login) => {
     form.login = login;
     form.post('/entrar');

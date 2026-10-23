@@ -28,20 +28,20 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::get('/disciplinas/{turma}', [DisciplinaController::class, 'show'])->name('disciplina');
     Route::get('/disciplinas/{turma}/participantes', [ParticipantesController::class, 'show'])->name('participantes');
     Route::get('/disciplinas/{turma}/aulas/{topico}', [SalaDeAulaController::class, 'show'])->name('sala');
-    Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->name('forum.store');
+    Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.store');
     Route::get('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'show'])->name('forum.avaliativo');
-    Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->name('forum.avaliativo.store');
+    Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.avaliativo.store');
 
     Route::get('/turmas/{turma}', [TurmaController::class, 'show'])->name('docente.turma');
-    Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->name('docente.notas');
-    Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->name('docente.presenca');
-    Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->name('docente.equipe');
+    Route::post('/turmas/{turma}/notas', [TurmaController::class, 'lancarNotas'])->middleware('envio.unico')->name('docente.notas');
+    Route::post('/turmas/{turma}/encontros/{atividade}/presenca', [TurmaController::class, 'registrarPresenca'])->middleware('envio.unico')->name('docente.presenca');
+    Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->middleware(['envio.unico', 'throttle:escrita'])->name('docente.equipe');
     Route::post('/turmas/{turma}/restricoes', [TurmaController::class, 'salvarRestricao'])->name('docente.restricoes');
     Route::get('/turmas/{turma}/atividades/{atividade}', [TurmaController::class, 'atividade'])->name('docente.atividade');
-    Route::post('/turmas/{turma}/mensagens', [TurmaController::class, 'mensagemAoGrupo'])->name('docente.mensagens');
+    Route::post('/turmas/{turma}/mensagens', [TurmaController::class, 'mensagemAoGrupo'])->middleware(['envio.unico', 'throttle:mensagens'])->name('docente.mensagens');
     Route::post('/turmas/{turma}/conclusao', [TurmaController::class, 'salvarConclusao'])->name('docente.conclusao');
     Route::post('/turmas/{turma}/frequencia/pesos', [TurmaController::class, 'salvarPesos'])->name('docente.pesos');
-    Route::post('/turmas/{turma}/frequencia/enviar', [TurmaController::class, 'enviarFrequencia'])->name('docente.frequencia');
+    Route::post('/turmas/{turma}/frequencia/enviar', [TurmaController::class, 'enviarFrequencia'])->middleware('envio.unico')->name('docente.frequencia');
     Route::delete('/turmas/{turma}/restricoes/{restricao}', [TurmaController::class, 'removerRestricao']);
 
     // Avisos (sininho): abrir marca como lido e leva ao destino.
@@ -67,6 +67,16 @@ Route::middleware(Autenticado::class)->group(function () {
         Route::post('/subgrupos', [\App\Http\Controllers\Admin\SubgrupoController::class, 'store']);
         Route::put('/subgrupos/{subgrupo}', [\App\Http\Controllers\Admin\SubgrupoController::class, 'update']);
         Route::delete('/subgrupos/{subgrupo}', [\App\Http\Controllers\Admin\SubgrupoController::class, 'destroy']);
+
+        Route::get('/ldap', [\App\Http\Controllers\Admin\LdapController::class, 'edit'])->name('ldap');
+        Route::put('/ldap', [\App\Http\Controllers\Admin\LdapController::class, 'update']);
+        Route::post('/ldap/testar', [\App\Http\Controllers\Admin\LdapController::class, 'testar'])->middleware('throttle:10,1');
+        Route::post('/ldap/ativar', [\App\Http\Controllers\Admin\LdapController::class, 'ativar']);
+
+        Route::get('/email', [\App\Http\Controllers\Admin\EmailController::class, 'edit'])->name('email');
+        Route::put('/email', [\App\Http\Controllers\Admin\EmailController::class, 'update']);
+        Route::post('/email/testar', [\App\Http\Controllers\Admin\EmailController::class, 'testar'])->middleware('throttle:5,1');
+        Route::post('/email/ativar', [\App\Http\Controllers\Admin\EmailController::class, 'ativar']);
 
         Route::get('/apoio', [ApoioController::class, 'index'])->name('apoio');
         Route::post('/apoio', [ApoioController::class, 'store']);
