@@ -145,4 +145,21 @@ class PapeisTest extends TestCase
         $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina&curso=CC')->assertInertia(fn (Assert $p) => $p->where('pessoas', []));
         $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina&curso=LM-EAD')->assertInertia(fn (Assert $p) => $p->where('pessoas.0.login', 'marina.costa'));
     }
+
+    public function test_ver_como_filtra_por_papel(): void
+    {
+        $logins = fn ($ps) => collect($ps)->pluck('login')->filter()->values();
+        // Só o papel: todas as pessoas com ele (papel do AVA, professor e aluno vindos do SIGAA).
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=mediador')->assertInertia(fn (Assert $p) => $p
+            ->where('papel', 'mediador')->where('pessoas', fn ($ps) => $logins($ps)->contains('marina.costa') && ! $logins($ps)->contains('paulo.ramos')));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=professor')->assertInertia(fn (Assert $p) => $p
+            ->where('pessoas', fn ($ps) => $logins($ps)->contains('paulo.ramos') && ! $logins($ps)->contains('marina.costa') && collect($ps)->every(fn ($x) => $x['perfil'] === 'docente')));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=aluno&curso=LC-EAD')->assertInertia(fn (Assert $p) => $p
+            ->where('pessoas', fn ($ps) => count($ps) > 0 && collect($ps)->every(fn ($x) => $x['perfil'] === 'discente')));
+        // Combinado com o nome e o curso.
+        $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina&papel=professor')->assertInertia(fn (Assert $p) => $p->where('pessoas', []));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=mediador&curso=CC')->assertInertia(fn (Assert $p) => $p->where('pessoas', fn ($ps) => ! $logins($ps)->contains('marina.costa')));
+        // Papel desconhecido é ignorado.
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=xyz')->assertInertia(fn (Assert $p) => $p->where('papel', null)->where('pessoas', []));
+    }
 }

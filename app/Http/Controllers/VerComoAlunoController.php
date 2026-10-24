@@ -28,14 +28,24 @@ class VerComoAlunoController extends Controller
         $cursos = $sigaa->cursos();
         $curso = collect($cursos)->firstWhere('codigo', $request->query('curso'))['codigo'] ?? null;
         $papeis = Papel::porChave();
+        // Papel: aluno e professor (vêm do SIGAA) ou um papel do AVA.
+        $papel = in_array($request->query('papel'), ['aluno', 'professor'], true) || isset($papeis[$request->query('papel')]) ? $request->query('papel') : null;
 
-        // Candidatos: pelo nome (ou login, ou matrícula) e, com curso, só quem está nele (alunos, docentes das turmas e
-        // vínculos do AVA). Só o curso, sem nome: todas as pessoas do curso.
-        $candidatos = mb_strlen($q) >= 2 ? $sigaa->buscarPessoas($q, 200) : ($curso ? $this->pessoasDoCurso($sigaa, $curso) : []);
+        // Candidatos: pelo nome (ou login, ou matrícula), pelo curso ou pelo papel; os filtros se combinam.
+        $candidatos = match (true) {
+            mb_strlen($q) >= 2 => $sigaa->buscarPessoas($q, 200),
+            (bool) $curso => $this->pessoasDoCurso($sigaa, $curso),
+            (bool) $papel => $this->pessoasDoPapel($sigaa, $papel),
+            default => [],
+        };
+        $chave = fn ($p) => $p['login'] ?? 'm:'.$p['matricula'];
         if ($curso) {
-            $chave = fn ($p) => $p['login'] ?? 'm:'.$p['matricula'];
             $no = array_flip(array_map($chave, $this->pessoasDoCurso($sigaa, $curso)));
             $candidatos = array_values(array_filter($candidatos, fn ($p) => isset($no[$chave($p)])));
+        }
+        if ($papel) {
+            $com = array_flip(array_map($chave, $this->pessoasDoPapel($sigaa, $papel, $curso)));
+            $candidatos = array_values(array_filter($candidatos, fn ($p) => isset($com[$chave($p)])));
         }
 
         $pessoas = array_map(function ($p) use ($papeis) {
@@ -48,10 +58,42 @@ class VerComoAlunoController extends Controller
         return Inertia::render('Admin/VerComoAluno', [
             'q' => $q,
             'curso' => $curso,
+            'papel' => $papel,
+            'papeis' => array_merge([['valor' => 'aluno', 'rotulo' => 'Aluno'], ['valor' => 'professor', 'rotulo' => 'Professor']], $papeis->filter->ativo->map(fn ($p) => ['valor' => $p->chave, 'rotulo' => $p->nome])->values()->all()),
             'cursos' => array_map(fn ($c) => ['codigo' => $c['codigo'], 'nome' => Destaque::limpar($c['nome'])], $cursos),
             'pessoas' => $pessoas,
             'mais' => count($candidatos) > 60,
         ]);
+    }
+
+    /**
+     * Pessoas com um papel (num curso, se informado): alunos, professores das turmas (SIGAA) ou quem tem o papel do
+     * AVA vinculado (Equipe dos cursos).
+     */
+    private function pessoasDoPapel(SigaaGateway $sigaa, string $papel, ?string $curso = null): array
+    {
+        $cursos = $curso ? [$curso] : array_column($sigaa->cursos(), 'codigo');
+        if ($papel === 'aluno') {
+            return array_values(array_filter(array_merge(...array_map(fn ($c) => $this->pessoasDoCurso($sigaa, $c), $cursos)), fn ($p) => $p['perfil'] === 'discente'));
+        }
+        $logins = [];
+        if ($papel === 'professor') {
+            foreach ($cursos as $c) {
+                foreach ($sigaa->turmasDoCurso($c) as $t) {
+                    foreach ($t['docentes'] ?? [] as $d) {
+                        if ($d['papel'] === 'regente') {
+                            $logins[] = Destaque::limpar($d['login']);
+                        }
+                    }
+                }
+            }
+        } else {
+            $logins = EquipeVinculo::where('cargo', $papel)->when($curso, fn ($q) => $q->where('curso_codigo', $curso))->pluck('login')->all();
+        }
+
+        return collect(array_unique($logins))->map(fn ($l) => $sigaa->usuario($l))->filter()
+            ->map(fn ($u) => ['login' => $u['login'], 'matricula' => null, 'nome' => $u['nome'], 'perfil' => $u['perfil'], 'curso' => null, 'polo' => null])
+            ->sortBy(fn ($p) => Destaque::limpar($p['nome']))->values()->all();
     }
 
     /** Pessoas de um curso: alunos matriculados nas turmas, docentes das turmas (SIGAA) e vínculos do AVA. */
@@ -82,12 +124,12 @@ class VerComoAlunoController extends Controller
     public function entrarAdmin(Request $request, SigaaGateway $sigaa)
     {
         abort_unless(session('usuario')['admin'] ?? false, 403);
-        $dados = $request->validate(['login' => ['nullable', 'string', 'max:80'], 'matricula' => ['nullable', 'required_without:login', 'string', 'max:20'], 'q' => ['nullable', 'string', 'max:80'], 'curso' => ['nullable', 'string', 'max:40']]);
+        $dados = $request->validate(['login' => ['nullable', 'string', 'max:80'], 'matricula' => ['nullable', 'required_without:login', 'string', 'max:20'], 'q' => ['nullable', 'string', 'max:80'], 'curso' => ['nullable', 'string', 'max:40'], 'papel' => ['nullable', 'string', 'max:40']]);
 
         $pessoa = ($dados['login'] ?? null) ? $sigaa->usuario($dados['login']) : $sigaa->alunoPorMatricula($dados['matricula']);
         abort_unless($pessoa, 404, 'Pessoa não encontrada no SIGAA.');
 
-        $volta = http_build_query(array_filter(['q' => $dados['q'] ?? null, 'curso' => $dados['curso'] ?? null]));
+        $volta = http_build_query(array_filter(['q' => $dados['q'] ?? null, 'curso' => $dados['curso'] ?? null, 'papel' => $dados['papel'] ?? null]));
 
         return $this->comecar($pessoa, '/admin/ver-como'.($volta ? "?{$volta}" : ''));
     }

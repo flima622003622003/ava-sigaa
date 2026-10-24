@@ -8,17 +8,19 @@ import Tag from 'primevue/tag';
 
 // Administração › Ver como (suporte, como o "Acessar como" do Moodle): procurar qualquer pessoa pelo nome e ver o
 // AVA como ela — aluno, professor, mediação, coordenação, apoio. Nada é gravado nesse modo.
-const props = defineProps({ q: String, curso: String, cursos: Array, pessoas: Array, mais: Boolean });
+const props = defineProps({ q: String, curso: String, cursos: Array, papel: String, papeis: Array, pessoas: Array, mais: Boolean });
 
 const busca = ref(props.q ?? '');
 const curso = ref(props.curso ?? null);
-// Nome (2 letras ou mais), curso ou os dois.
+const papel = ref(props.papel ?? null);
+// Nome (2 letras ou mais), curso e papel, em qualquer combinação.
 const buscar = () => {
     const q = busca.value.trim();
-    if (q.length < 2 && !curso.value) return;
-    router.get('/admin/ver-como', { ...(q.length >= 2 ? { q } : {}), ...(curso.value ? { curso: curso.value } : {}) }, { preserveState: true });
+    if (q.length < 2 && !curso.value && !papel.value) return;
+    router.get('/admin/ver-como', { ...(q.length >= 2 ? { q } : {}), ...(curso.value ? { curso: curso.value } : {}), ...(papel.value ? { papel: papel.value } : {}) }, { preserveState: true });
 };
-const verComo = (p) => router.post('/admin/ver-como', { login: p.login, matricula: p.matricula, q: props.q, curso: props.curso });
+const verComo = (p) => router.post('/admin/ver-como', { login: p.login, matricula: p.matricula, q: props.q, curso: props.curso, papel: props.papel });
+const nomePapel = (valor) => props.papeis.find((p) => p.valor === valor)?.rotulo;
 const nomeCurso = (codigo) => props.cursos.find((c) => c.codigo === codigo)?.nome;
 const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
 </script>
@@ -33,9 +35,9 @@ const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
         <p class="text-sm texto-3">Para dar suporte: procure a pessoa pelo nome e veja o AVA exatamente como ela vê, com as turmas, os papéis e os dados dela. Vale para alunos, professores, mediação, coordenações e apoio. Nada é gravado nesse modo.</p>
     </header>
 
-    <section class="painel p-4 space-y-4 max-w-3xl" aria-labelledby="busca-titulo">
+    <section class="painel p-4 space-y-4 max-w-5xl" aria-labelledby="busca-titulo">
         <h2 id="busca-titulo" class="sr-only">Buscar pessoa</h2>
-        <form role="search" class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_16rem_auto] sm:items-end" @submit.prevent="buscar">
+        <form role="search" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_14rem_16rem_auto] sm:items-end" @submit.prevent="buscar">
             <div class="space-y-1">
                 <label for="busca-pessoa" class="text-sm font-medium">Nome, login ou matrícula</label>
                 <InputText id="busca-pessoa" v-model="busca" type="search" placeholder="Ex.: Marina, joao.silva, 2025200101" fluid autofocus />
@@ -44,11 +46,15 @@ const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
                 <label for="curso-pessoa" class="text-sm font-medium">Curso</label>
                 <Select input-id="curso-pessoa" v-model="curso" :options="cursos" option-label="nome" option-value="codigo" placeholder="Todos os cursos" show-clear fluid @update:model-value="buscar" />
             </div>
+            <div class="space-y-1">
+                <label for="papel-pessoa" class="text-sm font-medium">Papel</label>
+                <Select input-id="papel-pessoa" v-model="papel" :options="papeis" option-label="rotulo" option-value="valor" placeholder="Todos os papéis" show-clear fluid @update:model-value="buscar" />
+            </div>
             <Button type="submit" label="Buscar" icon="pi pi-search" />
         </form>
 
-        <p v-if="q || curso" class="text-sm texto-3" role="status">
-            {{ pessoas.length ? `${pessoas.length}${mais ? '+' : ''} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém encontrado' }}<template v-if="q"> para "{{ q }}"</template><template v-if="curso"> em {{ nomeCurso(curso) }}</template>.<template v-if="mais"> Refine pelo nome para ver as outras.</template>
+        <p v-if="q || curso || papel" class="text-sm texto-3" role="status">
+            {{ pessoas.length ? `${pessoas.length}${mais ? '+' : ''} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém encontrado' }}<template v-if="q"> para "{{ q }}"</template><template v-if="papel"> com o papel {{ nomePapel(papel) }}</template><template v-if="curso"> em {{ nomeCurso(curso) }}</template>.<template v-if="mais"> Refine pelo nome para ver as outras.</template>
         </p>
         <ul v-if="pessoas.length" class="divisoria">
             <li v-for="p in pessoas" :key="p.login ?? p.matricula" class="flex flex-wrap items-center gap-3 py-2.5">
