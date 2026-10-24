@@ -149,7 +149,7 @@ router.on('navigate', () => (listaAberta.value = false));
             <div class="flex items-center gap-1">
                 <Sininho />
                 <MenuAcessibilidade compacto />
-                <Button size="small" text severity="secondary" @click="sair" aria-label="Sair" icon="pi pi-sign-out" />
+                <Button v-if="!verComo" size="small" text severity="secondary" @click="sair" aria-label="Sair" icon="pi pi-sign-out" />
             </div>
         </header>
 
@@ -177,8 +177,11 @@ router.on('navigate', () => (listaAberta.value = false));
                 </p>
                 <Sininho />
                 <MenuAcessibilidade />
-                <span class="h-5 w-px bg-[var(--ava-borda)]" aria-hidden="true" />
-                <Button label="Sair" icon="pi pi-sign-out" size="small" text severity="secondary" @click="sair" />
+                <!-- No "ver como", sai-se pela faixa ("Voltar ao meu papel"), não da conta de quem dá suporte. -->
+                <template v-if="!verComo">
+                    <span class="h-5 w-px bg-[var(--ava-borda)]" aria-hidden="true" />
+                    <Button label="Sair" icon="pi pi-sign-out" size="small" text severity="secondary" @click="sair" />
+                </template>
             </header>
 
             <main id="conteudo" class="min-w-0 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
