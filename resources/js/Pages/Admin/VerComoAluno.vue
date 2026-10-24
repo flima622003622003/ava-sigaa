@@ -20,6 +20,12 @@ const buscar = () => {
     router.get('/admin/ver-como', { ...(q.length >= 2 ? { q } : {}), ...(curso.value ? { curso: curso.value } : {}), ...(papel.value ? { papel: papel.value } : {}) }, { preserveState: true });
 };
 const verComo = (p) => router.post('/admin/ver-como', { login: p.login, matricula: p.matricula, q: props.q, curso: props.curso, papel: props.papel });
+const limpar = () => {
+    busca.value = '';
+    curso.value = null;
+    papel.value = null;
+    router.get('/admin/ver-como');
+};
 const nomePapel = (valor) => props.papeis.find((p) => p.valor === valor)?.rotulo;
 const nomeCurso = (codigo) => props.cursos.find((c) => c.codigo === codigo)?.nome;
 const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
@@ -53,9 +59,12 @@ const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
             <Button type="submit" label="Buscar" icon="pi pi-search" />
         </form>
 
-        <p v-if="q || curso || papel" class="text-sm texto-3" role="status">
-            {{ pessoas.length ? `${pessoas.length}${mais ? '+' : ''} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém encontrado' }}<template v-if="q"> para "{{ q }}"</template><template v-if="papel"> com o papel {{ nomePapel(papel) }}</template><template v-if="curso"> em {{ nomeCurso(curso) }}</template>.<template v-if="mais"> Refine pelo nome para ver as outras.</template>
-        </p>
+        <div v-if="q || curso || papel" class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm texto-3" role="status">
+                {{ pessoas.length ? `${pessoas.length}${mais ? '+' : ''} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém encontrado' }}<template v-if="q"> para "{{ q }}"</template><template v-if="papel"> com o papel {{ nomePapel(papel) }}</template><template v-if="curso"> em {{ nomeCurso(curso) }}</template>.<template v-if="mais"> Refine pelo nome para ver as outras.</template>
+            </p>
+            <Button label="Limpar filtros" icon="pi pi-filter-slash" size="small" text @click="limpar" />
+        </div>
         <ul v-if="pessoas.length" class="divisoria">
             <li v-for="p in pessoas" :key="p.login ?? p.matricula" class="flex flex-wrap items-center gap-3 py-2.5">
                 <span class="flex-1 min-w-[14rem]">
