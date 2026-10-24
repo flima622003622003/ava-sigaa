@@ -159,6 +159,26 @@ class PapeisTest extends TestCase
         // Combinado com o nome e o curso.
         $this->como('equipe.sted', true)->get('/admin/ver-como?q=marina&papel=professor')->assertInertia(fn (Assert $p) => $p->where('pessoas', []));
         $this->como('equipe.sted', true)->get('/admin/ver-como?papel=mediador&curso=CC')->assertInertia(fn (Assert $p) => $p->where('pessoas', fn ($ps) => ! $logins($ps)->contains('marina.costa')));
+        // Polo: alunos do polo e quem tem vínculo com ele; professor (curso todo) não entra.
+        $this->como('equipe.sted', true)->get('/admin/ver-como?polo=Codó')->assertInertia(fn (Assert $p) => $p
+            ->where('polo', 'Codó')->where('polos_por_curso.LC-EAD', ['Codó', 'Grajaú'])
+            ->where('pessoas', fn ($ps) => $logins($ps)->contains('marina.costa') && $logins($ps)->contains('rita.campos') && ! $logins($ps)->contains('paulo.ramos')
+                && ! $logins($ps)->contains('joana.reis') && collect($ps)->where('perfil', 'discente')->every(fn ($x) => \App\Sigaa\Destaque::limpar($x['polo']) === 'Codó')));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?polo=Grajaú&papel=aluno')->assertInertia(fn (Assert $p) => $p
+            ->where('pessoas', fn ($ps) => collect($ps)->pluck('matricula')->contains('2025200106') && collect($ps)->every(fn ($x) => $x['perfil'] === 'discente')));
+        // Polo que não é do curso escolhido é ignorado.
+        $this->como('equipe.sted', true)->get('/admin/ver-como?polo=Pinheiro&curso=LC-EAD')->assertInertia(fn (Assert $p) => $p->where('polo', null));
+        // Paginação: o total é de todas as páginas; a página traz só a fatia; página fora do fim vai para a última.
+        $todos = null;
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=aluno')->assertInertia(function (Assert $p) use (&$todos) {
+            $p->where('por', 25)->where('pagina', 1)->where('total', function ($t) use (&$todos) { $todos = $t; return $t > 10; });
+        });
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=aluno&por=10&pagina=2')->assertInertia(fn (Assert $p) => $p
+            ->where('pagina', 2)->where('total', $todos)->where('pessoas', fn ($ps) => count($ps) === min(10, $todos - 10)));
+        $this->como('equipe.sted', true)->get('/admin/ver-como?papel=aluno&por=10&pagina=999')->assertInertia(fn (Assert $p) => $p->where('pagina', (int) ceil($todos / 10)));
+        // Voltar do "ver como" leva para a mesma página.
+        $this->como('equipe.sted', true)->post('/admin/ver-como', ['login' => 'marina.costa', 'papel' => 'mediador', 'pagina' => 2, 'por' => 10]);
+        $this->assertSame('/admin/ver-como?papel=mediador&pagina=2&por=10', session('ver_como')['voltar']);
         // Papel desconhecido é ignorado.
         $this->como('equipe.sted', true)->get('/admin/ver-como?papel=xyz')->assertInertia(fn (Assert $p) => $p->where('papel', null)->where('pessoas', []));
     }
