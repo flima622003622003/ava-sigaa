@@ -41,7 +41,11 @@ class ConfigEmail extends Model
     {
         // O cache não guarda objetos (serializable_classes): guarda os atributos como estão no banco (senha criptografada).
         if (! $c) {
-            $linha = Cache::rememberForever(self::CACHE, fn () => static::atual()?->getAttributes() ?? []);
+            try {
+                $linha = Cache::rememberForever(self::CACHE, fn () => static::atual()?->getAttributes() ?? []);
+            } catch (\Illuminate\Database\QueryException) {
+                return; // instalação nova, antes do migrate (o cache fica no banco): vale o e-mail do .env
+            }
             $c = $linha ? (new static)->newFromBuilder($linha) : null;
         }
         if (! $c || (! $c->ativo && ! $mesmoDesligado)) {
