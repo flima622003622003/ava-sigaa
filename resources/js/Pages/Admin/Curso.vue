@@ -1,12 +1,12 @@
 <script setup>
 import { computed, watch } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import InputNumber from 'primevue/inputnumber';
-import InputText from 'primevue/inputtext';
-import Message from 'primevue/message';
-import SelectButton from 'primevue/selectbutton';
-import ToggleSwitch from 'primevue/toggleswitch';
+import Button from '@/Components/ds/Button.vue';
+import InputNumber from '@/Components/ds/InputNumber.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import Message from '@/Components/ds/Message.vue';
+import SelectButton from '@/Components/ds/SelectButton.vue';
+import ToggleSwitch from '@/Components/ds/ToggleSwitch.vue';
 import { tipoOfertaRotulo } from '@/formato';
 import BotaoLink from '@/Components/BotaoLink.vue';
 
@@ -41,11 +41,11 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
 <template>
     <Head :title="`Configurar ${curso.nome}`" />
 
-    <nav class="text-xs texto-3 mb-3" aria-label="Caminho"><Link href="/admin" class="texto-3">Administração</Link> / <span class="texto-2">{{ curso.nome }}</span></nav>
+    <nav class="text-xs text-muted-foreground mb-3" aria-label="Caminho"><Link href="/admin" class="text-muted-foreground">Administração</Link> / <span class="text-muted-foreground">{{ curso.nome }}</span></nav>
 
     <header class="mb-6 space-y-1">
         <h1 class="text-2xl font-semibold tracking-tight">{{ curso.nome }}</h1>
-        <p class="texto-3">
+        <p class="text-muted-foreground">
             <span class="codigo">{{ curso.codigo }}</span> · no SIGAA: {{ curso.modalidade === 'ead' ? 'curso a distância' : 'curso presencial' }}
             · {{ oferta.configurado ? 'configuração própria' : 'usando o padrão do tipo de oferta' }}
         </p>
@@ -56,40 +56,40 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
             <section class="painel p-5 space-y-4" aria-labelledby="tipo">
                 <div>
                     <h2 id="tipo" class="font-semibold">Tipo de oferta</h2>
-                    <p class="text-xs texto-3">Define os papéis da equipe, os polos e os critérios padrão. O mesmo AVA atende os dois tipos.</p>
+                    <p class="text-xs text-muted-foreground">Define os papéis da equipe, os polos e os critérios padrão. O mesmo AVA atende os dois tipos.</p>
                 </div>
-                <SelectButton v-model="form.tipo_oferta" :options="tipos" option-label="rotulo" option-value="valor" :allow-empty="false" aria-label="Tipo de oferta" />
+                <SelectButton v-model="form.tipo_oferta" :options="tipos" option-label="rotulo" option-value="valor" aria-label="Tipo de oferta" />
                 <div v-if="form.tipo_oferta === 'presencial'" class="space-y-1 max-w-xs">
                     <label for="percentual" class="font-medium">Limite de carga a distância no PPC (%)</label>
                     <InputNumber input-id="percentual" v-model="form.percentual_ead" :min="0" :max="100" suffix="%" fluid :invalid="!!form.errors.percentual_ead" />
-                    <p class="text-xs texto-3">Hoje as turmas do período somam {{ cargaAtual }}% a distância. O Decreto 12.456/2025 trata desse limite para cursos presenciais.</p>
+                    <p class="text-xs text-muted-foreground">Hoje as turmas do período somam {{ cargaAtual }}% a distância. O Decreto 12.456/2025 trata desse limite para cursos presenciais.</p>
                     <Message v-if="form.errors.percentual_ead" severity="error" size="small" variant="simple">{{ form.errors.percentual_ead }}</Message>
                 </div>
                 <label class="flex items-center gap-3">
                     <ToggleSwitch v-model="form.polos" input-id="polos" class="shrink-0" />
-                    <span><span class="font-medium">Usa polos</span><span class="block text-xs texto-3">Mostra o polo do aluno, o tutor presencial e o filtro por polo para a equipe.</span></span>
+                    <span><span class="font-medium">Usa polos</span><span class="block text-xs text-muted-foreground">Mostra o polo do aluno, o tutor presencial e o filtro por polo para a equipe.</span></span>
                 </label>
                 <label class="flex items-center gap-3">
                     <ToggleSwitch v-model="form.grupos_atividade" input-id="grupos-atividade" class="shrink-0" />
-                    <span><span class="font-medium">Usa grupos de atividade</span><span class="block text-xs texto-3">Mostra as equipes que o professor monta no SIGAA para trabalhos em grupo. Padrão: ligado na EaD; no presencial, o curso decide. Desligado, a turma aparece toda junta.</span></span>
+                    <span><span class="font-medium">Usa grupos de atividade</span><span class="block text-xs text-muted-foreground">Mostra as equipes que o professor monta no SIGAA para trabalhos em grupo. Padrão: ligado na EaD; no presencial, o curso decide. Desligado, a turma aparece toda junta.</span></span>
                 </label>
             </section>
 
             <section class="painel p-5 space-y-4" aria-labelledby="papeis">
                 <div>
                     <h2 id="papeis" class="font-semibold">Nome dos papéis</h2>
-                    <p class="text-xs texto-3">Como cada papel aparece para alunos e equipe neste curso. Quem ocupa cada papel vem do SIGAA.</p>
+                    <p class="text-xs text-muted-foreground">Como cada papel aparece para alunos e equipe neste curso. Quem ocupa cada papel vem do SIGAA.</p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div class="space-y-1">
                         <label for="r-regente" class="font-medium">Responsável pela disciplina</label>
                         <InputText id="r-regente" v-model="form.rotulos.regente" fluid :invalid="!!form.errors['rotulos.regente']" />
-                        <p class="text-xs texto-3">Monta a disciplina no SIGAA e lança as notas.</p>
+                        <p class="text-xs text-muted-foreground">Monta a disciplina no SIGAA e lança as notas.</p>
                     </div>
                     <div class="space-y-1">
                         <label for="r-mediador" class="font-medium">Mediação a distância</label>
                         <InputText id="r-mediador" v-model="form.rotulos.mediador" fluid :invalid="!!form.errors['rotulos.mediador']" />
-                        <p class="text-xs texto-3">Responde dúvidas, acompanha os alunos e lança notas (na EaD, as do seu polo).</p>
+                        <p class="text-xs text-muted-foreground">Responde dúvidas, acompanha os alunos e lança notas (na EaD, as do seu polo).</p>
                     </div>
                 </div>
                 <Message v-if="Object.keys(form.errors).some((k) => k.startsWith('rotulos'))" severity="error" size="small" variant="simple">Dê um nome a cada papel.</Message>
@@ -98,7 +98,7 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
             <section class="painel p-5 space-y-4" aria-labelledby="criterios">
                 <div>
                     <h2 id="criterios" class="font-semibold">Acompanhamento</h2>
-                    <p class="text-xs texto-3">Quando um aluno aparece como "precisa de atenção" para a equipe, e a meta de resposta às dúvidas.</p>
+                    <p class="text-xs text-muted-foreground">Quando um aluno aparece como "precisa de atenção" para a equipe, e a meta de resposta às dúvidas.</p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div class="space-y-1">
@@ -128,10 +128,10 @@ const restaurar = () => router.delete(`/admin/cursos/${props.curso.codigo}`);
             <ul class="divisoria text-sm">
                 <li v-for="t in turmas_sigaa" :key="t.codigo" class="py-2">
                     <div class="font-medium">{{ t.nome }}</div>
-                    <div class="text-xs texto-3"><span class="codigo">{{ t.codigo }}</span> · {{ t.ch_total }} h, {{ t.ch_distancia }} h a distância</div>
+                    <div class="text-xs text-muted-foreground"><span class="codigo">{{ t.codigo }}</span> · {{ t.ch_total }} h, {{ t.ch_distancia }} h a distância</div>
                 </li>
             </ul>
-            <p class="text-xs texto-3">Para mudar turmas, carga horária ou equipe, use o SIGAA.</p>
+            <p class="text-xs text-muted-foreground">Para mudar turmas, carga horária ou equipe, use o SIGAA.</p>
         </aside>
     </form>
 </template>

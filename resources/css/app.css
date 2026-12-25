@@ -1,64 +1,59 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import './sted-fonts.css';
+@import './sted-tokens.css';
 
 @source '../../storage/framework/views/*.php';
 @source '../js/**/*.vue';
 
-@custom-variant dark (&:where(.app-dark, .app-dark *));
+@custom-variant dark (&:is(.dark *));
 
-@theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-dados: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    /* Foco nunca embaixo do que é fixo (WCAG 2.4.11): no celular, cabeçalho em cima e menu + barra de envio embaixo. */
+    html {
+        @apply bg-background;
+        scroll-padding-top: 4.5rem;
+        scroll-padding-bottom: 10rem;
+    }
+    body {
+        @apply bg-background text-foreground font-sans text-sm antialiased;
+    }
+    a {
+        text-underline-offset: 3px;
+    }
+    /* Link de texto: vinho e sublinhado ao passar o mouse, como a variante "link" do Button. */
+    main a:not([data-slot]) {
+        color: var(--primary);
+    }
+    main a:not([data-slot]):hover,
+    /* No meio de um texto, sempre sublinhado: não depender só da cor (WCAG 1.4.1). */
+    main :is(p, li, td, small, .text-xs):not(nav) > a:not([data-slot]) {
+        text-decoration: underline;
+    }
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+@media (min-width: 768px) {
+    html {
+        scroll-padding-bottom: 6rem;
+    }
 }
 
-/* Cores da proposta V3 (proposta_ux_ui_AVA_SIGAA_V3.html). Dois tons ajustados para passar AA:
-   texto-3 #717680 → #686D77 (4,37:1 sobre o fundo) e sucesso #0E8A55 → #0B7A4B (3,9:1 sobre o verde suave). */
-:root {
-    --ava-fundo: #fafafa;
-    --ava-painel: #ffffff;
-    --ava-borda: #e3e4e8;
-    --ava-borda-2: #d5d7da;
-    --ava-texto: #1b1f27;
-    --ava-texto-2: #4a5160;
-    --ava-texto-3: #686d77;
-    --ava-suave: #f0f1f3;
-    --ava-marca: #c8161d;
-    --ava-marca-suave: #fdecec;
-    --ava-marca-texto: #a31218;
-    /* Vermelho sólido com texto branco (avatares, botão principal). */
-    --ava-marca-forte: #c8161d;
-    --ava-perigo: #a31218;
-    --ava-perigo-suave: #fdecec;
-    --ava-aviso: #a15c00;
-    --ava-aviso-suave: #fff1d6;
-    --ava-sucesso: #0b7a4b;
-    --ava-sucesso-suave: #e3f6ec;
-    --ava-info: #1f5fbf;
-    --ava-info-suave: #e6eefb;
-    --ava-sombra: 0 1px 2px rgba(10, 13, 18, 0.06), 0 4px 14px rgba(10, 13, 18, 0.05);
-}
-.app-dark {
-    --ava-fundo: #16181e;
-    --ava-painel: #1e2129;
-    --ava-borda: #2c3039;
-    --ava-borda-2: #3a3f4a;
-    --ava-texto: #ecedf0;
-    --ava-texto-2: #b9bdc7;
-    --ava-texto-3: #8e94a0;
-    --ava-suave: #242832;
-    --ava-marca: #f2575c;
-    --ava-marca-suave: #3a1d20;
-    --ava-marca-texto: #ff8a8e;
-    --ava-marca-forte: #c8161d;
-    --ava-perigo: #ff8a8e;
-    --ava-perigo-suave: #3a1d20;
-    --ava-aviso: #f2b54a;
-    --ava-aviso-suave: #3a2c12;
-    --ava-sucesso: #4cc98d;
-    --ava-sucesso-suave: #173226;
-    --ava-info: #7faaf0;
-    --ava-info-suave: #1b2840;
-    color-scheme: dark;
-}
+/* Preferências de acessibilidade (preferencias.js). */
 /* Mais espaço (WCAG 1.4.12): entrelinha, letras e palavras mais abertas. */
 .mais-espaco body {
     line-height: 1.8;
@@ -66,78 +61,83 @@
     word-spacing: 0.08em;
 }
 /* Links sempre sublinhados, para não depender só da cor. */
-.links-sublinhados main a:not(.p-button) {
+.links-sublinhados main a:not([data-slot='button']) {
     text-decoration: underline;
     text-underline-offset: 2px;
 }
 /* Alto contraste: texto secundário vira principal e as bordas ficam visíveis. */
 .alto-contraste {
-    --ava-texto-2: var(--ava-texto);
-    --ava-texto-3: var(--ava-texto);
-    --ava-borda: var(--ava-texto);
-}
-
-/* Foco nunca embaixo do que é fixo (WCAG 2.4.11): no celular, cabeçalho em cima e menu + barra de envio embaixo. */
-html {
-    background: var(--ava-fundo);
-    scroll-padding-top: 4.5rem;
-    scroll-padding-bottom: 10rem;
-}
-@media (min-width: 1024px) {
-    html {
-        scroll-padding-top: 4.5rem; /* barra do topo fixa */
-        scroll-padding-bottom: 6rem;
-    }
-}
-body {
-    background: var(--ava-fundo);
-    color: var(--ava-texto);
-    font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-}
-::selection {
-    background: var(--p-primary-200);
-    color: var(--p-primary-950);
-}
-:focus-visible {
-    outline: 2px solid var(--ava-marca);
-    outline-offset: 2px;
-}
-a {
-    text-underline-offset: 3px;
-}
-h1,
-h2,
-h3 {
-    text-wrap: balance;
+    --muted-foreground: var(--foreground);
+    --border: var(--foreground);
+    --input: var(--foreground);
+    --sidebar-border: var(--foreground);
 }
 
 @layer components {
+    /* Superfície padrão: o mesmo desenho do Card do DS. */
     .painel {
-        background: var(--ava-painel);
-        border: 1px solid var(--ava-borda);
-        border-radius: 0.75rem;
+        @apply rounded-xl border bg-card text-card-foreground shadow-sm;
     }
-    .texto-2 {
-        color: var(--ava-texto-2);
-    }
-    .texto-3 {
-        color: var(--ava-texto-3);
+    .icone {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        flex: none;
+        vertical-align: -0.15em;
     }
     .numero {
         font-variant-numeric: tabular-nums;
     }
     .codigo {
-        font-family: var(--font-dados);
-        font-size: 0.92em;
+        @apply font-medium text-muted-foreground;
         font-variant-numeric: tabular-nums;
-        font-weight: 500;
-        color: var(--ava-texto-3);
     }
     .divisoria > * + * {
-        border-top: 1px solid var(--ava-borda);
+        @apply border-t;
+    }
+    /* Como a turma é oferecida ("Presencial · 25% a distância" ou "100% a distância (UAB)"), em todas as telas. */
+    .etiqueta-modalidade {
+        @apply inline-block rounded-full border px-2 text-xs font-medium whitespace-nowrap;
+        line-height: 1.25rem;
+    }
+    /* Caixa de data (dia da semana em cima, dia embaixo). */
+    .caixa-data {
+        @apply w-11 flex-none rounded-md border py-1 text-center leading-tight;
+    }
+    /* Aviso de risco: Alert "warning" do DS (texto normal, cor só no ícone). */
+    .alerta-risco {
+        @apply flex items-start gap-3 rounded-lg border bg-card px-4 py-3 text-card-foreground;
+    }
+    .alerta-risco > .icone {
+        @apply mt-0.5 text-warning-strong;
+    }
+    /* Barra de progresso (Progress do DS). */
+    .barra {
+        @apply block h-2 overflow-hidden rounded-full;
+        background: color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+    .barra > i {
+        @apply block h-full rounded-full bg-primary;
+    }
+    .barra.ok {
+        background: color-mix(in srgb, var(--success) 20%, transparent);
+    }
+    .barra.ok > i {
+        @apply bg-success;
+    }
+    .barra.aviso {
+        background: color-mix(in srgb, var(--warning-strong) 20%, transparent);
+    }
+    .barra.aviso > i {
+        @apply bg-warning-strong;
+    }
+    /* Números de resumo ("Sua situação", resumo da turma), como no StatCard do DS. */
+    .estatistica b {
+        @apply block text-2xl font-semibold;
+        font-variant-numeric: tabular-nums;
+    }
+    .estatistica small {
+        @apply text-sm text-muted-foreground;
     }
 }
 
@@ -150,22 +150,21 @@ h3 {
     }
 }
 
-/* Marca UFMA/STED (mesma do painel Tutoria UAB): versão clara ou escura conforme o tema. */
+/* Marca: a versão colorida só vale sobre fundo claro. */
 .marca-escura {
     display: none;
 }
-.app-dark .marca-clara {
+.dark .marca-clara {
     display: none;
 }
-.app-dark .marca-escura {
+.dark .marca-escura {
     display: block;
 }
 
 /* Relatórios impressos ou salvos em PDF (evidência documental da avaliação periódica). */
 @media print {
-    aside[aria-label='Menu principal'],
-    header.lg\:hidden,
-    nav[aria-label='Menu'],
+    [data-slot='sidebar'],
+    [data-casca],
     .no-print {
         display: none !important;
     }
@@ -174,170 +173,24 @@ h3 {
     }
     .painel {
         break-inside: avoid;
+        box-shadow: none;
     }
-}
-
-/* Toast de sucesso: o verde padrão do PrimeVue fica em 3,15:1 sobre o fundo do toast; usa o token de sucesso. */
-.p-toast-message-success .p-toast-summary,
-.p-toast-message-success .p-toast-detail,
-.p-toast-message-success .p-toast-message-icon {
-    color: var(--ava-sucesso);
-}
-
-/* Aviso amarelo do PrimeVue: o texto padrão (amarelo 600) fica em 2,84:1 sobre o fundo pálido; no claro usa o 800. */
-:root:not(.app-dark) .p-message-warn .p-message-text,
-:root:not(.app-dark) .p-message-warn .p-message-icon {
-    color: var(--p-yellow-800);
-}
-
-/* Como a turma é oferecida ("Presencial · 25% a distância" ou "100% a distância (UAB)"), em todas as telas. */
-.etiqueta-modalidade {
-    display: inline-block;
-    padding: 0 0.5rem;
-    border: 1px solid var(--ava-borda);
-    border-radius: 999px;
-    font-size: 0.75rem;
-    line-height: 1.25rem;
-    color: var(--ava-texto-2);
-    white-space: nowrap;
 }
 
 /* TEMPORÁRIO: de-para com o SIGAA. Texto vindo do SIGAA (destaqueSigaa.js). O ::highlight não aceita
    font-weight; o negrito sai de um contorno fino da própria cor. */
 ::highlight(sigaa) {
-    color: #c00000;
-    text-shadow: 0.45px 0 0 #c00000, -0.45px 0 0 #c00000;
+    color: var(--destructive);
+    text-shadow: 0.45px 0 0 var(--destructive), -0.45px 0 0 var(--destructive);
 }
-.app-dark ::highlight(sigaa) {
-    color: #ff6b6b;
-    text-shadow: 0.45px 0 0 #ff6b6b, -0.45px 0 0 #ff6b6b;
-}
-/* Dentro do tooltip (fundo escuro), o destaque usa o vermelho claro. */
-.p-tooltip-text::highlight(sigaa) {
-    color: #ff6b6b;
-    text-shadow: 0.45px 0 0 #ff6b6b, -0.45px 0 0 #ff6b6b;
+/* Sobre fundo colorido (botão, etiqueta, dica, avatar), o destaque herda a cor do texto e fica só o negrito. */
+:is([data-slot='badge'], [data-slot='button'], [data-slot='tooltip-content'], [data-slot='avatar-fallback'])::highlight(sigaa) {
+    color: currentColor;
+    text-shadow: 0.45px 0 0 currentColor, -0.45px 0 0 currentColor;
 }
 .faixa-sigaa {
-    padding: 0.375rem 2rem;
-    font-size: 0.75rem;
-    background: #fff1f1;
-    color: #7a0000;
-    border-bottom: 1px solid #f3c2c2;
-}
-.app-dark .faixa-sigaa {
-    background: #2a1414;
-    color: #ffb4b4;
-    border-color: #5a2424;
+    @apply border-b bg-card px-6 py-1.5 text-xs;
 }
 .destaque-exemplo {
-    color: #c00000;
-}
-.app-dark .destaque-exemplo {
-    color: #ff6b6b;
-}
-
-/* Seletor de opções (PrimeVue ToggleButton): a opção não escolhida usa o texto secundário do AVA;
-   o cinza padrão do Aura fica em 4,34:1 sobre o fundo do componente. O "html" vence o estilo que o
-   PrimeVue injeta depois desta folha. */
-html .p-togglebutton {
-    color: var(--ava-texto-2);
-}
-html.alto-contraste .p-togglebutton {
-    color: var(--ava-texto);
-}
-
-/* Etiquetas como na proposta V3 (.chip): pílula, 11–12px, semibold, fundo suave da cor da situação. */
-html .p-tag {
-    border-radius: 999px;
-    padding: 0.125rem 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-    gap: 0.25rem;
-}
-html .p-tag-success { background: var(--ava-sucesso-suave); color: var(--ava-sucesso); }
-html .p-tag-warn { background: var(--ava-aviso-suave); color: var(--ava-aviso); }
-html .p-tag-danger { background: var(--ava-perigo-suave); color: var(--ava-perigo); }
-html .p-tag-info { background: var(--ava-info-suave); color: var(--ava-info); }
-html .p-tag-secondary { background: var(--ava-suave); color: var(--ava-texto-2); }
-html.alto-contraste .p-tag { color: var(--ava-texto); border: 1px solid var(--ava-texto); }
-
-/* Caixa de data da proposta (dia da semana em cima, dia embaixo). */
-.caixa-data {
-    width: 2.75rem;
-    flex: none;
-    text-align: center;
-    border: 1px solid var(--ava-borda);
-    border-radius: 0.5rem;
-    padding: 0.2rem 0;
-    line-height: 1.15;
-}
-
-/* Alerta de risco da proposta: faixa laranja suave com ícone. */
-.alerta-risco {
-    display: flex;
-    gap: 0.625rem;
-    align-items: flex-start;
-    border-radius: 0.625rem;
-    padding: 0.625rem 0.75rem;
-    background: var(--ava-aviso-suave);
-    color: var(--ava-texto);
-}
-.alerta-risco > i {
-    color: var(--ava-aviso);
-    margin-top: 0.15rem;
-}
-
-/* Barra de progresso fina da proposta (6px). */
-.barra {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--ava-suave);
-    overflow: hidden;
-}
-.barra > i {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--ava-marca);
-}
-.barra.ok > i { background: var(--ava-sucesso); }
-.barra.aviso > i { background: var(--ava-aviso); }
-
-/* Números grandes ("Sua situação", resumo da turma). */
-.estatistica b {
-    display: block;
-    font-size: 1.25rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-.estatistica small {
-    color: var(--ava-texto-3);
-    font-size: 0.8rem;
-}
-
-/* Abas como na proposta V3: sobre o fundo da página, com a linha embaixo; ativa em vermelho UFMA. */
-html .p-tabs,
-html .p-tablist,
-html .p-tablist-content,
-html .p-tablist-tab-list,
-html .p-tab,
-html .p-tabpanels {
-    background: transparent;
-}
-/* Setas de rolagem das abas: cobrem o texto por baixo, então ficam com o fundo da página. */
-html .p-tablist-nav-button {
-    background: var(--ava-fundo);
-}
-html .p-tab {
-    font-weight: 500;
-    color: var(--ava-texto-3);
-    padding: 0.6rem 0.9rem;
-}
-html .p-tab-active {
-    color: var(--ava-marca-texto);
-    font-weight: 600;
-}
-html .p-tablist-active-bar {
-    background: var(--ava-marca);
+    @apply text-destructive;
 }

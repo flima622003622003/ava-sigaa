@@ -1,12 +1,13 @@
 <script setup>
 import { ref } from 'vue';
+import Icone from '@/Components/ds/Icone.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Dialog from 'primevue/dialog';
-import InputText from 'primevue/inputtext';
-import Message from 'primevue/message';
-import RadioButton from 'primevue/radiobutton';
-import Select from 'primevue/select';
+import Button from '@/Components/ds/Button.vue';
+import Dialog from '@/Components/ds/Dialog.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import Message from '@/Components/ds/Message.vue';
+import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
+import Select from '@/Components/ds/Select.vue';
 
 const props = defineProps({ links: Array, cursos: Array });
 
@@ -52,33 +53,33 @@ const remover = (link) => router.delete(`/admin/apoio/${link.id}`, { preserveScr
 <template>
     <Head title="Apoio ao estudante" />
 
-    <nav class="text-xs texto-3 mb-3" aria-label="Caminho"><Link href="/admin" class="texto-3">Administração</Link> / <span class="texto-2">Apoio ao estudante</span></nav>
+    <nav class="text-xs text-muted-foreground mb-3" aria-label="Caminho"><Link href="/admin" class="text-muted-foreground">Administração</Link> / <span class="text-muted-foreground">Apoio ao estudante</span></nav>
 
     <header class="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div class="space-y-1">
             <h1 class="text-2xl font-semibold tracking-tight">Apoio ao estudante</h1>
-            <p class="texto-3 max-w-prose">Links que aparecem no Início do aluno: acessibilidade, monitoria, nivelamento, atendimento psicopedagógico e o que mais o curso oferecer (IACG 1.12).</p>
+            <p class="text-muted-foreground max-w-prose">Links que aparecem no Início do aluno: acessibilidade, monitoria, nivelamento, atendimento psicopedagógico e o que mais o curso oferecer (IACG 1.12).</p>
         </div>
-        <Button label="Incluir link" icon="pi pi-plus" size="small" @click="abrir()" />
+        <Button label="Incluir link" icon="plus" size="small" @click="abrir()" />
     </header>
 
     <div class="painel">
         <ul v-if="links.length" class="divisoria">
             <li v-for="l in links" :key="l.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
-                <i :class="l.icone" class="texto-3" aria-hidden="true" />
+                <Icone :nome="l.icone" class="text-muted-foreground" />
                 <div class="flex-1 min-w-[12rem]">
                     <div class="font-medium">{{ l.rotulo }}</div>
-                    <div class="text-xs texto-3 truncate">{{ l.url }}</div>
+                    <div class="text-xs text-muted-foreground truncate">{{ l.url }}</div>
                 </div>
                 <span class="etiqueta-modalidade">Vale para: {{ valePara(l) }}</span>
                 <Button label="Editar" size="small" text :aria-label="`Editar ${l.rotulo}`" @click="abrir(l)" />
-                <Button icon="pi pi-trash" size="small" text severity="danger" :aria-label="`Remover ${l.rotulo}`" @click="remover(l)" />
+                <Button icon="trash" size="small" text severity="danger" :aria-label="`Remover ${l.rotulo}`" @click="remover(l)" />
             </li>
         </ul>
-        <p v-else class="py-8 text-center texto-3">Nenhum link cadastrado. O quadro "Apoio ao estudante" fica oculto para os alunos.</p>
+        <p v-else class="py-8 text-center text-muted-foreground">Nenhum link cadastrado. O quadro "Apoio ao estudante" fica oculto para os alunos.</p>
     </div>
 
-    <Dialog v-model:visible="dialogo" modal :header="editando ? 'Editar link' : 'Incluir link'" class="w-[min(30rem,calc(100vw-2rem))]">
+    <Dialog v-model:visible="dialogo" :header="editando ? 'Editar link' : 'Incluir link'" class="w-[min(30rem,calc(100vw-2rem))]">
         <form class="space-y-4" @submit.prevent="salvar">
             <div class="space-y-1">
                 <label for="rotulo" class="font-medium">Nome</label>
@@ -93,20 +94,22 @@ const remover = (link) => router.delete(`/admin/apoio/${link.id}`, { preserveScr
             <div class="space-y-1">
                 <label for="icone" class="font-medium">Ícone</label>
                 <Select input-id="icone" v-model="form.icone" :options="icones" option-label="rotulo" option-value="valor" fluid>
-                    <template #option="{ option }"><i :class="option.valor" class="mr-2" aria-hidden="true" />{{ option.rotulo }}</template>
+                    <template #option="{ option }"><Icone :nome="option.valor" class="mr-2" />{{ option.rotulo }}</template>
                 </Select>
             </div>
             <fieldset class="space-y-2">
                 <legend class="font-medium mb-1">Mostrar para</legend>
-                <label v-for="o in opcoesPara" :key="o.valor" class="flex items-center gap-2">
-                    <RadioButton v-model="form.para" :value="o.valor" name="para" /> {{ o.rotulo }}
-                </label>
+                <RadioGroup v-model="form.para" name="para" aria-label="Mostrar para">
+                    <div v-for="o in opcoesPara" :key="o.valor" class="flex items-center gap-2">
+                        <RadioGroupItem :id="`para-${o.valor}`" :value="o.valor" /><label :for="`para-${o.valor}`">{{ o.rotulo }}</label>
+                    </div>
+                </RadioGroup>
                 <div v-if="form.para === 'curso'" class="pl-7 space-y-1">
                     <label for="curso" class="sr-only">Curso</label>
                     <Select input-id="curso" v-model="form.curso_codigo" :options="cursos" option-label="nome" option-value="codigo" placeholder="Escolha o curso" fluid :invalid="!!form.errors.curso_codigo" />
                     <Message v-if="form.errors.curso_codigo" severity="error" size="small" variant="simple">{{ form.errors.curso_codigo }}</Message>
                 </div>
-                <p class="text-xs texto-3">O tipo de cada curso (presencial ou a distância) vem da configuração do curso no painel.</p>
+                <p class="text-xs text-muted-foreground">O tipo de cada curso (presencial ou a distância) vem da configuração do curso no painel.</p>
             </fieldset>
             <div class="flex justify-end gap-2">
                 <Button label="Cancelar" text severity="secondary" @click="dialogo = false" />

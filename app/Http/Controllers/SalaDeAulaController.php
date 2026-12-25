@@ -4,12 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Services\Acompanhamento;
 use App\Sigaa\Contracts\SigaaGateway;
+use App\Support\UltimaAula;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SalaDeAulaController extends Controller
 {
+    /** "Sala de Aula" no topo: volta à última disciplina aberta; na primeira vez, à primeira do aluno. */
+    public function entrar(): RedirectResponse
+    {
+        $turmas = $this->usuario()['perfil'] === 'discente' ? array_column($this->turmasDoUsuario(), 'id') : [];
+        if (! $turmas) {
+            return redirect('/');
+        }
+        $ultima = UltimaAula::turma($this->usuario()['matricula']);
+
+        return redirect('/disciplinas/'.(in_array($ultima, $turmas, true) ? $ultima : $turmas[0]));
+    }
 
     public function show(Request $request, SigaaGateway $sigaa, Acompanhamento $acomp, string $turmaId, string $topicoId): Response
     {
@@ -27,20 +40,26 @@ class SalaDeAulaController extends Controller
             ->keyBy('id');
 
         // Itens do roteiro com a atividade do SIGAA já resolvida.
-        $itens = array_map(function ($item) use ($atividades) {
+        $resolver = fn (array $lista) => array_values(array_filter(array_map(function ($item) use ($atividades) {
             if ($item['tipo'] === 'atividade') {
                 $item['atividade'] = $atividades[$item['atividade_id']] ?? null;
                 $item['titulo'] = $item['atividade']['titulo'] ?? 'Atividade';
             }
 
             return $item;
-        }, $topico['itens']);
+        }, $lista), fn ($i) => $i['tipo'] !== 'atividade' || $i['atividade']));
+        $itens = $resolver($topico['itens']);
 
         // Item aberto: qualquer item da unidade (conteúdo ou atividade); sem escolha, o primeiro vídeo.
-        $itens = array_values(array_filter($itens, fn ($i) => $i['tipo'] !== 'atividade' || $i['atividade']));
+        // Prazos e avisos chegam pela atividade (?atividade=), sem saber o item do roteiro.
         $atual = collect($itens)->firstWhere('id', $request->query('item'))
+            ?? ($request->query('atividade') ? collect($itens)->firstWhere('atividade_id', $request->query('atividade')) : null)
             ?? collect($itens)->firstWhere('tipo', 'video')
             ?? ($itens[0] ?? null);
+
+        if ($matricula) {
+            UltimaAula::guardar($matricula, $turmaId, $topicoId, $atual['id'] ?? null);
+        }
 
         $posicao = array_search($topicoId, array_column($topicos, 'id'), true);
 
@@ -89,7 +108,25 @@ class SalaDeAulaController extends Controller
             'turma' => $turma,
             'topico' => array_diff_key($topico, ['itens' => 1]) + $acomp->statusTopico($topico, $atividades->values()->all()) + ['bloqueio' => $bloqueios['topico:'.$topicoId]['motivo'] ?? null],
             'itens' => $itens,
+            // O roteiro mostra a disciplina inteira: cada unidade abre e fecha na própria lista.
+            'unidades' => array_map(function ($t) use ($acomp, $atividades, $bloqueios, $resolver) {
+                $motivo = $bloqueios['topico:'.$t['id']]['motivo'] ?? null;
+
+                return array_diff_key($t, ['itens' => 1, 'descricao' => 1, 'objetivos' => 1])
+                    + $acomp->statusTopico($t, $atividades->values()->all())
+                    + ['bloqueio' => $motivo, 'itens' => $motivo ? [] : $resolver($t['itens'])];
+            }, $topicos),
             'atual' => $atual,
+            // A nota da atividade aberta, como está no SIGAA; só a do próprio aluno.
+            'nota_atual' => $matricula && ($atual['tipo'] ?? null) === 'atividade' ? (app(\App\Services\Conclusao::class)->enviosDe($turmaId, $atual['atividade_id'])[$matricula]['nota'] ?? null) : null,
+            'matricula' => $matricula,
+            // Tarefa ou questionário aberto: o que o aluno já enviou e o que falta para enviar por aqui.
+            'entrega' => $matricula && in_array($atual['atividade']['tipo'] ?? null, ['tarefa', 'questionario'], true) && ! $atual['atividade']['bloqueio'] && ! isset($bloqueios['topico:'.$topicoId]['motivo']) ? [
+                'envio' => app(\App\Services\Conclusao::class)->enviosDe($turmaId, $atual['atividade_id'])[$matricula] ?? null,
+                'questoes' => $atual['atividade']['tipo'] === 'questionario' && $atual['atividade']['situacao'] !== 'nao_aberta' ? $sigaa->questoes($turmaId, $atual['atividade_id']) : [],
+                'limite_mb' => EntregaController::limiteMb(),
+                'extensoes' => EntregaController::EXTENSOES,
+            ] : null,
             'anterior' => $topicos[$posicao - 1]['id'] ?? null,
             'proximo' => $topicos[$posicao + 1]['id'] ?? null,
             'item_anterior' => $vizinho(-1),

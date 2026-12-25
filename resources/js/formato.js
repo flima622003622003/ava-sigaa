@@ -42,13 +42,14 @@ export const papelRotulo = {
     admin: 'Administração',
 };
 
+// Fundo e texto do avatar, sempre em pares do design system.
 export const papelCor = {
-    mediador: '!bg-[var(--p-blue-600)]',
-    acompanhamento: '!bg-[var(--p-violet-700)]',
-    interprete: '!bg-[var(--p-amber-700)]',
-    monitoria: '!bg-[var(--p-cyan-700)]',
-    discente: '!bg-[var(--p-surface-500)]',
-    admin: '!bg-[var(--p-surface-700)]',
+    mediador: 'bg-info text-info-foreground',
+    acompanhamento: 'bg-accent text-accent-foreground',
+    interprete: 'bg-warning text-warning-foreground',
+    monitoria: 'bg-success text-success-foreground',
+    discente: 'bg-muted text-foreground',
+    admin: 'bg-foreground text-background',
 };
 
 // Escala da avaliação periódica (5 ou 10 pontos); 0 = não se aplica.
@@ -85,12 +86,12 @@ export const situacaoCiclo = {
 };
 
 export const tipoIcone = {
-    forum: 'pi pi-comments',
-    questionario: 'pi pi-list-check',
-    tarefa: 'pi pi-upload',
-    encontro: 'pi pi-video',
-    video: 'pi pi-play-circle',
-    material: 'pi pi-file',
+    forum: 'comments',
+    questionario: 'list-check',
+    tarefa: 'upload',
+    encontro: 'video',
+    video: 'play-circle',
+    material: 'file',
 };
 
 // Nome do tipo de item, para leitor de tela e para "Próximo: fórum, …".

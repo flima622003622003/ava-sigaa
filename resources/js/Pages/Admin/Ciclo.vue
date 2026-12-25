@@ -1,14 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import DatePicker from 'primevue/datepicker';
-import Dialog from 'primevue/dialog';
-import InputText from 'primevue/inputtext';
-import Message from 'primevue/message';
-import Select from 'primevue/select';
-import Tag from 'primevue/tag';
-import Textarea from 'primevue/textarea';
+import Button from '@/Components/ds/Button.vue';
+import { DatePicker } from '@/Components/sted/date-picker';
+import Dialog from '@/Components/ds/Dialog.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import Message from '@/Components/ds/Message.vue';
+import Select from '@/Components/ds/Select.vue';
+import Tag from '@/Components/ds/Tag.vue';
+import Textarea from '@/Components/ds/Textarea.vue';
 import { data, nota, opcoesEscala, situacaoCiclo, statusAcao } from '@/formato';
 
 const props = defineProps({ ciclo: Object, relatorio: Object, minimo_por_pessoa: Number, blocos: Object, indicadores: Object, acoes: Array });
@@ -27,9 +27,9 @@ const pessoasPorBloco = computed(() => ['docente', 'tutoria']
 const valores = computed(() => opcoesEscala(props.relatorio.escala).map((o) => o.valor));
 const cor = (v) => {
     const { escala, favoravel_a_partir: fav } = props.relatorio;
-    if (v >= fav) return v === escala ? 'var(--p-green-700)' : 'var(--p-green-400)';
-    if (v > escala / 2) return 'var(--p-surface-400)';
-    return v > escala / 4 ? 'var(--p-orange-400)' : 'var(--p-red-500)';
+    if (v >= fav) return v === escala ? 'var(--success)' : 'color-mix(in srgb, var(--success) 55%, var(--card))';
+    if (v > escala / 2) return 'var(--input)';
+    return v > escala / 4 ? 'var(--warning-strong)' : 'var(--destructive)';
 };
 const rotuloEscala = computed(() => Object.fromEntries(opcoesEscala(props.relatorio.escala).map((e) => [e.valor, e.rotulo])));
 const descricaoDist = (d) => valores.value.map((v) => `${rotuloEscala.value[v]}: ${d[v]}`).join('; ');
@@ -48,12 +48,12 @@ const form = useForm({ ...vazio });
 const abrir = (acao = null) => {
     editando.value = acao;
     form.clearErrors();
-    form.defaults(acao ? { ...acao, prazo: acao.prazo ? new Date(`${acao.prazo}T12:00`) : null, resultado: acao.resultado ?? '' } : { ...vazio });
+    form.defaults(acao ? { ...acao, prazo: acao.prazo ?? null, resultado: acao.resultado ?? '' } : { ...vazio });
     form.reset();
     dialogo.value = true;
 };
 const salvar = () => {
-    const f = form.transform((d) => ({ ...d, prazo: d.prazo ? d.prazo.toISOString().slice(0, 10) : null }));
+    const f = form.transform((d) => ({ ...d, prazo: d.prazo || null }));
     const opcoes = { preserveScroll: true, onSuccess: () => (dialogo.value = false) };
     editando.value ? f.put(`/admin/acoes/${editando.value.id}`, opcoes) : f.post(`/admin/avaliacoes/${props.ciclo.id}/acoes`, opcoes);
 };
@@ -63,8 +63,8 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
 <template>
     <Head :title="ciclo.titulo" />
 
-    <nav class="text-xs texto-3 mb-3 no-print" aria-label="Caminho">
-        <Link href="/admin" class="texto-3">Administração</Link> / <Link href="/admin/avaliacoes" class="texto-3">Avaliação periódica</Link> / <span class="texto-2">{{ ciclo.titulo }}</span>
+    <nav class="text-xs text-muted-foreground mb-3 no-print" aria-label="Caminho">
+        <Link href="/admin" class="text-muted-foreground">Administração</Link> / <Link href="/admin/avaliacoes" class="text-muted-foreground">Avaliação periódica</Link> / <span class="text-muted-foreground">{{ ciclo.titulo }}</span>
     </nav>
 
     <header class="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -73,14 +73,14 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
                 <h1 class="text-2xl font-semibold tracking-tight">{{ ciclo.titulo }}</h1>
                 <Tag :value="situacaoCiclo[ciclo.situacao].rotulo" :severity="situacaoCiclo[ciclo.situacao].severidade" />
             </div>
-            <p class="texto-3">
+            <p class="text-muted-foreground">
                 {{ publico[ciclo.publico] }} · {{ ciclo.curso_codigo ?? 'todos os cursos' }} · {{ data(ciclo.abre_em) }} a {{ data(ciclo.fecha_em) }}
-                · <b class="numero texto-2">{{ relatorio.respostas }} de {{ relatorio.elegiveis }}</b> responderam ({{ taxa }}%) · escala de 1 a {{ relatorio.escala }} · respostas anônimas
+                · <b class="numero text-muted-foreground">{{ relatorio.respostas }} de {{ relatorio.elegiveis }}</b> responderam ({{ taxa }}%) · escala de 1 a {{ relatorio.escala }} · respostas anônimas
             </p>
         </div>
         <div class="flex gap-2 no-print">
             <Button v-if="ciclo.situacao === 'aberto'" label="Encerrar hoje" size="small" severity="secondary" outlined @click="encerrar" />
-            <Button label="Imprimir ou salvar PDF" icon="pi pi-print" size="small" severity="secondary" outlined @click="imprimir" />
+            <Button label="Imprimir ou salvar PDF" icon="print" size="small" severity="secondary" outlined @click="imprimir" />
         </div>
     </header>
 
@@ -96,15 +96,15 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
                         <span class="flex-1 min-w-[14rem]">{{ p.texto }}</span>
                         <template v-if="p.tipo === 'escala'">
                             <span class="numero font-semibold w-24 text-right">{{ p.media != null ? `${nota(p.media)} de ${relatorio.escala}` : '–' }}</span>
-                            <span class="text-xs texto-3 w-28 text-right">{{ p.favoraveis != null ? `${p.favoraveis}% favoráveis` : '' }}</span>
+                            <span class="text-xs text-muted-foreground w-28 text-right">{{ p.favoraveis != null ? `${p.favoraveis}% favoráveis` : '' }}</span>
                         </template>
                     </div>
-                    <div v-if="p.tipo === 'escala' && p.n" class="ml-12 mt-2 flex h-2 overflow-hidden rounded-full bg-[var(--ava-suave)]" role="img" :aria-label="descricaoDist(p.distribuicao)" :title="descricaoDist(p.distribuicao)">
+                    <div v-if="p.tipo === 'escala' && p.n" class="ml-12 mt-2 flex h-2 overflow-hidden rounded-full bg-muted" role="img" :aria-label="descricaoDist(p.distribuicao)" :title="descricaoDist(p.distribuicao)">
                         <span v-for="v in valores" :key="v" :style="{ width: `${(100 * p.distribuicao[v]) / p.n}%`, background: cor(v) }" />
                     </div>
                     <ul v-if="p.tipo === 'texto'" class="ml-12 mt-2 space-y-1.5">
-                        <li v-for="(t, i) in p.textos" :key="i" class="text-sm texto-2 border-l-2 border-[var(--ava-borda)] pl-3">"{{ t }}"</li>
-                        <li v-if="!p.textos.length" class="text-sm texto-3">Sem comentários.</li>
+                        <li v-for="(t, i) in p.textos" :key="i" class="text-sm text-muted-foreground border-l-2 border-border pl-3">"{{ t }}"</li>
+                        <li v-if="!p.textos.length" class="text-sm text-muted-foreground">Sem comentários.</li>
                     </ul>
                 </li>
             </ul>
@@ -112,17 +112,17 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
 
         <section v-for="g in pessoasPorBloco" :key="g.bloco" class="painel p-5" :aria-labelledby="`pessoas-${g.bloco}`">
             <h2 :id="`pessoas-${g.bloco}`" class="font-semibold">{{ g.titulo }}, por pessoa</h2>
-            <p class="text-xs texto-3 mb-3">{{ g.bloco === 'tutoria' ? 'Indicador 1.14.' : 'Indicadores 1.16 e 1.19.' }} Resultados de uma pessoa só aparecem com {{ minimo_por_pessoa }} respostas ou mais, para preservar o anonimato dos alunos.</p>
+            <p class="text-xs text-muted-foreground mb-3">{{ g.bloco === 'tutoria' ? 'Indicador 1.14.' : 'Indicadores 1.16 e 1.19.' }} Resultados de uma pessoa só aparecem com {{ minimo_por_pessoa }} respostas ou mais, para preservar o anonimato dos alunos.</p>
             <ul class="divisoria">
                 <li v-for="t in g.pessoas" :key="t.nome + t.turma" class="py-3">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
-                        <div><span class="font-medium">{{ t.nome }}</span> <span class="text-xs texto-3">· {{ t.papel }} · {{ t.turma }}</span></div>
-                        <span class="text-xs texto-3 numero">{{ t.n }} {{ t.n === 1 ? 'resposta' : 'respostas' }}</span>
+                        <div><span class="font-medium">{{ t.nome }}</span> <span class="text-xs text-muted-foreground">· {{ t.papel }} · {{ t.turma }}</span></div>
+                        <span class="text-xs text-muted-foreground numero">{{ t.n }} {{ t.n === 1 ? 'resposta' : 'respostas' }}</span>
                     </div>
                     <ul v-if="t.visivel" class="mt-2 space-y-1 text-sm">
-                        <li v-for="p in t.perguntas" :key="p.id" class="flex gap-3"><span class="flex-1 texto-2">{{ p.texto }}</span><span class="numero font-semibold">{{ p.media != null ? nota(p.media) : '–' }}</span></li>
+                        <li v-for="p in t.perguntas" :key="p.id" class="flex gap-3"><span class="flex-1 text-muted-foreground">{{ p.texto }}</span><span class="numero font-semibold">{{ p.media != null ? nota(p.media) : '–' }}</span></li>
                     </ul>
-                    <p v-else class="text-xs texto-3 mt-1">Resultado oculto: menos de {{ minimo_por_pessoa }} respostas.</p>
+                    <p v-else class="text-xs text-muted-foreground mt-1">Resultado oculto: menos de {{ minimo_por_pessoa }} respostas.</p>
                 </li>
             </ul>
         </section>
@@ -131,9 +131,9 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
             <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 id="acoes-titulo" class="font-semibold">Ações de melhoria</h2>
-                    <p class="text-xs texto-3">O que vai mudar por causa deste resultado. As concluídas aparecem para os alunos no Início.</p>
+                    <p class="text-xs text-muted-foreground">O que vai mudar por causa deste resultado. As concluídas aparecem para os alunos no Início.</p>
                 </div>
-                <Button label="Registrar ação" icon="pi pi-plus" size="small" class="no-print" @click="abrir()" />
+                <Button label="Registrar ação" icon="plus" size="small" class="no-print" @click="abrir()" />
             </div>
             <ul v-if="acoes.length" class="divisoria">
                 <li v-for="a in acoes" :key="a.id" class="py-3 grid gap-1">
@@ -142,18 +142,18 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
                         <span class="font-medium flex-1 min-w-[12rem]">{{ a.acao }}</span>
                         <Tag :value="statusAcao[a.status].rotulo" :severity="statusAcao[a.status].severidade" />
                         <Button label="Editar" size="small" text class="no-print" @click="abrir(a)" />
-                        <Button icon="pi pi-trash" size="small" text severity="danger" class="no-print" :aria-label="`Remover ação ${a.acao}`" @click="remover(a)" />
+                        <Button icon="trash" size="small" text severity="danger" class="no-print" :aria-label="`Remover ação ${a.acao}`" @click="remover(a)" />
                     </div>
-                    <p class="text-sm texto-2"><span class="texto-3">Constatação:</span> {{ a.constatacao }}</p>
-                    <p v-if="a.resultado" class="text-sm texto-2"><span class="texto-3">Resultado:</span> {{ a.resultado }}</p>
-                    <p class="text-xs texto-3">{{ a.responsavel }}<template v-if="a.prazo"> · prazo {{ data(a.prazo) }}</template> · registrada por {{ a.criado_por }}</p>
+                    <p class="text-sm text-muted-foreground"><span class="text-muted-foreground">Constatação:</span> {{ a.constatacao }}</p>
+                    <p v-if="a.resultado" class="text-sm text-muted-foreground"><span class="text-muted-foreground">Resultado:</span> {{ a.resultado }}</p>
+                    <p class="text-xs text-muted-foreground">{{ a.responsavel }}<template v-if="a.prazo"> · prazo {{ data(a.prazo) }}</template> · registrada por {{ a.criado_por }}</p>
                 </li>
             </ul>
-            <p v-else class="py-4 texto-3">Nenhuma ação registrada para esta avaliação.</p>
+            <p v-else class="py-4 text-muted-foreground">Nenhuma ação registrada para esta avaliação.</p>
         </section>
     </div>
 
-    <Dialog v-model:visible="dialogo" modal :header="editando ? 'Editar ação de melhoria' : 'Registrar ação de melhoria'" class="w-[min(34rem,calc(100vw-2rem))]">
+    <Dialog v-model:visible="dialogo" :header="editando ? 'Editar ação de melhoria' : 'Registrar ação de melhoria'" class="w-[min(34rem,calc(100vw-2rem))]">
         <form class="space-y-4" @submit.prevent="salvar">
             <div class="space-y-1">
                 <label for="indicador" class="font-medium">Indicador</label>
@@ -161,12 +161,12 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
             </div>
             <div class="space-y-1">
                 <label for="constatacao" class="font-medium">O que a avaliação mostrou</label>
-                <Textarea id="constatacao" v-model="form.constatacao" rows="2" auto-resize fluid :invalid="!!form.errors.constatacao" />
+                <Textarea id="constatacao" v-model="form.constatacao" rows="2" fluid :invalid="!!form.errors.constatacao" />
                 <Message v-if="form.errors.constatacao" severity="error" size="small" variant="simple">{{ form.errors.constatacao }}</Message>
             </div>
             <div class="space-y-1">
                 <label for="acao" class="font-medium">O que será feito</label>
-                <Textarea id="acao" v-model="form.acao" rows="2" auto-resize fluid :invalid="!!form.errors.acao" />
+                <Textarea id="acao" v-model="form.acao" rows="2" fluid :invalid="!!form.errors.acao" />
                 <Message v-if="form.errors.acao" severity="error" size="small" variant="simple">{{ form.errors.acao }}</Message>
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
@@ -175,8 +175,8 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
                     <InputText id="responsavel" v-model="form.responsavel" fluid :invalid="!!form.errors.responsavel" />
                 </div>
                 <div class="space-y-1">
-                    <label for="prazo-acao" class="font-medium">Prazo</label>
-                    <DatePicker input-id="prazo-acao" v-model="form.prazo" date-format="dd/mm/yy" fluid show-button-bar />
+                    <label id="prazo-acao-rotulo" for="prazo-acao" class="font-medium">Prazo</label>
+                    <DatePicker id="prazo-acao" aria-labelledby="prazo-acao-rotulo" :model-value="form.prazo ?? undefined" @update:model-value="(d) => (form.prazo = d ?? null)" />
                 </div>
                 <div class="space-y-1">
                     <label for="status" class="font-medium">Situação</label>
@@ -186,7 +186,7 @@ const remover = (acao) => router.delete(`/admin/acoes/${acao.id}`, { preserveScr
             <Message v-if="form.errors.responsavel" severity="error" size="small" variant="simple">Informe o responsável.</Message>
             <div v-if="form.status === 'concluida'" class="space-y-1">
                 <label for="resultado" class="font-medium">Resultado</label>
-                <Textarea id="resultado" v-model="form.resultado" rows="2" auto-resize fluid :invalid="!!form.errors.resultado" />
+                <Textarea id="resultado" v-model="form.resultado" rows="2" fluid :invalid="!!form.errors.resultado" />
                 <Message v-if="form.errors.resultado" severity="error" size="small" variant="simple">{{ form.errors.resultado }}</Message>
             </div>
             <div class="flex justify-end gap-2">

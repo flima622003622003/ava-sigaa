@@ -1,9 +1,11 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import InputText from 'primevue/inputtext';
-import Password from 'primevue/password';
-import Message from 'primevue/message';
+import Icone from '@/Components/ds/Icone.vue';
+import Button from '@/Components/ds/Button.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import { PasswordInput } from '@/Components/sted/form';
+import Message from '@/Components/ds/Message.vue';
+import Marca from '@/Components/Marca.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 
 const props = defineProps({
@@ -11,7 +13,6 @@ const props = defineProps({
     grupos: Array,
 });
 
-import { vSemPopup } from '@/diretivas';
 
 const form = useForm({ login: '', senha: '' });
 
@@ -26,11 +27,10 @@ const entrarComo = (login) => {
     <main class="min-h-dvh grid place-items-center px-4 py-10">
         <div class="w-full max-w-md space-y-6">
             <div class="space-y-5">
-                <img src="/img/marca-sted-grande.png" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-clara w-full max-w-[334px] h-auto" width="334" height="100">
-                <img src="/img/marca-sted-escura-grande.png" alt="UFMA — Superintendência de Tecnologias na Educação (STED)" class="marca-escura w-full max-w-[334px] h-auto" width="334" height="100">
+                <Marca class="h-20" />
                 <div class="leading-tight">
-                    <h1 class="text-xl font-semibold">Ambiente Virtual da UFMA</h1>
-                    <p class="texto-3">Use o mesmo usuário e senha do SIGAA</p>
+                    <h1 class="text-2xl font-semibold tracking-tight">Ambiente Virtual da UFMA</h1>
+                    <p class="text-muted-foreground">Use o mesmo usuário e senha do SIGAA</p>
                 </div>
             </div>
 
@@ -41,7 +41,7 @@ const entrarComo = (login) => {
                 </div>
                 <div class="space-y-1.5">
                     <label for="senha" class="font-medium">Senha</label>
-                    <Password v-sem-popup input-id="senha" v-model="form.senha" :feedback="false" toggle-mask autocomplete="current-password" fluid />
+                    <PasswordInput id="senha" v-model="form.senha" autocomplete="current-password" />
                 </div>
                 <Message v-if="form.errors.login" severity="error" size="small" variant="simple">{{ form.errors.login }}</Message>
                 <Button type="submit" label="Entrar" fluid :loading="form.processing" />
@@ -50,14 +50,14 @@ const entrarComo = (login) => {
             <section v-if="demo" class="space-y-3" aria-labelledby="demo-titulo">
                 <div>
                     <h2 id="demo-titulo" class="font-semibold">Ambiente de demonstração</h2>
-                    <p class="texto-2">O login institucional ainda não está ligado. Escolha um perfil para ver o AVA com dados de exemplo.</p>
+                    <p class="text-muted-foreground">O login institucional ainda não está ligado. Escolha um perfil para ver o AVA com dados de exemplo.</p>
                 </div>
                 <div v-for="g in grupos" :key="g.titulo" class="space-y-1.5">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider texto-3">{{ g.titulo }}</h3>
+                    <h3 class="text-xs font-semibold text-muted-foreground">{{ g.titulo }}</h3>
                     <div class="painel divisoria overflow-hidden">
                         <button v-for="p in g.perfis" :key="p.login" type="button" class="perfil" :disabled="form.processing" @click="entrarComo(p.login)">
                             <Pessoa :nome="p.nome" :papel="p.papel" :rotulo="p.descricao" />
-                            <i class="pi pi-arrow-right text-xs texto-3" aria-hidden="true" />
+                            <Icone nome="arrow-right" class="size-3.5 text-muted-foreground" />
                         </button>
                     </div>
                 </div>
@@ -82,6 +82,6 @@ const entrarComo = (login) => {
     cursor: pointer;
 }
 .perfil:hover {
-    background: var(--ava-suave);
+    background: var(--muted);
 }
 </style>

@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue';
+import Icone from '@/Components/ds/Icone.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import SelectButton from 'primevue/selectbutton';
-import Tag from 'primevue/tag';
+import Checkbox from '@/Components/ds/Checkbox.vue';
+import SelectButton from '@/Components/ds/SelectButton.vue';
+import Tag from '@/Components/ds/Tag.vue';
 import PrazoItem from '@/Components/PrazoItem.vue';
 import { dataExtenso, diaMes, diaSemana, nota } from '@/formato';
 
@@ -41,29 +43,29 @@ const passados = computed(() => props.itens.filter((i) => new Date(i.prazo) < in
     <Head title="Agenda" />
 
     <header class="mb-5 space-y-1">
-        <h1 class="text-xl font-semibold">Agenda</h1>
-        <p class="text-sm texto-3">Prazos, aulas on-line, encontros e avaliações de todas as disciplinas, como estão no SIGAA.</p>
+        <h1 class="text-2xl font-semibold tracking-tight">Agenda</h1>
+        <p class="text-sm text-muted-foreground">Prazos, aulas on-line, encontros e avaliações de todas as disciplinas, como estão no SIGAA.</p>
     </header>
 
     <div class="flex flex-wrap items-center gap-3 mb-4">
-        <SelectButton v-model="filtro" :options="disciplinas" option-label="rotulo" option-value="valor" :allow-empty="false" size="small" aria-label="Disciplina" />
-        <label v-if="passados" class="text-sm texto-2 flex items-center gap-2 ml-auto"><input v-model="mostrarPassados" type="checkbox" class="accent-[var(--ava-marca)]"> Mostrar o que já passou ({{ passados }})</label>
+        <SelectButton v-model="filtro" :options="disciplinas" option-label="rotulo" option-value="valor" size="small" aria-label="Disciplina" />
+        <div v-if="passados" class="text-sm text-muted-foreground flex items-center gap-2 ml-auto"><Checkbox v-model="mostrarPassados" binary input-id="passados" /><label for="passados">Mostrar o que já passou ({{ passados }})</label></div>
     </div>
 
     <div class="space-y-4">
         <section v-for="[k, lista] in semanas" :key="k" class="painel p-4" :aria-labelledby="`sem-${k}`">
             <div class="flex items-baseline justify-between gap-2 mb-1">
                 <h2 :id="`sem-${k}`" class="text-sm font-semibold">{{ k === 'atrasadas' ? 'Atrasadas' : rotuloSemana(k) }}</h2>
-                <span class="text-xs texto-3">{{ lista.length }} {{ lista.length === 1 ? 'item' : 'itens' }}</span>
+                <span class="text-xs text-muted-foreground">{{ lista.length }} {{ lista.length === 1 ? 'item' : 'itens' }}</span>
             </div>
             <div class="divisoria">
                 <template v-for="i in lista" :key="i.id + i.turma.id">
                     <PrazoItem v-if="i.evento === 'atividade'" :atividade="i" />
-                    <Link v-else :href="`/disciplinas/${i.turma.id}?aba=notas`" class="flex flex-wrap items-center gap-3 py-2.5 px-1 rounded-lg no-underline text-inherit hover:bg-[var(--ava-suave)]">
-                        <span class="caixa-data" aria-hidden="true"><small class="block text-[0.65rem] uppercase texto-3">{{ diaSemana(i.prazo) }}</small><b class="block numero">{{ diaMes(i.prazo) }}</b></span>
+                    <Link v-else :href="`/disciplinas/${i.turma.id}?aba=notas`" class="flex flex-wrap items-center gap-3 py-2.5 px-1 rounded-lg no-underline text-inherit hover:bg-muted">
+                        <span class="caixa-data" aria-hidden="true"><small class="block text-xs uppercase text-muted-foreground">{{ diaSemana(i.prazo) }}</small><b class="block numero">{{ diaMes(i.prazo) }}</b></span>
                         <span class="min-w-0 flex-1 basis-[11rem]">
-                            <span class="flex items-center gap-2 font-medium"><i class="pi pi-file-edit texto-3 text-xs" aria-hidden="true" />{{ i.titulo }}</span>
-                            <span class="block text-xs texto-3"><span class="sr-only">{{ dataExtenso(i.prazo) }}, </span>{{ i.turma.codigo }} · {{ i.descricao }}</span>
+                            <span class="flex items-center gap-2 font-medium"><Icone nome="file-edit" class="text-muted-foreground size-3.5" />{{ i.titulo }}</span>
+                            <span class="block text-xs text-muted-foreground"><span class="sr-only">{{ dataExtenso(i.prazo) }}, </span>{{ i.turma.codigo }} · {{ i.descricao }}</span>
                         </span>
                         <span class="flex gap-1.5 ml-auto">
                             <Tag :value="i.presencial ? 'Avaliação presencial' : 'Avaliação'" severity="secondary" />
@@ -73,6 +75,6 @@ const passados = computed(() => props.itens.filter((i) => new Date(i.prazo) < in
                 </template>
             </div>
         </section>
-        <p v-if="!semanas.length" class="painel p-6 text-center texto-3">Nada na agenda{{ filtro ? ' desta disciplina' : '' }}.</p>
+        <p v-if="!semanas.length" class="painel p-6 text-center text-muted-foreground">Nada na agenda{{ filtro ? ' desta disciplina' : '' }}.</p>
     </div>
 </template>

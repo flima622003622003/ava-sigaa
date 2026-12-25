@@ -110,7 +110,7 @@ class PapeisTest extends TestCase
         $this->como('equipe.sted', true)->post('/admin/ver-como', ['matricula' => '2025200101', 'q' => 'bianca'])->assertRedirect('/');
         $sessao = ['ver_como' => session('ver_como')];
 
-        $this->como('equipe.sted', true)->withSession($sessao)->get('/disciplinas/lc110-01')->assertOk()
+        $this->como('equipe.sted', true)->withSession($sessao)->get('/disciplinas/lc110-01?aba=notas')->assertOk()
             ->assertInertia(fn (Assert $p) => $p->component('Disciplina/Show')->where('frequencia_ead.percentual', 45)
                 ->where('participantes.equipe', fn ($e) => collect($e)->pluck('login')->sort()->values()->all() === ['marina.costa', 'paulo.ramos', 'rita.campos']));
         $antes = \App\Models\ProgressoItem::count();

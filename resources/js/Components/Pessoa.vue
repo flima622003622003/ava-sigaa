@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import Avatar from 'primevue/avatar';
+import Avatar from '@/Components/ds/Avatar.vue';
 import { iniciais, papelCor, papelRotulo } from '@/formato';
 
 const props = defineProps({
@@ -18,15 +18,14 @@ const texto = computed(() => props.rotulo ?? papelRotulo[props.papel]);
     <span class="inline-flex items-center gap-2 min-w-0">
         <Avatar
             :label="iniciais(nome)"
-            shape="circle"
-            :size="pequeno ? null : 'normal'"
-            class="shrink-0 !text-white"
-            :class="[papelCor[papel] ?? '!bg-[var(--ava-marca-forte)]', pequeno ? '!size-7 !text-[0.7rem]' : '']"
+            :cor="papelCor[papel]"
+            class="shrink-0"
+            :class="pequeno ? 'size-7 text-xs' : ''"
             aria-hidden="true"
         />
         <span class="min-w-0 leading-tight">
             <span class="block font-medium truncate">{{ nome }}</span>
-            <span v-if="texto" class="block text-xs texto-3">{{ texto }}</span>
+            <span v-if="texto" class="block text-xs text-muted-foreground">{{ texto }}</span>
         </span>
     </span>
 </template>

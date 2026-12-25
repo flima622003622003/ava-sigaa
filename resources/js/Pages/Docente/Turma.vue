@@ -1,15 +1,12 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import Icone from '@/Components/ds/Icone.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Checkbox from 'primevue/checkbox';
-import Select from 'primevue/select';
-import Tab from 'primevue/tab';
-import TabList from 'primevue/tablist';
-import TabPanel from 'primevue/tabpanel';
-import TabPanels from 'primevue/tabpanels';
-import Tabs from 'primevue/tabs';
-import Tag from 'primevue/tag';
+import Button from '@/Components/ds/Button.vue';
+import Checkbox from '@/Components/ds/Checkbox.vue';
+import Select from '@/Components/ds/Select.vue';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
+import Tag from '@/Components/ds/Tag.vue';
 import BotaoLink from '@/Components/BotaoLink.vue';
 import ConversaEquipe from '@/Components/ConversaEquipe.vue';
 import EncontrosTurma from '@/Components/EncontrosTurma.vue';
@@ -82,7 +79,9 @@ const abas = ref(null);
 // O cartão leva à aba e põe o foco no painel aberto, para o leitor de tela saber onde está.
 const irPara = async (nome) => {
     aba.value = nome;
+    // O painel do DS só fica visível depois que a troca de aba é desenhada.
     await nextTick();
+    await new Promise(requestAnimationFrame);
     const painel = [...(abas.value?.$el?.querySelectorAll('[role="tabpanel"]') ?? [])].find((el) => el.offsetParent);
     abas.value?.$el?.scrollIntoView({ behavior: rolagem(), block: 'start' });
     painel?.focus({ preventScroll: true });
@@ -109,55 +108,55 @@ const abrirMensagem = (lista) => {
 
     <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-4">
         <div class="min-w-0 space-y-1">
-            <h1 class="text-xl font-semibold"><span class="codigo !text-[length:inherit] !text-[var(--ava-texto)]">{{ turma.codigo }}</span> · Turma {{ turma.turma }}</h1>
-            <p class="text-sm texto-3">
+            <h1 class="text-2xl font-semibold tracking-tight">{{ turma.codigo }} · Turma {{ turma.turma }}</h1>
+            <p class="text-sm text-muted-foreground">
                 {{ turma.nome }} · {{ plural(alunos.length, 'aluno', 'alunos') }}<template v-if="polo"> do polo {{ polo }}<template v-if="subgrupo"> (subgrupo {{ subgrupo }})</template></template>
                 <template v-if="mediacao.length"> · {{ mediacao[0].papel_rotulo.toLowerCase() }} {{ mediacao.map((m) => m.nome).join(', ') }}</template>
                 <template v-if="atual"> · {{ atual.titulo.split(':')[0] }} em andamento</template>
             </p>
-            <p class="text-xs texto-3">Você atua como {{ papel_rotulo.toLowerCase() }} · {{ turma.oferta.curso_nome }}</p>
+            <p class="text-xs text-muted-foreground">Você atua como {{ papel_rotulo.toLowerCase() }} · {{ turma.oferta.curso_nome }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <Button v-if="pode.mensagem" label="Aviso à turma" icon="pi pi-bell" size="small" severity="secondary" outlined @click="abrirMensagem([])" />
-            <BotaoLink v-if="pode.editar_sigaa" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="pi pi-external-link" size="small" severity="secondary" outlined />
+            <Button v-if="pode.mensagem" label="Aviso à turma" icon="bell" size="small" severity="secondary" outlined @click="abrirMensagem([])" />
+            <BotaoLink v-if="pode.editar_sigaa" :href="turma.url_sigaa" externo label="Editar conteúdo no SIGAA" icon="external-link" size="small" severity="secondary" outlined />
         </div>
     </header>
 
     <div v-if="turma.polos.length && !polo" class="flex flex-wrap items-center gap-3 mb-3">
-        <label for="polo" class="text-sm font-medium texto-2">Polo</label>
+        <label for="polo" class="text-sm font-medium text-muted-foreground">Polo</label>
         <Select input-id="polo" v-model="poloFiltro" :options="polos" option-label="rotulo" option-value="valor" placeholder="Todos os polos" show-clear class="w-56" size="small" />
-        <span class="text-xs texto-3">{{ alunosVisiveis.length }} de {{ alunos.length }} alunos</span>
+        <span class="text-xs text-muted-foreground">{{ alunosVisiveis.length }} de {{ alunos.length }} alunos</span>
     </div>
 
     <!-- Celular: nove abas não cabem; um seletor mostra todas as seções. -->
     <div class="md:hidden mb-3 grid gap-1">
-        <label for="secao" class="text-sm font-medium texto-2">Seção</label>
+        <label for="secao" class="text-sm font-medium text-muted-foreground">Seção</label>
         <Select input-id="secao" v-model="aba" :options="secoes" option-label="rotulo" option-value="valor" fluid />
     </div>
 
-    <Tabs ref="abas" v-model:value="aba" scrollable>
-        <TabList class="max-md:!hidden">
-            <Tab v-for="s in secoes" :key="s.valor" :value="s.valor">{{ s.rotulo }}<Tag v-if="s.n" :value="s.n" :severity="s.cor" class="ml-1.5" /></Tab>
-        </TabList>
-        <TabPanels class="!px-0">
-            <TabPanel value="acompanhamento">
+    <Tabs ref="abas" v-model="aba" :unmount-on-hide="false" class="gap-4">
+        <!-- Muitas abas: quebram em mais de uma linha, nenhuma fica cortada. -->
+        <TabsList class="hidden h-auto max-w-full flex-wrap justify-start md:inline-flex">
+            <TabsTrigger v-for="s in secoes" :key="s.valor" :value="s.valor" class="h-8 flex-none px-3">{{ s.rotulo }}<Tag v-if="s.n" :value="s.n" :severity="s.cor" class="ml-1.5" /></TabsTrigger>
+        </TabsList>
+            <TabsContent value="acompanhamento">
                 <!-- Resumo para agir: atender, corrigir, responder. -->
                 <div class="grid gap-3 sm:grid-cols-3 mb-4">
                     <div class="cartao-numero estatico">
-                        <span class="text-xs texto-3">Precisam de atenção</span>
-                        <span class="estatistica"><b :class="{ 'text-[var(--ava-perigo)]': atencao }">{{ plural(atencao, 'aluno', 'alunos') }}</b>
+                        <span class="text-xs text-muted-foreground">Precisam de atenção</span>
+                        <span class="estatistica"><b :class="{ 'text-destructive': atencao }">{{ plural(atencao, 'aluno', 'alunos') }}</b>
                             <small>frequência abaixo de {{ turma.oferta.atencao_frequencia }}% ou {{ turma.oferta.atencao_atrasadas }}+ entregas atrasadas</small></span>
                     </div>
                     <button type="button" class="cartao-numero" @click="irPara('correcoes')">
-                        <span class="text-xs texto-3">Para corrigir</span>
+                        <span class="text-xs text-muted-foreground">Para corrigir</span>
                         <span class="estatistica"><b>{{ plural(aCorrigir, 'entrega', 'entregas') }}</b>
                             <small v-if="maisAntiga">{{ maisAntiga.atividade.titulo }} · a mais antiga {{ dias(maisAntiga.mais_antiga) === 0 ? 'de hoje' : `há ${dias(maisAntiga.mais_antiga)} ${dias(maisAntiga.mais_antiga) === 1 ? 'dia' : 'dias'}` }}</small>
                             <small v-else>nenhuma entrega esperando nota</small></span>
                     </button>
                     <button type="button" class="cartao-numero" @click="irPara('duvidas')">
-                        <span class="text-xs texto-3">Dúvidas sem resposta</span>
+                        <span class="text-xs text-muted-foreground">Dúvidas sem resposta</span>
                         <span class="estatistica"><b>{{ duvidas.length }}</b>
-                            <small :class="{ '!text-[var(--ava-perigo)]': duvidasAtrasadas }">{{ duvidasAtrasadas ? `${duvidasAtrasadas} há mais de ${prazoResposta} h` : `meta: até ${prazoResposta} h` }}</small></span>
+                            <small :class="{ '!text-destructive': duvidasAtrasadas }">{{ duvidasAtrasadas ? `${duvidasAtrasadas} há mais de ${prazoResposta} h` : `meta: até ${prazoResposta} h` }}</small></span>
                     </button>
                 </div>
 
@@ -165,13 +164,13 @@ const abrirMensagem = (lista) => {
                     <section class="painel p-4 min-w-0 space-y-3" aria-labelledby="alunos-titulo">
                         <div class="flex flex-wrap items-baseline justify-between gap-2">
                             <h2 id="alunos-titulo" class="text-sm font-semibold">Alunos</h2>
-                            <span class="text-xs texto-3">Ordenado por quem precisa de atenção</span>
+                            <span class="text-xs text-muted-foreground">Ordenado por quem precisa de atenção</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm numero">
                                 <caption class="sr-only">Situação de cada aluno</caption>
-                                <thead class="text-xs texto-3 text-left">
-                                    <tr class="border-b border-[var(--ava-borda)]">
+                                <thead class="text-xs text-muted-foreground text-left">
+                                    <tr class="border-b border-border">
                                         <th v-if="pode.mensagem" scope="col" class="py-1.5 pr-2 w-8"><Checkbox v-model="todosMarcados" binary input-id="todos" aria-label="Selecionar todos" /></th>
                                         <th scope="col" class="py-1.5 pr-3 font-semibold">Aluno</th>
                                         <th scope="col" class="py-1.5 pr-3 font-semibold text-right">Entregas</th>
@@ -181,25 +180,25 @@ const abrirMensagem = (lista) => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="a in alunosVisiveis" :key="a.matricula" class="border-b border-[var(--ava-borda)] last:border-0 align-top">
+                                    <tr v-for="a in alunosVisiveis" :key="a.matricula" class="border-b border-border last:border-0 align-top">
                                         <td v-if="pode.mensagem" class="py-2 pr-2"><Checkbox v-model="selecionados" :value="a.matricula" :input-id="`sel-${a.matricula}`" :aria-label="`Selecionar ${a.nome}`" /></td>
-                                        <th scope="row" class="py-2 pr-3 text-left font-medium">{{ a.nome }}<Button v-if="pode.ver_como_aluno" icon="pi pi-eye" text rounded size="small" class="!size-7 ml-1 align-middle" v-tooltip.top="'Ver como este aluno'" :aria-label="`Ver a disciplina como ${a.nome}`" @click="router.post(`/turmas/${turma.id}/ver-como-aluno`, { matricula: a.matricula })" /><span class="block text-xs font-normal texto-3">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template><template v-if="a.grupos.length"> · {{ a.grupos.join(', ') }}</template></span></th>
-                                        <td class="py-2 pr-3 text-right whitespace-nowrap">{{ a.resumo.entregues }} de {{ a.resumo.total }}<span v-if="a.resumo.atrasadas" class="block text-xs text-[var(--ava-perigo)]">{{ plural(a.resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></td>
-                                        <td class="py-2 pr-3 text-right whitespace-nowrap">{{ String(freq(a.resumo)).replace('.', ',') }}%<span class="block text-xs texto-3">{{ a.resumo.frequencia_ead !== null ? 'pelas atividades' : plural(a.resumo.faltas_restantes, 'falta restante', 'faltas restantes') }}</span></td>
+                                        <th scope="row" class="py-2 pr-3 text-left font-medium">{{ a.nome }}<Button v-if="pode.ver_como_aluno" icon="eye" text size="small" class="!size-7 ml-1 align-middle" dica="Ver como este aluno" :aria-label="`Ver a disciplina como ${a.nome}`" @click="router.post(`/turmas/${turma.id}/ver-como-aluno`, { matricula: a.matricula })" /><span class="block text-xs font-normal text-muted-foreground">{{ a.matricula }}<template v-if="a.polo && !polo"> · {{ a.polo }}</template><template v-if="a.grupos.length"> · {{ a.grupos.join(', ') }}</template></span></th>
+                                        <td class="py-2 pr-3 text-right whitespace-nowrap">{{ a.resumo.entregues }} de {{ a.resumo.total }}<span v-if="a.resumo.atrasadas" class="block text-xs text-destructive">{{ plural(a.resumo.atrasadas, 'atrasada', 'atrasadas') }}</span></td>
+                                        <td class="py-2 pr-3 text-right whitespace-nowrap">{{ String(freq(a.resumo)).replace('.', ',') }}%<span class="block text-xs text-muted-foreground">{{ a.resumo.frequencia_ead !== null ? 'pelas atividades' : plural(a.resumo.faltas_restantes, 'falta restante', 'faltas restantes') }}</span></td>
                                         <td class="py-2 pr-3">{{ a.resumo.notas.length ? notasCurtas(a) : '–' }}</td>
                                         <td class="py-2">
                                             <Tag :value="nivelTag[a.nivel].rotulo" :severity="nivelTag[a.nivel].severidade" />
-                                            <span v-if="a.motivos.length" class="block text-xs texto-3 mt-1 max-w-56">{{ a.motivos.join('; ') }}</span>
+                                            <span v-if="a.motivos.length" class="block text-xs text-muted-foreground mt-1 max-w-56">{{ a.motivos.join('; ') }}</span>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                         <div v-if="pode.mensagem" class="flex flex-wrap items-center gap-3">
-                            <Button :label="selecionados.length ? `Enviar mensagem aos selecionados (${selecionados.length})` : 'Enviar mensagem aos selecionados'" icon="pi pi-send" size="small" severity="secondary" outlined :disabled="!selecionados.length" @click="abrirMensagem(selecionados)" />
-                            <span v-if="!selecionados.length" class="text-xs texto-3">Marque os alunos na tabela.</span>
+                            <Button :label="selecionados.length ? `Enviar mensagem aos selecionados (${selecionados.length})` : 'Enviar mensagem aos selecionados'" icon="send" size="small" severity="secondary" outlined :disabled="!selecionados.length" @click="abrirMensagem(selecionados)" />
+                            <span v-if="!selecionados.length" class="text-xs text-muted-foreground">Marque os alunos na tabela.</span>
                         </div>
-                        <p class="text-xs texto-3 max-w-prose">Tudo lido do SIGAA: entregas, frequência e notas como estão registradas. O AVA não calcula média; a consolidação é feita no SIGAA.</p>
+                        <p class="text-xs text-muted-foreground max-w-prose">Tudo lido do SIGAA: entregas, frequência e notas como estão registradas. O AVA não calcula média; a consolidação é feita no SIGAA.</p>
                     </section>
 
                     <section class="painel p-4 space-y-2" aria-labelledby="fila-titulo">
@@ -207,98 +206,97 @@ const abrirMensagem = (lista) => {
                         <ul class="divisoria text-sm">
                             <li v-for="d in duvidas.slice(0, 4)" :key="d.id" class="py-2">
                                 <Link :href="`/disciplinas/${turma.id}/aulas/${d.topico.id}#duvidas`" class="font-semibold no-underline text-inherit hover:underline">"{{ d.texto }}"</Link>
-                                <div class="text-xs texto-3">{{ d.topico.titulo.split(':')[0] }} · {{ d.autor }} · <span :class="{ 'text-[var(--ava-perigo)]': foraDoPrazo(d) }">{{ relativo(d.publicado_em) }}</span></div>
+                                <div class="text-xs text-muted-foreground">{{ d.topico.titulo.split(':')[0] }} · {{ d.autor }} · <span :class="{ 'text-destructive': foraDoPrazo(d) }">{{ relativo(d.publicado_em) }}</span></div>
                             </li>
-                            <li v-if="!duvidas.length" class="py-3 text-xs texto-3">Nenhuma dúvida esperando resposta.</li>
+                            <li v-if="!duvidas.length" class="py-3 text-xs text-muted-foreground">Nenhuma dúvida esperando resposta.</li>
                         </ul>
-                        <button v-if="duvidas.length > 4" type="button" class="text-xs texto-3 hover:text-[var(--ava-marca-texto)]" @click="irPara('duvidas')">Ver as {{ duvidas.length }} dúvidas</button>
-                        <p class="text-xs texto-3">{{ turma.oferta.rotulos.mediador }} e {{ turma.oferta.rotulos.regente.toLowerCase() }} veem a mesma fila. Quem responder primeiro tira a dúvida da lista.</p>
+                        <button v-if="duvidas.length > 4" type="button" class="text-xs text-muted-foreground hover:text-primary" @click="irPara('duvidas')">Ver as {{ duvidas.length }} dúvidas</button>
+                        <p class="text-xs text-muted-foreground">{{ turma.oferta.rotulos.mediador }} e {{ turma.oferta.rotulos.regente.toLowerCase() }} veem a mesma fila. Quem responder primeiro tira a dúvida da lista.</p>
                     </section>
                 </div>
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="correcoes">
+            <TabsContent value="correcoes">
                 <div class="space-y-4">
                     <section v-for="c in correcoes" :key="c.atividade.id" class="painel p-4 space-y-2" :aria-labelledby="`cor-${c.atividade.id}`">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <h2 :id="`cor-${c.atividade.id}`" class="font-semibold flex items-center gap-2"><i :class="tipoIcone[c.atividade.tipo]" class="texto-3 text-sm" aria-hidden="true" />{{ c.atividade.titulo }}</h2>
-                                <p class="text-xs texto-3">prazo {{ data(c.atividade.prazo) }}<template v-if="c.atividade.avaliacao"> · {{ c.atividade.avaliacao }}</template></p>
+                                <h2 :id="`cor-${c.atividade.id}`" class="font-semibold flex items-center gap-2"><Icone :nome="tipoIcone[c.atividade.tipo]" class="text-muted-foreground size-4" />{{ c.atividade.titulo }}</h2>
+                                <p class="text-xs text-muted-foreground">prazo {{ data(c.atividade.prazo) }}<template v-if="c.atividade.avaliacao"> · {{ c.atividade.avaliacao }}</template></p>
                             </div>
                             <p class="estatistica text-right"><b>{{ plural(c.alunos.length, 'entrega', 'entregas') }}</b><small>a mais antiga {{ dias(c.mais_antiga) === 0 ? 'de hoje' : `há ${dias(c.mais_antiga)} ${dias(c.mais_antiga) === 1 ? 'dia' : 'dias'}` }}</small></p>
                         </div>
                         <ul class="divisoria text-sm">
-                            <li v-for="a in c.alunos" :key="a.matricula" class="flex flex-wrap justify-between gap-x-3 py-1.5"><span class="font-medium">{{ a.nome }}</span><span class="text-xs texto-3 numero">enviou {{ data(a.enviado_em) }}, {{ hora(a.enviado_em) }}</span></li>
+                            <li v-for="a in c.alunos" :key="a.matricula" class="flex flex-wrap justify-between gap-x-3 py-1.5"><span class="font-medium">{{ a.nome }}</span><span class="text-xs text-muted-foreground numero">enviou {{ data(a.enviado_em) }}, {{ hora(a.enviado_em) }}</span></li>
                         </ul>
                         <div class="flex flex-wrap gap-2">
-                            <BotaoLink :href="`/turmas/${turma.id}/atividades/${c.atividade.id}`" label="Ver envios" icon="pi pi-list" size="small" outlined />
-                            <BotaoLink :href="turma.url_sigaa" externo label="Corrigir no SIGAA" icon="pi pi-external-link" size="small" severity="secondary" outlined />
+                            <BotaoLink :href="`/turmas/${turma.id}/atividades/${c.atividade.id}`" :label="c.atividade.tipo === 'questionario' ? 'Ver envios' : 'Dar notas'" icon="list" size="small" outlined />
+                            <BotaoLink v-if="c.atividade.tipo === 'questionario'" :href="turma.url_sigaa" externo label="Corrigir no SIGAA" icon="external-link" size="small" severity="secondary" outlined />
                         </div>
                     </section>
-                    <p v-if="!correcoes.length" class="painel p-6 text-center texto-3"><i class="pi pi-check-circle text-[var(--ava-sucesso)] mr-1" aria-hidden="true" />Nenhuma entrega esperando nota.</p>
+                    <p v-if="!correcoes.length" class="painel p-6 text-center text-muted-foreground"><Icone nome="check-circle" class="text-success mr-1" />Nenhuma entrega esperando nota.</p>
 
                     <!-- Por atividade: quantos do seu grupo enviaram; a lista nominal fica na página da atividade. -->
                     <section v-if="envios.length" class="painel" aria-labelledby="envios-titulo">
                         <h2 id="envios-titulo" class="text-sm font-semibold px-4 pt-4 pb-1">Envios por atividade</h2>
                         <ul class="divisoria">
                             <li v-for="e in envios" :key="e.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
-                                <i :class="tipoIcone[e.tipo]" class="texto-3" aria-hidden="true" />
+                                <Icone :nome="tipoIcone[e.tipo]" class="text-muted-foreground" />
                                 <Link :href="`/turmas/${turma.id}/atividades/${e.id}`" class="flex-1 min-w-[12rem] font-medium">{{ e.titulo }}</Link>
-                                <span class="text-xs texto-3">{{ e.encerrada ? 'encerrada' : 'até' }} {{ data(e.prazo) }}</span>
+                                <span class="text-xs text-muted-foreground">{{ e.encerrada ? 'encerrada' : 'até' }} {{ data(e.prazo) }}</span>
                                 <span class="numero min-w-[9rem]">{{ e.enviados }} de {{ e.participantes }} enviaram</span>
-                                <span class="text-xs min-w-[7rem]" :class="e.atrasados ? 'text-[var(--ava-perigo)]' : 'texto-3'">{{ e.atrasados ? `${e.atrasados} sem envio no prazo` : e.a_avaliar ? `${e.a_avaliar} a avaliar` : '' }}</span>
+                                <span class="text-xs min-w-[7rem]" :class="e.atrasados ? 'text-destructive' : 'text-muted-foreground'">{{ e.atrasados ? `${e.atrasados} sem envio no prazo` : e.a_avaliar ? `${e.a_avaliar} a avaliar` : '' }}</span>
                             </li>
                         </ul>
                     </section>
                 </div>
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="duvidas">
+            <TabsContent value="duvidas">
                 <div class="painel p-4">
-                    <p class="text-sm texto-2 mb-2 max-w-prose">Toda a equipe da turma vê a mesma fila. Quem responder primeiro tira a dúvida da lista. Meta deste curso: responder em até {{ prazoResposta }} horas.</p>
+                    <p class="text-sm text-muted-foreground mb-2 max-w-prose">Toda a equipe da turma vê a mesma fila. Quem responder primeiro tira a dúvida da lista. Meta deste curso: responder em até {{ prazoResposta }} horas.</p>
                     <ul v-if="duvidas.length" class="divisoria">
                         <li v-for="d in duvidas" :key="d.id" class="flex flex-wrap items-center gap-3 py-3">
                             <div class="min-w-0 flex-1 basis-[14rem]">
                                 <p class="font-medium max-w-prose">"{{ d.texto }}"</p>
-                                <p class="text-xs texto-3">
+                                <p class="text-xs text-muted-foreground">
                                     {{ d.topico.titulo }} · {{ d.autor }} · {{ relativo(d.publicado_em) }}
-                                    <span v-if="foraDoPrazo(d)" class="font-medium text-[var(--ava-perigo)]"> · fora do prazo</span>
+                                    <span v-if="foraDoPrazo(d)" class="font-medium text-destructive"> · fora do prazo</span>
                                 </p>
                             </div>
                             <BotaoLink :href="`/disciplinas/${turma.id}/aulas/${d.topico.id}#duvidas`" :label="respondeDuvidas ? 'Responder' : 'Ver dúvida'" :aria-label="`${respondeDuvidas ? 'Responder' : 'Ver'} dúvida de ${d.autor}`" size="small" :outlined="respondeDuvidas" :text="!respondeDuvidas" />
                         </li>
                     </ul>
-                    <p v-else class="py-6 text-center texto-3">Nenhuma dúvida esperando resposta.</p>
+                    <p v-else class="py-6 text-center text-muted-foreground">Nenhuma dúvida esperando resposta.</p>
                 </div>
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="participantes">
+            <TabsContent value="participantes">
                 <ListaParticipantes v-bind="participantes" />
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="presenca">
+            <TabsContent value="presenca">
                 <EncontrosTurma :turma-id="turma.id" :encontros="encontros" :alunos="alunosVisiveis" :pode-registrar="pode.registrar_presenca" />
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="notas">
+            <TabsContent value="notas">
                 <LancarNotas :turma-id="turma.id" :avaliacoes="avaliacoes" :alunos="alunosVisiveis" :pode-lancar="pode.lancar_notas" :rotulo-responsavel="turma.oferta.rotulos.regente" :rotulo-mediacao="turma.oferta.rotulos.mediador" :polo="polo" />
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel v-if="frequencia" value="frequencia">
+            <TabsContent v-if="frequencia" value="frequencia">
                 <FrequenciaTurma :turma-id="turma.id" :frequencia="frequencia" :alunos="alunosVisiveis" :topicos="topicos" :pode-editar="pode.pesos_frequencia" />
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="liberacao">
+            <TabsContent value="liberacao">
                 <div class="space-y-5">
                     <LiberacaoTurma :turma-id="turma.id" :liberacao="liberacao" :avaliacoes="avaliacoes" :pode-editar="pode.liberar" />
                     <RegraConclusao :turma-id="turma.id" :conclusao="liberacao.conclusao" :topicos="liberacao.topicos" :pode-editar="pode.liberar" />
                 </div>
-            </TabPanel>
+            </TabsContent>
 
-            <TabPanel value="equipe">
+            <TabsContent value="equipe">
                 <ConversaEquipe :mensagens="mensagens" :acao="`/turmas/${turma.id}/equipe`" />
-            </TabPanel>
-        </TabPanels>
+            </TabsContent>
     </Tabs>
 
     <MensagemGrupo v-if="pode.mensagem" v-model:visivel="mensagem" :turma-id="turma.id" :alunos="alunos" :envios="envios" :grupo="escopoRotulo" :selecionados="aosSelecionados" />
@@ -312,20 +310,20 @@ const abrirMensagem = (lista) => {
     align-content: start;
     padding: 0.875rem;
     text-align: left;
-    border: 1px solid var(--ava-borda);
-    border-radius: 0.625rem;
-    background: var(--ava-painel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
     font: inherit;
     color: inherit;
     cursor: pointer;
 }
 .cartao-numero:hover {
-    border-color: var(--ava-borda-2);
+    border-color: var(--input);
 }
 .cartao-numero.estatico {
     cursor: default;
 }
 .cartao-numero.estatico:hover {
-    border-color: var(--ava-borda);
+    border-color: var(--border);
 }
 </style>

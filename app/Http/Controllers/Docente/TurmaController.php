@@ -117,17 +117,7 @@ class TurmaController extends Controller
         // Quem atua num polo ou subgrupo lança só para os seus alunos.
         $alunos = $escopo->alunosDaEquipe($turma, $vinculo) ?? collect($sigaa->participantes($turmaId))->pluck('matricula')->all();
 
-        $dados = $request->validate([
-            'avaliacao_id' => ['required', Rule::in($avaliacoes->keys()->all())],
-            'notas' => ['required', 'array', 'min:1', 'max:500'],
-            'notas.*.matricula' => ['required', 'distinct', Rule::in($alunos)],
-            'notas.*.nota' => ['required', 'numeric', 'min:0', 'max:10'],
-        ], [
-            'notas.required' => 'Digite ao menos uma nota antes de enviar.',
-            'notas.*.nota.required' => 'Preencha a nota ou apague o campo.',
-            'notas.*.nota.min' => 'A nota vai de 0 a 10.',
-            'notas.*.nota.max' => 'A nota vai de 0 a 10.',
-        ]);
+        $dados = $this->validarNotas($request, $alunos, ['avaliacao_id' => ['required', Rule::in($avaliacoes->keys()->all())]]);
 
         foreach ($dados['notas'] as $n) {
             $sigaa->lancarNota($turmaId, $dados['avaliacao_id'], $n['matricula'], (float) $n['nota'], null, $this->usuario());
@@ -142,6 +132,54 @@ class TurmaController extends Controller
         }
 
         return back()->with('sucesso', $total === 1 ? '1 nota enviada ao SIGAA.' : "{$total} notas enviadas ao SIGAA.");
+    }
+
+    /**
+     * Envia ao SIGAA as notas de uma atividade corrigida por pessoa (fórum ou tarefa). No questionário a nota é
+     * calculada pelo SIGAA e aqui só aparece.
+     */
+    public function lancarNotasDaAtividade(Request $request, SigaaGateway $sigaa, Escopo $escopo, Avisos $avisos, string $turmaId, string $atividadeId)
+    {
+        $turma = $this->turmaDoUsuario($turmaId);
+        abort_unless($this->pode($turma, 'notas_lancar'), 403, 'Seu papel nesta turma não lança notas.');
+        $atividade = collect($sigaa->atividades($turmaId))->firstWhere('id', $atividadeId) ?? abort(404);
+        abort_unless(self::notaPeloAva($atividade), 422, 'A nota desta atividade não é lançada pelo AVA.');
+
+        // Só quem participou ou enviou, e só os alunos de quem lança (polo ou subgrupo).
+        $enviaram = array_map('strval', array_keys($sigaa->envios($turmaId, $atividadeId)));
+        $visiveis = $escopo->alunosDaEquipe($turma, $this->vinculo($turma));
+        $dados = $this->validarNotas($request, $visiveis === null ? $enviaram : array_values(array_intersect($enviaram, $visiveis)));
+
+        $titulo = Destaque::limpar($atividade['titulo']);
+        foreach ($dados['notas'] as $n) {
+            $sigaa->lancarNotaDaAtividade($turmaId, $atividadeId, $n['matricula'], (float) $n['nota'], $this->usuario());
+            $avisos->enviar(['m:'.$n['matricula']], 'nota_lancada', "Nota registrada: {$titulo}", number_format((float) $n['nota'], 1, ',', '').' em '.Destaque::limpar($turma['codigo']).'. A nota da avaliação é consolidada pelo professor, no SIGAA.', "/disciplinas/{$turmaId}/aulas/{$atividade['topico_id']}?atividade={$atividadeId}", $turmaId);
+        }
+
+        app(Conclusao::class)->esquecerEnvios($turmaId, $atividadeId);
+        $total = count($dados['notas']);
+
+        return back()->with('sucesso', $total === 1 ? '1 nota enviada ao SIGAA.' : "{$total} notas enviadas ao SIGAA.");
+    }
+
+    /** Fórum e tarefa que valem nota: a equipe digita no AVA. */
+    private static function notaPeloAva(array $atividade): bool
+    {
+        return in_array($atividade['tipo'], ['forum', 'tarefa'], true) && $atividade['avaliacao'];
+    }
+
+    private function validarNotas(Request $request, array $alunos, array $regras = []): array
+    {
+        return $request->validate($regras + [
+            'notas' => ['required', 'array', 'min:1', 'max:500'],
+            'notas.*.matricula' => ['required', 'distinct', Rule::in($alunos)],
+            'notas.*.nota' => ['required', 'numeric', 'min:0', 'max:10'],
+        ], [
+            'notas.required' => 'Digite ao menos uma nota antes de enviar.',
+            'notas.*.nota.required' => 'Preencha a nota ou apague o campo.',
+            'notas.*.nota.min' => 'A nota vai de 0 a 10.',
+            'notas.*.nota.max' => 'A nota vai de 0 a 10.',
+        ]);
     }
 
     public function registrarPresenca(Request $request, SigaaGateway $sigaa, Escopo $escopo, string $turmaId, string $atividadeId)
@@ -260,7 +298,8 @@ class TurmaController extends Controller
             'resumo' => $this->resumoEnvios($turmaId, $atividade, $visiveis),
             'polo' => $vinculo['polo'] ?? null,
             'subgrupo' => $escopo->nomesDosSubgrupos($turmaId, $vinculo['login']),
-            'pode' => ['mensagem' => $this->pode($turma, 'mensagens')],
+            'pode' => ['mensagem' => $this->pode($turma, 'mensagens'), 'lancar_notas' => $this->pode($turma, 'notas_lancar')],
+            'nota_pelo_ava' => self::notaPeloAva($atividade),
             'unidade' => collect($sigaa->topicos($turmaId))->firstWhere('id', $atividade['topico_id']),
         ]);
     }
@@ -321,13 +360,14 @@ class TurmaController extends Controller
             $e = $envios[$m] ?? null;
             $situacao = match (true) {
                 $e && $e['nota'] !== null => 'avaliado',
-                $e !== null => $atividade['tipo'] === 'forum' ? 'enviado' : 'a_avaliar',
+                $e !== null => $atividade['tipo'] === 'forum' && ! $atividade['avaliacao'] ? 'enviado' : 'a_avaliar',
                 $vencida => 'atrasado',
                 default => 'sem_envio',
             };
 
             return ['matricula' => $m, 'nome' => $nomes[$m]['nome'] ?? $m, 'polo' => $nomes[$m]['polo'] ?? null, 'situacao' => $situacao,
-                'enviado_em' => $e['enviado_em'] ?? null, 'nota' => $e['nota'] ?? null];
+                'enviado_em' => $e['enviado_em'] ?? null, 'nota' => $e['nota'] ?? null, 'avaliado_em' => $e['avaliado_em'] ?? null, 'lancada_por' => $e['lancada_por'] ?? null,
+                'texto' => $e['texto'] ?? null, 'arquivo' => $e['arquivo'] ?? null];
         })->sortBy(fn ($a) => [['atrasado' => 0, 'a_avaliar' => 1, 'sem_envio' => 2, 'enviado' => 3, 'avaliado' => 4][$a['situacao']], Destaque::limpar($a['nome'])])->values();
 
         return [

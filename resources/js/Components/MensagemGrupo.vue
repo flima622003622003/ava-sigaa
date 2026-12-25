@@ -1,12 +1,12 @@
 <script setup>
 import { computed, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Dialog from 'primevue/dialog';
-import Message from 'primevue/message';
-import RadioButton from 'primevue/radiobutton';
-import Select from 'primevue/select';
-import Textarea from 'primevue/textarea';
+import Button from '@/Components/ds/Button.vue';
+import Dialog from '@/Components/ds/Dialog.vue';
+import Message from '@/Components/ds/Message.vue';
+import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
+import Select from '@/Components/ds/Select.vue';
+import Textarea from '@/Components/ds/Textarea.vue';
 import { plural } from '@/formato';
 
 // Mensagem em lote da mediação (ou do professor) aos alunos do seu escopo. Vira aviso no sininho de cada um.
@@ -48,16 +48,18 @@ const enviar = () => form.post(`/turmas/${props.turmaId}/mensagens`, { preserveS
 </script>
 
 <template>
-    <Dialog v-model:visible="visivel" modal header="Mensagem aos alunos" class="w-[min(32rem,calc(100vw-2rem))]">
+    <Dialog v-model:visible="visivel" header="Mensagem aos alunos" class="w-[min(32rem,calc(100vw-2rem))]">
         <form class="space-y-4" @submit.prevent="enviar">
             <fieldset class="space-y-2">
-                <legend class="text-sm font-medium mb-1">Para quem<template v-if="grupo"> <span class="font-normal texto-3">({{ grupo }})</span></template></legend>
-                <div v-for="o in opcoes" :key="o.valor" class="flex items-center gap-2">
-                    <RadioButton v-model="form.destinatarios" :input-id="`dest-${o.valor}`" :value="o.valor" name="destinatarios" />
-                    <label :for="`dest-${o.valor}`" class="text-sm">{{ o.rotulo }}</label>
-                </div>
+                <legend class="text-sm font-medium mb-1">Para quem<template v-if="grupo"> <span class="font-normal text-muted-foreground">({{ grupo }})</span></template></legend>
+                <RadioGroup v-model="form.destinatarios" name="destinatarios" aria-label="Para quem">
+                    <div v-for="o in opcoes" :key="o.valor" class="flex items-center gap-2">
+                        <RadioGroupItem :id="`dest-${o.valor}`" :value="o.valor" />
+                        <label :for="`dest-${o.valor}`" class="text-sm">{{ o.rotulo }}</label>
+                    </div>
+                </RadioGroup>
                 <div v-if="form.destinatarios === 'sem_envio'" class="pl-7 grid gap-1">
-                    <label for="dest-atividade" class="text-xs texto-2">Atividade</label>
+                    <label for="dest-atividade" class="text-xs text-muted-foreground">Atividade</label>
                     <Select input-id="dest-atividade" v-model="form.atividade_id" :options="envios" option-label="titulo" option-value="id" placeholder="Escolha a atividade" size="small" fluid :invalid="!!form.errors.atividade_id" />
                     <Message v-if="form.errors.atividade_id" severity="error" size="small" variant="simple">{{ form.errors.atividade_id }}</Message>
                 </div>
@@ -67,13 +69,13 @@ const enviar = () => form.post(`/turmas/${props.turmaId}/mensagens`, { preserveS
 
             <div class="grid gap-1">
                 <label for="msg-texto" class="text-sm font-medium">Mensagem</label>
-                <Textarea id="msg-texto" v-model="form.texto" rows="4" auto-resize fluid autofocus maxlength="2000" :invalid="!!form.errors.texto" :aria-describedby="form.errors.texto ? 'msg-erro' : undefined" />
+                <Textarea id="msg-texto" v-model="form.texto" rows="4" fluid autofocus maxlength="2000" :invalid="!!form.errors.texto" :aria-describedby="form.errors.texto ? 'msg-erro' : undefined" />
                 <Message v-if="form.errors.texto" id="msg-erro" severity="error" size="small" variant="simple">{{ form.errors.texto }}</Message>
             </div>
 
             <div class="flex justify-end gap-2">
                 <Button label="Cancelar" text severity="secondary" @click="visivel = false" />
-                <Button type="submit" :label="contagem ? `Enviar a ${plural(contagem, 'aluno', 'alunos')}` : 'Enviar'" icon="pi pi-send" :disabled="!contagem || (form.destinatarios === 'sem_envio' && !form.atividade_id)" :loading="form.processing" />
+                <Button type="submit" :label="contagem ? `Enviar a ${plural(contagem, 'aluno', 'alunos')}` : 'Enviar'" icon="send" :disabled="!contagem || (form.destinatarios === 'sem_envio' && !form.atividade_id)" :loading="form.processing" />
             </div>
         </form>
     </Dialog>

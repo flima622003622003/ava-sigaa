@@ -6,6 +6,7 @@ use App\Sigaa\Contracts\SigaaGateway;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -118,10 +119,12 @@ class MockSigaaGateway implements SigaaGateway
     public function atividades(string $turmaId, ?string $matricula = null): array
     {
         $registradas = $this->escritas()['presencas'][$turmaId] ?? [];
+        $entregues = $this->escritas()['entregas'][$turmaId] ?? [];
 
         return collect($this->dados['atividades'])
             ->where('turma_id', $turmaId)
-            ->map(function ($a) use ($matricula, $registradas) {
+            ->map(function ($a) use ($matricula, $registradas, $entregues) {
+                $a['entregas'] = array_replace($a['entregas'], array_map(fn ($e) => $e['enviado_em'], $entregues[$a['id']] ?? []));
                 $a['entrega'] = $matricula ? ($a['entregas'][$matricula] ?? null) : null;
                 $a['total_entregas'] = count($a['entregas']);
                 $presencas = array_replace($a['presencas'], $registradas[$a['id']] ?? []);
@@ -262,14 +265,98 @@ class MockSigaaGateway implements SigaaGateway
             return [];
         }
 
-        // Exemplo: tarefa e questionário com prazo vencido já foram corrigidos no SIGAA.
-        $corrigida = $atividade['tipo'] !== 'forum' && Carbon::parse($atividade['prazo'])->isPast();
+        // Exemplo: o SIGAA corrige o questionário na hora do envio; a tarefa com prazo vencido e o fórum que vale nota,
+        // vencido há mais de 5 dias, já foram corrigidos pelo professor.
+        $prazo = Carbon::parse($atividade['prazo']);
+        $automatica = $atividade['tipo'] === 'questionario';
+        $corrigida = $automatica || ($atividade['tipo'] === 'forum' ? $atividade['avaliacao'] && $prazo->copy()->addDays(5)->isPast() : $prazo->isPast());
+        $regente = collect($this->dados['turmas'][$turmaId]['docentes'] ?? [])->firstWhere('papel', 'regente')['nome'] ?? null;
+        $lancadas = $this->escritas()['notas_atividade'][$turmaId][$atividadeId] ?? [];
 
-        return collect($atividade['entregas'])->mapWithKeys(fn ($quando, $m) => [(string) $m => [
+        // Quem postou no fórum pelo AVA também participou.
+        $feitas = $this->escritas()['entregas'][$turmaId][$atividadeId] ?? [];
+        $enviados = array_replace($atividade['entregas'], array_map(fn ($e) => $e['enviado_em'], $feitas));
+        foreach ($this->escritas()['forum_atividade'] as $p) {
+            if ($p['turma_id'] === $turmaId && $p['atividade_id'] === $atividadeId && $p['matricula']) {
+                $enviados[$p['matricula']] ??= $p['publicado_em'];
+            }
+        }
+
+        return collect($enviados)->mapWithKeys(fn ($quando, $m) => [(string) $m => ($lancadas[$m] ?? []) + $this->conteudoDaEntrega($atividade, $feitas[$m] ?? null) + [
             'enviado_em' => $quando,
             'nota' => $corrigida ? 6 + (crc32($atividadeId.$m) % 41) / 10 : null,
-            'avaliado_em' => $corrigida ? Carbon::parse($atividade['prazo'])->addDays(2)->min(now())->toIso8601String() : null,
+            'avaliado_em' => match (true) {
+                ! $corrigida => null,
+                $automatica => $quando,
+                default => $prazo->copy()->addDays(2)->min(now())->toIso8601String(),
+            },
+            'lancada_por' => $corrigida && ! $automatica ? $regente : null,
         ]])->all();
+    }
+
+    /** O que a pessoa enviou pelo AVA; a correção de cada questão do que vale nota só sai depois do prazo. */
+    private function conteudoDaEntrega(array $atividade, ?array $feita): array
+    {
+        $respostas = $feita['respostas'] ?? null;
+        [$nota, $correcao] = $respostas ? ConteudoExemplo::corrigir($respostas) : [null, null];
+
+        return [
+            'texto' => $feita['texto'] ?? null,
+            'arquivo' => $feita['arquivo'] ?? null,
+            'respostas' => $respostas,
+            'correcao' => $atividade['avaliacao'] && Carbon::parse($atividade['prazo'])->isFuture() ? null : $correcao,
+        ] + ($respostas ? ['nota' => $nota] : []);
+    }
+
+    public function questoes(string $turmaId, string $atividadeId): array
+    {
+        $a = collect($this->dados['atividades'])->where('turma_id', $turmaId)->firstWhere('id', $atividadeId);
+
+        return ($a['tipo'] ?? null) === 'questionario' && $turmaId === 'comp301-01' ? ConteudoExemplo::questoes() : [];
+    }
+
+    public function arquivoDoMaterial(string $turmaId, string $topicoId, string $itemId): ?array
+    {
+        $item = collect(collect($this->topicos($turmaId))->firstWhere('id', $topicoId)['itens'] ?? [])->firstWhere('id', $itemId);
+        if (! $item || ($item['tipo'] !== 'material' && ! isset($item['arquivo']))) {
+            return null;
+        }
+
+        return ['nome' => Str::slug($item['titulo']).'.pdf', 'conteudo' => ConteudoExemplo::pdf($item['titulo'])];
+    }
+
+    public function arquivoDaEntrega(string $turmaId, string $atividadeId, string $matricula): ?array
+    {
+        $e = $this->escritas()['entregas'][$turmaId][$atividadeId][$matricula] ?? null;
+        $conteudo = isset($e['guardado']) ? Storage::disk('local')->get($e['guardado']) : null;
+
+        return $conteudo === null ? null : ['nome' => $e['arquivo'], 'conteudo' => $conteudo];
+    }
+
+    public function entregarTarefa(string $turmaId, string $atividadeId, string $matricula, ?string $texto, ?array $arquivo): void
+    {
+        // Simula o depósito de arquivos do SIGAA.
+        $guardado = $arquivo ? 'sigaa-mock/'.Str::random(32) : null;
+        if ($guardado) {
+            Storage::disk('local')->put($guardado, file_get_contents($arquivo['caminho']));
+        }
+        $grupo = collect($this->gruposDeAtividade($turmaId))->first(fn ($g) => in_array($atividadeId, $g['atividades'], true) && in_array($matricula, $g['membros']));
+        $this->gravar(function (array $e) use ($turmaId, $atividadeId, $matricula, $texto, $arquivo, $guardado, $grupo) {
+            foreach ($grupo['membros'] ?? [$matricula] as $m) {
+                $e['entregas'][$turmaId][$atividadeId][$m] = ['enviado_em' => now()->toIso8601String(), 'texto' => $texto, 'arquivo' => $arquivo['nome'] ?? null, 'guardado' => $guardado];
+            }
+
+            return $e;
+        });
+    }
+
+    public function responderQuestionario(string $turmaId, string $atividadeId, string $matricula, array $respostas): void
+    {
+        $this->gravar(function (array $e) use ($turmaId, $atividadeId, $matricula, $respostas) {
+            $e['entregas'][$turmaId][$atividadeId][$matricula] ??= ['enviado_em' => now()->toIso8601String(), 'respostas' => $respostas];
+
+            return $e;
+        });
     }
 
     public function responderForumDaAtividade(string $turmaId, string $atividadeId, array $autor, string $texto, ?string $respostaA = null): array
@@ -329,6 +416,15 @@ class MockSigaaGateway implements SigaaGateway
         });
     }
 
+    public function lancarNotaDaAtividade(string $turmaId, string $atividadeId, string $matricula, float $nota, array $autor): void
+    {
+        $this->gravar(function (array $e) use ($turmaId, $atividadeId, $matricula, $nota, $autor) {
+            $e['notas_atividade'][$turmaId][$atividadeId][$matricula] = ['nota' => $nota, 'avaliado_em' => now()->toIso8601String(), 'lancada_por' => $autor['nome'] ?? null];
+
+            return $e;
+        });
+    }
+
     public function registrarPresenca(string $turmaId, string $atividadeId, array $presencas, array $registradoPor): void
     {
         $this->gravar(function (array $e) use ($turmaId, $atividadeId, $presencas) {
@@ -356,7 +452,7 @@ class MockSigaaGateway implements SigaaGateway
 
     private function escritas(): array
     {
-        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'forum_atividade' => [], 'notas' => [], 'presencas' => [], 'frequencia_pct' => []];
+        return Cache::get(self::ESCRITAS, []) + ['forum' => [], 'forum_atividade' => [], 'notas' => [], 'notas_atividade' => [], 'entregas' => [], 'presencas' => [], 'frequencia_pct' => []];
     }
 
     private function gravar(callable $alterar): void

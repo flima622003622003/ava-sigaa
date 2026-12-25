@@ -1,11 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Checkbox from 'primevue/checkbox';
-import Dialog from 'primevue/dialog';
-import InputText from 'primevue/inputtext';
-import Tag from 'primevue/tag';
+import Button from '@/Components/ds/Button.vue';
+import Checkbox from '@/Components/ds/Checkbox.vue';
+import Dialog from '@/Components/ds/Dialog.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import Tag from '@/Components/ds/Tag.vue';
 import BotaoLink from '@/Components/BotaoLink.vue';
 import { data, diaMes, diaSemana, hora, modalidadeRotulo, plural } from '@/formato';
 
@@ -56,18 +56,18 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
 <template>
     <section class="painel p-5" aria-labelledby="encontros-titulo">
         <h2 id="encontros-titulo" class="font-semibold">Aulas on-line e encontros</h2>
-        <p class="text-xs texto-3 mb-2 max-w-prose">A presença registrada aqui vai para o diário de frequência do SIGAA.</p>
+        <p class="text-xs text-muted-foreground mb-2 max-w-prose">A presença registrada aqui vai para o diário de frequência do SIGAA.</p>
         <ul v-if="linhas.length" class="divisoria">
             <li v-for="e in linhas" :key="e.id" class="flex flex-wrap items-center gap-3 py-3">
                 <span class="data-encontro" aria-hidden="true"><small>{{ diaSemana(e.prazo) }}</small><b class="numero">{{ diaMes(e.prazo) }}</b></span>
                 <div class="min-w-0 flex-1 basis-[12rem]">
                     <div class="font-medium">{{ e.titulo }}</div>
-                    <div class="text-xs texto-3">{{ data(e.prazo) }} às {{ hora(e.prazo) }} · {{ modalidadeRotulo[e.modalidade] }}</div>
+                    <div class="text-xs text-muted-foreground">{{ data(e.prazo) }} às {{ hora(e.prazo) }} · {{ modalidadeRotulo[e.modalidade] }}</div>
                 </div>
                 <template v-if="e.passou">
-                    <span v-if="e.registrados" class="text-sm numero texto-2">{{ e.presentes }} de {{ e.registrados }} presentes</span>
+                    <span v-if="e.registrados" class="text-sm numero text-muted-foreground">{{ e.presentes }} de {{ e.registrados }} presentes</span>
                     <Tag v-else value="Presença não registrada" severity="warn" />
-                    <BotaoLink v-if="e.gravacao" :href="e.gravacao" externo label="Gravação" icon="pi pi-video" size="small" text />
+                    <BotaoLink v-if="e.gravacao" :href="e.gravacao" externo label="Gravação" icon="video" size="small" text />
                     <Button
                         v-if="podeRegistrar"
                         :label="e.registrados ? 'Corrigir presença' : 'Registrar presença'"
@@ -80,27 +80,27 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
                 <Tag v-else value="Agendado" severity="info" />
             </li>
         </ul>
-        <p v-else class="py-4 text-center texto-3">Nenhuma aula on-line ou encontro cadastrado no SIGAA.</p>
+        <p v-else class="py-4 text-center text-muted-foreground">Nenhuma aula on-line ou encontro cadastrado no SIGAA.</p>
     </section>
 
-    <Dialog v-model:visible="dialogo" modal :header="encontro ? `Presença · ${encontro.titulo}` : ''" class="w-[min(32rem,calc(100vw-2rem))]">
+    <Dialog v-model:visible="dialogo" :header="encontro ? `Presença · ${encontro.titulo}` : ''" class="w-[min(32rem,calc(100vw-2rem))]">
         <form class="space-y-3" @submit.prevent="salvar">
-            <p class="text-sm texto-3">{{ encontro && `${data(encontro.prazo)} às ${hora(encontro.prazo)} · ${modalidadeRotulo[encontro.modalidade]}` }}</p>
+            <p class="text-sm text-muted-foreground">{{ encontro && `${data(encontro.prazo)} às ${hora(encontro.prazo)} · ${modalidadeRotulo[encontro.modalidade]}` }}</p>
             <div class="flex flex-wrap items-center gap-2">
                 <label for="busca-presenca" class="sr-only">Buscar aluno</label>
                 <InputText id="busca-presenca" v-model="busca" type="search" placeholder="Buscar aluno" size="small" class="flex-1 min-w-[10rem]" />
                 <Button label="Marcar todos" size="small" text @click="marcarTodos(true)" />
                 <Button label="Desmarcar todos" size="small" text severity="secondary" @click="marcarTodos(false)" />
             </div>
-            <p class="text-sm texto-2" aria-live="polite"><b class="numero">{{ form.presentes.length }} de {{ alunos.length }}</b> presentes. Desmarque quem faltou.</p>
+            <p class="text-sm text-muted-foreground" aria-live="polite"><b class="numero">{{ form.presentes.length }} de {{ alunos.length }}</b> presentes. Desmarque quem faltou.</p>
             <ul class="max-h-72 overflow-y-auto divisoria">
                 <li v-for="a in visiveis" :key="a.matricula" class="flex items-center gap-3 py-2">
                     <Checkbox v-model="form.presentes" :input-id="`p-${a.matricula}`" :value="a.matricula" />
-                    <label :for="`p-${a.matricula}`" class="flex-1 cursor-pointer">{{ a.nome }}<span v-if="a.polo" class="text-xs texto-3"> · {{ a.polo }}</span></label>
+                    <label :for="`p-${a.matricula}`" class="flex-1 cursor-pointer">{{ a.nome }}<span v-if="a.polo" class="text-xs text-muted-foreground"> · {{ a.polo }}</span></label>
                 </li>
-                <li v-if="!visiveis.length" class="py-3 text-sm texto-3">Nenhum aluno com esse nome.</li>
+                <li v-if="!visiveis.length" class="py-3 text-sm text-muted-foreground">Nenhum aluno com esse nome.</li>
             </ul>
-            <div class="rounded-lg bg-[var(--ava-suave)] p-3 text-sm">
+            <div class="rounded-lg bg-muted p-3 text-sm">
                 <template v-if="faltaram.length"><b>{{ plural(faltaram.length, 'falta', 'faltas') }}:</b> {{ faltaram.map((a) => a.nome).join(', ') }}</template>
                 <template v-else><b>Nenhuma falta:</b> todos serão registrados como presentes.</template>
             </div>
@@ -120,14 +120,14 @@ const salvar = () => form.post(`/turmas/${props.turmaId}/encontros/${encontro.va
     flex: none;
     text-align: center;
     line-height: 1.1;
-    border: 1px solid var(--ava-borda);
-    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     padding: 0.25rem 0;
 }
 .data-encontro small {
     font-size: 0.7rem;
     text-transform: uppercase;
-    color: var(--ava-texto-3);
+    color: var(--muted-foreground);
 }
 .data-encontro b {
     font-size: 1rem;

@@ -1,14 +1,15 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
+import Icone from '@/Components/ds/Icone.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Checkbox from 'primevue/checkbox';
-import InputText from 'primevue/inputtext';
-import Message from 'primevue/message';
-import SelectButton from 'primevue/selectbutton';
-import Tag from 'primevue/tag';
-import Textarea from 'primevue/textarea';
-import ToggleSwitch from 'primevue/toggleswitch';
+import Button from '@/Components/ds/Button.vue';
+import Checkbox from '@/Components/ds/Checkbox.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import Message from '@/Components/ds/Message.vue';
+import SelectButton from '@/Components/ds/SelectButton.vue';
+import Tag from '@/Components/ds/Tag.vue';
+import Textarea from '@/Components/ds/Textarea.vue';
+import ToggleSwitch from '@/Components/ds/ToggleSwitch.vue';
 import { plural } from '@/formato';
 
 // Papéis e permissões (como "Definir papéis" no Moodle). Aluno e professor vêm do SIGAA; os outros papéis
@@ -48,26 +49,26 @@ const todasPermissoes = Object.keys(props.permissoes);
 <template>
     <Head title="Papéis e permissões" />
 
-    <nav class="text-xs texto-3 mb-3" aria-label="Caminho"><Link href="/admin" class="texto-3">Administração</Link> / <span class="texto-2">Papéis e permissões</span></nav>
+    <nav class="text-xs text-muted-foreground mb-3" aria-label="Caminho"><Link href="/admin" class="text-muted-foreground">Administração</Link> / <span class="text-muted-foreground">Papéis e permissões</span></nav>
 
     <header class="flex flex-wrap items-start justify-between gap-4 mb-5">
         <div class="space-y-1 max-w-prose">
-            <h1 class="text-xl font-semibold">Papéis e permissões</h1>
-            <p class="text-sm texto-3">O que cada papel pode fazer nas turmas. Os papéis iniciais vieram do Moodle UAB, com as permissões de lá. Quem tem cada papel fica em <Link href="/admin/equipe">Equipe dos cursos</Link>.</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Papéis e permissões</h1>
+            <p class="text-sm text-muted-foreground">O que cada papel pode fazer nas turmas. Os papéis iniciais vieram do Moodle UAB, com as permissões de lá. Quem tem cada papel fica em <Link href="/admin/equipe">Equipe dos cursos</Link>.</p>
         </div>
-        <Button label="Novo papel" icon="pi pi-plus" size="small" @click="criar" />
+        <Button label="Novo papel" icon="plus" size="small" @click="criar" />
     </header>
 
     <div class="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] items-start">
         <nav class="painel p-2 space-y-0.5" aria-label="Papéis">
-            <p class="px-2 pt-1 pb-1 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">Vêm do SIGAA</p>
-            <div class="item-papel fixo"><span class="min-w-0"><b class="block">Professor</b><span class="text-xs texto-3">regente da turma · todas as permissões</span></span><i class="pi pi-lock texto-3" aria-hidden="true" /></div>
-            <div class="item-papel fixo"><span class="min-w-0"><b class="block">Aluno</b><span class="text-xs texto-3">matriculado na turma</span></span><i class="pi pi-lock texto-3" aria-hidden="true" /></div>
-            <p class="px-2 pt-3 pb-1 text-[0.7rem] font-semibold uppercase tracking-wider texto-3">Definidos no AVA</p>
+            <p class="px-2 pt-1 pb-1 text-xs font-semibold text-muted-foreground">Vêm do SIGAA</p>
+            <div class="item-papel fixo"><span class="min-w-0"><b class="block">Professor</b><span class="text-xs text-muted-foreground">regente da turma · todas as permissões</span></span><Icone nome="lock" class="text-muted-foreground" /></div>
+            <div class="item-papel fixo"><span class="min-w-0"><b class="block">Aluno</b><span class="text-xs text-muted-foreground">matriculado na turma</span></span><Icone nome="lock" class="text-muted-foreground" /></div>
+            <p class="px-2 pt-3 pb-1 text-xs font-semibold text-muted-foreground">Definidos no AVA</p>
             <button v-for="p in papeis" :key="p.chave" type="button" class="item-papel" :class="{ ativo: !novo && escolhido === p.chave, desativado: !p.ativo }" :aria-current="!novo && escolhido === p.chave ? 'true' : undefined" @click="escolher(p.chave)">
                 <span class="min-w-0 text-left">
                     <b class="block">{{ p.nome }}</b>
-                    <span class="text-xs texto-3">{{ plural(p.permissoes.length, 'permissão', 'permissões') }} · {{ escopos[p.escopo].toLowerCase() }}<template v-if="p.vinculos"> · {{ plural(p.vinculos, 'pessoa', 'pessoas') }}</template></span>
+                    <span class="text-xs text-muted-foreground">{{ plural(p.permissoes.length, 'permissão', 'permissões') }} · {{ escopos[p.escopo].toLowerCase() }}<template v-if="p.vinculos"> · {{ plural(p.vinculos, 'pessoa', 'pessoas') }}</template></span>
                 </span>
                 <Tag v-if="!p.ativo" value="Desativado" severity="secondary" />
             </button>
@@ -76,7 +77,7 @@ const todasPermissoes = Object.keys(props.permissoes);
         <form class="painel p-5 space-y-5 min-w-0" :aria-label="novo ? 'Novo papel' : `Editar ${papel?.nome}`" @submit.prevent="salvar">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 class="text-base font-semibold">{{ novo ? 'Novo papel' : papel?.nome }}</h2>
-                <span v-if="!novo && papel?.origem_moodle" class="text-xs texto-3">No Moodle UAB: <code class="codigo">{{ papel.origem_moodle }}</code></span>
+                <span v-if="!novo && papel?.origem_moodle" class="text-xs text-muted-foreground">No Moodle UAB: <code class="codigo">{{ papel.origem_moodle }}</code></span>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -87,12 +88,12 @@ const todasPermissoes = Object.keys(props.permissoes);
                 </div>
                 <div class="space-y-1">
                     <span id="escopo-rotulo" class="font-medium block">Vínculo por</span>
-                    <SelectButton v-model="form.escopo" :options="opcoesEscopo" option-label="rotulo" option-value="valor" :allow-empty="false" aria-labelledby="escopo-rotulo" />
-                    <p class="text-xs texto-3">{{ escopoAjuda[form.escopo] }}</p>
+                    <SelectButton v-model="form.escopo" :options="opcoesEscopo" option-label="rotulo" option-value="valor" aria-labelledby="escopo-rotulo" />
+                    <p class="text-xs text-muted-foreground">{{ escopoAjuda[form.escopo] }}</p>
                 </div>
                 <div class="space-y-1 sm:col-span-2">
                     <label for="descricao" class="font-medium">Descrição</label>
-                    <Textarea id="descricao" v-model="form.descricao" rows="2" auto-resize fluid maxlength="300" />
+                    <Textarea id="descricao" v-model="form.descricao" rows="2" fluid maxlength="300" />
                 </div>
             </div>
 
@@ -100,7 +101,7 @@ const todasPermissoes = Object.keys(props.permissoes);
                 <legend class="font-medium mb-1">Permissões</legend>
                 <div class="flex flex-wrap gap-2 text-xs">
                     <button type="button" class="link-acao" @click="form.permissoes = [...todasPermissoes]">Marcar todas</button>
-                    <span class="texto-3" aria-hidden="true">·</span>
+                    <span class="text-muted-foreground" aria-hidden="true">·</span>
                     <button type="button" class="link-acao" @click="form.permissoes = []">Desmarcar todas</button>
                 </div>
                 <ul class="divisoria">
@@ -108,7 +109,7 @@ const todasPermissoes = Object.keys(props.permissoes);
                         <Checkbox v-model="form.permissoes" :value="chave" :input-id="`perm-${chave}`" class="mt-0.5" />
                         <label :for="`perm-${chave}`" class="min-w-0 cursor-pointer">
                             <span class="block text-sm">{{ p.rotulo }}</span>
-                            <span class="block text-xs texto-3">Moodle: {{ p.moodle }}</span>
+                            <span class="block text-xs text-muted-foreground">Moodle: {{ p.moodle }}</span>
                         </label>
                     </li>
                 </ul>
@@ -117,18 +118,18 @@ const todasPermissoes = Object.keys(props.permissoes);
             <div class="grid gap-3 sm:grid-cols-2">
                 <label class="flex items-center gap-3">
                     <ToggleSwitch v-model="form.aparece_para_aluno" input-id="aluno" class="shrink-0" />
-                    <span><span class="font-medium">Aparece para o aluno</span><span class="block text-xs texto-3">Na equipe da turma, como o intérprete e a monitoria.</span></span>
+                    <span><span class="font-medium">Aparece para o aluno</span><span class="block text-xs text-muted-foreground">Na equipe da turma, como o intérprete e a monitoria.</span></span>
                 </label>
                 <label class="flex items-center gap-3">
                     <ToggleSwitch v-model="form.ativo" input-id="ativo" class="shrink-0" />
-                    <span><span class="font-medium">Ativo</span><span class="block text-xs texto-3">Desativado, quem tem o papel perde as permissões e o papel não aparece para novos vínculos.</span></span>
+                    <span><span class="font-medium">Ativo</span><span class="block text-xs text-muted-foreground">Desativado, quem tem o papel perde as permissões e o papel não aparece para novos vínculos.</span></span>
                 </label>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 border-t border-[var(--ava-borda)] pt-4">
+            <div class="flex flex-wrap items-center gap-3 border-t border-border pt-4">
                 <Button type="submit" :label="novo ? 'Criar papel' : 'Salvar papel'" :loading="form.processing" :disabled="!novo && !form.isDirty" />
                 <Button v-if="novo" label="Cancelar" text severity="secondary" @click="novo = false" />
-                <span v-if="!novo && papel?.vinculos" class="text-xs texto-3">Vale para {{ plural(papel.vinculos, 'pessoa vinculada', 'pessoas vinculadas') }}.</span>
+                <span v-if="!novo && papel?.vinculos" class="text-xs text-muted-foreground">Vale para {{ plural(papel.vinculos, 'pessoa vinculada', 'pessoas vinculadas') }}.</span>
             </div>
         </form>
     </div>
@@ -143,7 +144,7 @@ const todasPermissoes = Object.keys(props.permissoes);
     gap: 0.5rem;
     padding: 0.5rem 0.65rem;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     background: none;
     font: inherit;
     font-size: 0.85rem;
@@ -151,11 +152,11 @@ const todasPermissoes = Object.keys(props.permissoes);
     cursor: pointer;
 }
 .item-papel:hover {
-    background: var(--ava-suave);
+    background: var(--muted);
 }
 .item-papel.ativo {
-    background: var(--ava-marca-suave);
-    color: var(--ava-marca-texto);
+    background: var(--accent);
+    color: var(--accent-foreground);
 }
 .item-papel.fixo {
     cursor: default;
@@ -164,7 +165,7 @@ const todasPermissoes = Object.keys(props.permissoes);
     background: none;
 }
 .item-papel.desativado b {
-    color: var(--ava-texto-3);
+    color: var(--muted-foreground);
 }
 .link-acao {
     min-height: 1.5rem;
@@ -172,7 +173,7 @@ const todasPermissoes = Object.keys(props.permissoes);
     background: none;
     padding: 0;
     font: inherit;
-    color: var(--ava-marca-texto);
+    color: var(--accent-foreground);
     text-decoration: underline;
     cursor: pointer;
 }

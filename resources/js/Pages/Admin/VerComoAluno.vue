@@ -1,11 +1,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import InputText from 'primevue/inputtext';
-import Paginator from 'primevue/paginator';
-import Select from 'primevue/select';
-import Tag from 'primevue/tag';
+import Button from '@/Components/ds/Button.vue';
+import InputText from '@/Components/ds/InputText.vue';
+import Paginator from '@/Components/ds/Paginator.vue';
+import Select from '@/Components/ds/Select.vue';
+import Tag from '@/Components/ds/Tag.vue';
 
 // Administração › Ver como (suporte, como o "Acessar como" do Moodle): procurar qualquer pessoa pelo nome e ver o
 // AVA como ela — aluno, professor, mediação, coordenação, apoio. Nada é gravado nesse modo.
@@ -52,11 +52,11 @@ const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
 <template>
     <Head title="Ver como" />
 
-    <nav class="text-xs texto-3 mb-3" aria-label="Caminho"><Link href="/admin" class="texto-3">Administração</Link> / <span class="texto-2">Ver como</span></nav>
+    <nav class="text-xs text-muted-foreground mb-3" aria-label="Caminho"><Link href="/admin" class="text-muted-foreground">Administração</Link> / <span class="text-muted-foreground">Ver como</span></nav>
 
     <header class="mb-5 space-y-1 max-w-prose">
-        <h1 class="text-xl font-semibold">Ver como</h1>
-        <p class="text-sm texto-3">Para dar suporte: procure a pessoa pelo nome e veja o AVA exatamente como ela vê, com as turmas, os papéis e os dados dela. Vale para alunos, professores, mediação, coordenações e apoio. Nada é gravado nesse modo.</p>
+        <h1 class="text-2xl font-semibold tracking-tight">Ver como</h1>
+        <p class="text-sm text-muted-foreground">Para dar suporte: procure a pessoa pelo nome e veja o AVA exatamente como ela vê, com as turmas, os papéis e os dados dela. Vale para alunos, professores, mediação, coordenações e apoio. Nada é gravado nesse modo.</p>
     </header>
 
     <section class="painel p-4 space-y-4 max-w-5xl" aria-labelledby="busca-titulo">
@@ -78,39 +78,36 @@ const cor = { discente: 'info', docente: 'success', tecnico: 'secondary' };
                 <label for="polo-pessoa" class="text-sm font-medium">Polo</label>
                 <Select input-id="polo-pessoa" v-model="polo" :options="polos" placeholder="Todos os polos" show-clear fluid @update:model-value="buscar" />
             </div>
-            <Button type="submit" label="Buscar" icon="pi pi-search" />
+            <Button type="submit" label="Buscar" icon="search" />
         </form>
 
         <div v-if="q || curso || papel || polo" class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm texto-3" role="status">
+            <p class="text-sm text-muted-foreground" role="status">
                 {{ total ? `${total} ${total === 1 ? 'pessoa' : 'pessoas'}` : 'Ninguém encontrado' }}<template v-if="q"> para "{{ q }}"</template><template v-if="papel"> com o papel {{ nomePapel(papel) }}</template><template v-if="curso"> em {{ nomeCurso(curso) }}</template><template v-if="polo"> no polo {{ polo }}</template>.
             </p>
-            <Button label="Limpar filtros" icon="pi pi-filter-slash" size="small" text @click="limpar" />
+            <Button label="Limpar filtros" icon="filter-slash" size="small" text @click="limpar" />
         </div>
         <ul v-if="pessoas.length" class="divisoria">
             <li v-for="p in pessoas" :key="p.login ?? p.matricula" class="flex flex-wrap items-center gap-3 py-2.5">
                 <span class="flex-1 min-w-[14rem]">
                     <span class="flex flex-wrap items-center gap-2"><b>{{ p.nome }}</b><Tag :value="p.perfil_rotulo" :severity="cor[p.perfil] ?? 'secondary'" /></span>
-                    <span class="block text-xs texto-3 numero">
+                    <span class="block text-xs text-muted-foreground numero">
                         {{ [p.login, p.matricula, p.curso_nome, p.polo ? `polo ${p.polo}` : null].filter(Boolean).join(' · ') }}
                     </span>
-                    <span v-if="p.papeis.length" class="block text-xs texto-2">No AVA: {{ p.papeis.join('; ') }}</span>
+                    <span v-if="p.papeis.length" class="block text-xs text-muted-foreground">No AVA: {{ p.papeis.join('; ') }}</span>
                 </span>
-                <Button label="Ver como" icon="pi pi-eye" size="small" outlined :aria-label="`Ver o AVA como ${p.nome}`" @click="verComo(p)" />
+                <Button label="Ver como" icon="eye" size="small" outlined :aria-label="`Ver o AVA como ${p.nome}`" @click="verComo(p)" />
             </li>
         </ul>
         <!-- Lista grande: páginas no fim da lista (10, 25 ou 50 por página). -->
-        <div v-if="total > 10" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-[var(--ava-borda)] pt-3">
-            <span class="text-xs texto-3 numero" aria-live="polite">Página {{ pagina }} de {{ paginas }} · {{ inicio + 1 }}–{{ Math.min(inicio + por, total) }} de {{ total }}</span>
+        <div v-if="total > 10" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3">
+            <span class="text-xs text-muted-foreground numero" aria-live="polite">Página {{ pagina }} de {{ paginas }} · {{ inicio + 1 }}–{{ Math.min(inicio + por, total) }} de {{ total }}</span>
             <Paginator
                 :first="inicio"
                 :rows="por"
                 :total-records="total"
                 :rows-per-page-options="[10, 25, 50]"
-                template="PrevPageLink PageLinks NextPageLink RowsPerPageDropdown"
-                :page-link-size="5"
-                class="paginador-compacto"
-                :pt="{ root: { 'aria-label': 'Páginas da lista de pessoas' } }"
+                rotulo="Páginas da lista de pessoas"
                 @page="mudarPagina"
             />
         </div>

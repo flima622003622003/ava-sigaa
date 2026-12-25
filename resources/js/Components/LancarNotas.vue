@@ -1,10 +1,11 @@
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import Icone from '@/Components/ds/Icone.vue';
 import { useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Dialog from 'primevue/dialog';
-import InputNumber from 'primevue/inputnumber';
-import Select from 'primevue/select';
+import Button from '@/Components/ds/Button.vue';
+import Dialog from '@/Components/ds/Dialog.vue';
+import InputNumber from '@/Components/ds/InputNumber.vue';
+import Select from '@/Components/ds/Select.vue';
 import { data, hora, nota, plural, rolagem, tipoAvaliacao } from '@/formato';
 
 // O AVA só envia as notas ao SIGAA. Publicação, consolidação e média ficam a cargo do SIGAA.
@@ -15,6 +16,7 @@ const props = defineProps({
     podeLancar: Boolean,
     rotuloResponsavel: String,
     rotuloMediacao: String,
+    url: String, // notas de uma atividade: endereço próprio, sem o seletor de avaliação
     polo: String, // a mediação do polo lança só para os seus alunos
 });
 
@@ -41,12 +43,6 @@ watch(avaliacaoId, () => {
     envio.value = null;
 }, { immediate: true });
 watch(() => props.avaliacoes, reiniciar); // depois do envio, vêm as notas que o SIGAA registrou
-
-// O InputNumber escreve aria-valuenow="null" no campo vazio (ARIA inválido); sem valor, o atributo sai.
-const vSemValorNulo = {
-    mounted: (el) => el.querySelector('input[aria-valuenow="null"]')?.removeAttribute('aria-valuenow'),
-    updated: (el) => el.querySelector('input[aria-valuenow="null"]')?.removeAttribute('aria-valuenow'),
-};
 
 const vazio = (v) => v === null || v === undefined;
 // Sem ajuste automático: 11 não vira 10. A nota fora da faixa fica marcada e trava o envio.
@@ -84,7 +80,7 @@ const enviar = () => {
     const matriculas = alteradas.value.map((a) => a.matricula);
     form.avaliacao_id = avaliacaoId.value;
     form.notas = alteradas.value.map((a) => ({ matricula: a.matricula, nota: rascunho[a.matricula] }));
-    form.post(`/turmas/${props.turmaId}/notas`, {
+    form.post(props.url ?? `/turmas/${props.turmaId}/notas`, {
         preserveScroll: true,
         onSuccess: () => {
             confirmar.value = false;
@@ -115,34 +111,34 @@ const vigente = (m) => {
 <template>
     <div class="space-y-4">
         <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-            <div class="grid gap-1">
+            <div v-if="!url" class="grid gap-1">
                 <label for="avaliacao" class="text-sm font-medium">Avaliação</label>
                 <Select input-id="avaliacao" :model-value="avaliacaoId" :options="opcoes" option-label="rotulo" option-value="id" class="w-72 max-w-full" @update:model-value="trocar" />
             </div>
-            <p class="text-sm texto-2 pb-2 max-w-prose">{{ avaliacao?.composicao }} · <span class="numero">{{ registradas }} de {{ linhas.length }}</span> com nota no SIGAA</p>
+            <p class="text-sm text-muted-foreground pb-2 max-w-prose">{{ avaliacao?.composicao }} · <span class="numero">{{ registradas }} de {{ linhas.length }}</span> com nota no SIGAA</p>
         </div>
 
         <!-- Informação estática: sem role="alert", para o leitor de tela não interromper a cada carregamento. -->
-        <p v-if="!podeLancar" class="aviso-info text-sm"><i class="pi pi-info-circle" aria-hidden="true" /> Só o {{ rotuloResponsavel.toLowerCase() }} e a {{ rotuloMediacao.toLowerCase() }} enviam notas ao SIGAA. Aqui você vê as notas que já estão registradas lá.</p>
-        <p v-else class="text-xs texto-3 max-w-prose">Digite as notas<template v-if="polo"> dos alunos do polo {{ polo }}</template> (Enter passa para o próximo aluno) e envie todas de uma vez ao SIGAA. A consolidação continua sendo feita pelo {{ rotuloResponsavel.toLowerCase() }}, no SIGAA.</p>
+        <p v-if="!podeLancar" class="aviso-info text-sm"><Icone nome="info-circle" /> Só o {{ rotuloResponsavel.toLowerCase() }} e a {{ rotuloMediacao.toLowerCase() }} enviam notas ao SIGAA. Aqui você vê as notas que já estão registradas lá.</p>
+        <p v-else class="text-xs text-muted-foreground max-w-prose">Digite as notas<template v-if="polo"> dos alunos do polo {{ polo }}</template> (Enter passa para o próximo aluno) e envie todas de uma vez ao SIGAA. A consolidação continua sendo feita pelo {{ rotuloResponsavel.toLowerCase() }}, no SIGAA.</p>
 
         <!-- Comprovante do envio: fica na tela até trocar de avaliação. -->
         <p v-if="envio" class="aviso-ok text-sm" role="status">
-            <i class="pi pi-check-circle" aria-hidden="true" />
+            <Icone nome="check-circle" />
             <span><b>{{ plural(envio.matriculas.length, 'nota registrada', 'notas registradas') }} no SIGAA</b> às <span class="numero">{{ hora(envio.quando) }}</span> · {{ avaliacao?.nome }}. As linhas estão marcadas abaixo.</span>
         </p>
 
         <div class="painel overflow-x-auto">
             <table class="w-full text-sm">
                 <caption class="sr-only">Notas de {{ avaliacao?.nome }}</caption>
-                <thead class="text-xs texto-3 text-left">
-                    <tr class="border-b border-[var(--ava-borda)]">
+                <thead class="text-xs text-muted-foreground text-left">
+                    <tr class="border-b border-border">
                         <th scope="col" class="py-2.5 px-4 font-medium">Aluno</th>
                         <th scope="col" class="py-2.5 px-4 font-medium w-48">Nota (0 a 10)</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(a, i) in linhas" :key="a.matricula" class="border-b border-[var(--ava-borda)] last:border-0" :class="{ 'bg-[var(--ava-marca-suave)]': alteradas.includes(a) }">
+                    <tr v-for="(a, i) in linhas" :key="a.matricula" class="border-b border-border last:border-0" :class="{ 'bg-accent': alteradas.includes(a) }">
                         <th scope="row" class="py-2.5 px-4 text-left font-medium">{{ a.nome }}</th>
                         <td class="py-2 px-4">
                             <InputNumber
@@ -150,20 +146,19 @@ const vigente = (m) => {
                                 v-model="rascunho[a.matricula]"
                                 :input-id="`nota-${i}`"
                                 :aria-label="`Nota de ${a.nome}`"
-                                :pt="{ pcInputText: { root: { 'aria-describedby': erroDe(a.matricula) ? `erro-nota-${i}` : registradaAgora(a.matricula) ? `ok-nota-${i}` : vigente(a.matricula) ? `vig-nota-${i}` : undefined } } }"
+                                :aria-describedby="erroDe(a.matricula) ? `erro-nota-${i}` : registradaAgora(a.matricula) ? `ok-nota-${i}` : vigente(a.matricula) ? `vig-nota-${i}` : undefined"
                                 :min-fraction-digits="1"
                                 :max-fraction-digits="1"
-                                locale="pt-BR"
+                               
                                 size="small"
                                 fluid
                                 :invalid="!!erroDe(a.matricula)"
-                                v-sem-valor-nulo
                                 @keydown.enter.prevent="proximo(i)"
                             />
                             <span v-else class="numero font-semibold">{{ nota(noSigaa(a.matricula)) }}</span>
-                            <span v-if="erroDe(a.matricula)" :id="`erro-nota-${i}`" class="mt-1 block text-xs text-[var(--ava-perigo)]">{{ erroDe(a.matricula) }}</span>
-                            <span v-else-if="registradaAgora(a.matricula)" :id="`ok-nota-${i}`" class="mt-1 block text-xs text-[var(--ava-sucesso)]"><i class="pi pi-check text-[0.7rem]" aria-hidden="true" /> registrada agora</span>
-                            <span v-else-if="vigente(a.matricula)" :id="`vig-nota-${i}`" class="mt-1 block text-xs texto-3">{{ vigente(a.matricula) }}</span>
+                            <span v-if="erroDe(a.matricula)" :id="`erro-nota-${i}`" class="mt-1 block text-xs text-destructive">{{ erroDe(a.matricula) }}</span>
+                            <span v-else-if="registradaAgora(a.matricula)" :id="`ok-nota-${i}`" class="mt-1 block text-xs text-success"><Icone nome="check" class="size-3" /> registrada agora</span>
+                            <span v-else-if="vigente(a.matricula)" :id="`vig-nota-${i}`" class="mt-1 block text-xs text-muted-foreground">{{ vigente(a.matricula) }}</span>
                         </td>
                     </tr>
                 </tbody>
@@ -171,9 +166,9 @@ const vigente = (m) => {
         </div>
 
         <!-- Barra de envio: aparece só quando há algo digitado. -->
-        <div v-if="podeLancar && alteradas.length" class="sticky bottom-20 lg:bottom-4 z-10 painel flex flex-wrap items-center gap-3 p-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]" role="region" aria-label="Notas por enviar">
+        <div v-if="podeLancar && alteradas.length" class="sticky bottom-20 md:bottom-4 z-10 painel flex flex-wrap items-center gap-3 p-3 shadow-lg" role="region" aria-label="Notas por enviar">
             <span class="flex-1 text-sm" aria-live="polite">
-                <template v-if="invalidas.length"><b class="numero text-[var(--ava-perigo)]">{{ plural(invalidas.length, 'nota fora de 0 a 10', 'notas fora de 0 a 10') }}</b>. Corrija antes de enviar.</template>
+                <template v-if="invalidas.length"><b class="numero text-destructive">{{ plural(invalidas.length, 'nota fora de 0 a 10', 'notas fora de 0 a 10') }}</b>. Corrija antes de enviar.</template>
                 <template v-else><b class="numero">{{ plural(alteradas.length, 'nota digitada', 'notas digitadas') }}</b>, ainda não enviadas ao SIGAA</template>
             </span>
             <Button label="Descartar" text severity="secondary" size="small" @click="reiniciar" />
@@ -181,25 +176,25 @@ const vigente = (m) => {
         </div>
 
         <!-- O foco abre em "Voltar": dois Enter seguidos não gravam no SIGAA. -->
-        <Dialog v-model:visible="confirmar" modal :header="`Enviar ao SIGAA · ${avaliacao?.nome}`" class="w-[min(28rem,calc(100vw-2rem))]">
-            <p class="text-sm texto-2 mb-3">Confira antes de enviar.</p>
+        <Dialog v-model:visible="confirmar" :header="`Enviar ao SIGAA · ${avaliacao?.nome}`" class="w-[min(28rem,calc(100vw-2rem))]">
+            <p class="text-sm text-muted-foreground mb-3">Confira antes de enviar.</p>
             <ul class="divisoria text-sm max-h-72 overflow-y-auto">
                 <li v-for="a in alteradas" :key="a.matricula" class="flex justify-between gap-3 py-2">
                     <span>{{ a.nome }}</span>
                     <span class="numero font-semibold whitespace-nowrap">
-                        <template v-if="noSigaa(a.matricula) !== null"><span class="texto-3 font-normal line-through">{{ nota(noSigaa(a.matricula)) }}</span> → </template>{{ nota(rascunho[a.matricula]) }}
+                        <template v-if="noSigaa(a.matricula) !== null"><span class="text-muted-foreground font-normal line-through">{{ nota(noSigaa(a.matricula)) }}</span> → </template>{{ nota(rascunho[a.matricula]) }}
                     </span>
                 </li>
             </ul>
-            <p v-if="semNotaDepois" class="text-xs texto-2 mt-3">{{ semNotaDepois === 1 ? '1 aluno continua' : `${semNotaDepois} alunos continuam` }} sem nota nesta avaliação.</p>
+            <p v-if="semNotaDepois" class="text-xs text-muted-foreground mt-3">{{ semNotaDepois === 1 ? '1 aluno continua' : `${semNotaDepois} alunos continuam` }} sem nota {{ url ? 'nesta atividade' : 'nesta avaliação' }}.</p>
             <div class="flex justify-end gap-2 mt-4">
                 <Button label="Voltar" text severity="secondary" autofocus @click="confirmar = false" />
                 <Button :label="`Confirmar e enviar ${plural(alteradas.length, 'nota', 'notas')}`" :loading="form.processing" @click="enviar" />
             </div>
         </Dialog>
 
-        <Dialog :visible="trocaPendente !== null" modal header="Trocar de avaliação?" class="w-[min(26rem,calc(100vw-2rem))]" @update:visible="(v) => !v && (trocaPendente = null)">
-            <p class="text-sm texto-2">{{ alteradas.length === 1 ? 'Há 1 nota digitada que ainda não foi enviada' : `Há ${alteradas.length} notas digitadas que ainda não foram enviadas` }} ao SIGAA. Se trocar de avaliação, elas serão descartadas.</p>
+        <Dialog :visible="trocaPendente !== null" header="Trocar de avaliação?" class="w-[min(26rem,calc(100vw-2rem))]" @update:visible="(v) => !v && (trocaPendente = null)">
+            <p class="text-sm text-muted-foreground">{{ alteradas.length === 1 ? 'Há 1 nota digitada que ainda não foi enviada' : `Há ${alteradas.length} notas digitadas que ainda não foram enviadas` }} ao SIGAA. Se trocar de avaliação, elas serão descartadas.</p>
             <div class="flex justify-end gap-2 mt-4">
                 <Button label="Continuar nesta avaliação" text severity="secondary" autofocus @click="trocaPendente = null" />
                 <Button label="Descartar e trocar" severity="secondary" outlined @click="confirmarTroca" />
@@ -216,12 +211,12 @@ const vigente = (m) => {
     align-items: baseline;
     max-width: 65ch;
     padding: 0.625rem 0.875rem;
-    border: 1px solid var(--ava-borda);
-    border-radius: 0.5rem;
-    background: var(--ava-suave);
-    color: var(--ava-texto-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    color: var(--muted-foreground);
 }
 .aviso-ok i {
-    color: var(--ava-sucesso);
+    color: var(--success);
 }
 </style>

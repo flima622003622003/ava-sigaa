@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,7 +22,14 @@ class EnvioUnico
             return $next($request);
         }
 
-        $chave = 'envio-unico:'.hash('sha256', $quem.'|'.$request->method().'|'.$request->path().'|'.json_encode($request->except('_token')));
+        // O arquivo entra pelo conteúdo: dois arquivos diferentes não são o mesmo envio.
+        $dados = $request->except('_token');
+        array_walk_recursive($dados, function (&$v) {
+            if ($v instanceof UploadedFile) {
+                $v = $v->isValid() ? $v->getClientOriginalName().hash_file('sha256', $v->getRealPath()) : uniqid();
+            }
+        });
+        $chave = 'envio-unico:'.hash('sha256', $quem.'|'.$request->method().'|'.$request->path().'|'.json_encode($dados));
         if (! Cache::add($chave, true, $segundos)) {
             return back()->with('sucesso', 'Esse envio já tinha sido recebido. Nada foi gravado de novo.');
         }

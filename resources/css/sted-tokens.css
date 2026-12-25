@@ -1,0 +1,160 @@
+/* Tokens do design system STED 0.1.0 (cópia de src/assets/tokens.css). Só mudam no repositório do DS; exceção: o bloco .dark (LOCAL). */
+/* Cores base (paleta). Use apenas para documentação; componentes usam os semânticos. */
+:root {
+  --sted-vinho:                     #822133;
+  --sted-vinho-tint:                #F3E8EA;
+  --sted-verde:                     #168821;
+  --sted-verde-tint:                #E4F0E5;
+  --sted-vermelho:                  #C62828;
+  --sted-azul:                      #155BCB;
+  --sted-amarelo:                   #FFCD07;
+  --sted-dourado:                   #B38C00;
+  --sted-branco:                    #FFFFFF;
+  --sted-preto:                     #000000;
+  --sted-cinza-50:                  #F6F6F6;
+  --sted-cinza-quente-50:           #F6F6F2;
+  --sted-cinza-100:                 #E7E6E6;
+  --sted-cinza-300:                 #ADADAD;
+  --sted-cinza-400:                 #8D9297;
+  --sted-cinza-600:                 #5D5D52;
+  --sted-cinza-700:                 #555555;
+  --sted-cinza-900:                 #2E2E2A;
+}
+
+/* Tokens semânticos (convenção shadcn + extensões STED) */
+:root {
+  --radius: 0.625rem;
+  --background:                     #FFFFFF;
+  --foreground:                     #2E2E2A;
+  --card:                           #FFFFFF;
+  --card-foreground:                #2E2E2A;
+  --popover:                        #FFFFFF;
+  --popover-foreground:             #2E2E2A;
+  --primary:                        #822133;
+  --primary-foreground:             #FFFFFF;
+  --secondary:                      #F6F6F2;
+  --secondary-foreground:           #2E2E2A;
+  --muted:                          #F6F6F6;
+  --muted-foreground:               #555555;
+  --accent:                         #F3E8EA;
+  --accent-foreground:              #822133;
+  --destructive:                    #C62828;
+  --destructive-foreground:         #FFFFFF;
+  --success:                        #168821;
+  --success-foreground:             #FFFFFF;
+  --warning:                        #FFCD07;
+  --warning-foreground:             #000000;
+  --warning-strong:                 #B38C00;
+  --info:                           #155BCB;
+  --info-foreground:                #FFFFFF;
+  --border:                         #ADADAD;
+  --input:                          #8D9297;
+  --ring:                           #822133;
+  --chart-1:                        #B03A52;
+  --chart-2:                        #257DE0;
+  --chart-3:                        #F47230;
+  --chart-4:                        #00B894;
+  --chart-5:                        #6A4CE2;
+  --sidebar:                        #FFFFFF;
+  --sidebar-foreground:             #2E2E2A;
+  --sidebar-primary:                #822133;
+  --sidebar-primary-foreground:     #FFFFFF;
+  --sidebar-accent:                 #F3E8EA;
+  --sidebar-accent-foreground:      #822133;
+  --sidebar-border:                 #ADADAD;
+  --sidebar-ring:                   #822133;
+}
+
+/* LOCAL: o DS 0.1.0 ainda não define o tema escuro (previsto para a v0.2). O AVA já o oferece como recurso de
+   acessibilidade; por isso, os mesmos tokens têm aqui valores provisórios, conferidos em AA. Trocar pelos do DS quando saírem. */
+.dark {
+  --background:                     #1B1A19;
+  --foreground:                     #F2F1EE;
+  --card:                           #242322;
+  --card-foreground:                #F2F1EE;
+  --popover:                        #242322;
+  --popover-foreground:             #F2F1EE;
+  --primary:                        #E3A3AF;
+  --primary-foreground:             #2C0B11;
+  --secondary:                      #33312F;
+  --secondary-foreground:           #F2F1EE;
+  --muted:                          #33312F;
+  --muted-foreground:               #C2BFBA;
+  --accent:                         #46262D;
+  --accent-foreground:              #F3CBD2;
+  --destructive:                    #F08A8A;
+  --destructive-foreground:         #2B0808;
+  --success:                        #6CC97A;
+  --success-foreground:             #08210C;
+  --warning:                        #FFCD07;
+  --warning-foreground:             #000000;
+  --warning-strong:                 #E0B93A;
+  --info:                           #93B9F5;
+  --info-foreground:                #0A1C38;
+  --border:                         #4C4945;
+  --input:                          #918D87;
+  --ring:                           #E3A3AF;
+  --chart-1:                        #D9748A;
+  --chart-2:                        #6BA8EC;
+  --chart-3:                        #F58B53;
+  --chart-4:                        #2BC9A5;
+  --chart-5:                        #A08BF0;
+  --sidebar:                        #242322;
+  --sidebar-foreground:             #F2F1EE;
+  --sidebar-primary:                #E3A3AF;
+  --sidebar-primary-foreground:     #2C0B11;
+  --sidebar-accent:                 #46262D;
+  --sidebar-accent-foreground:      #F3CBD2;
+  --sidebar-border:                 #4C4945;
+  --sidebar-ring:                   #E3A3AF;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: Rawline, Raleway, system-ui, sans-serif;
+
+  --color-background:                     var(--background);
+  --color-foreground:                     var(--foreground);
+  --color-card:                           var(--card);
+  --color-card-foreground:                var(--card-foreground);
+  --color-popover:                        var(--popover);
+  --color-popover-foreground:             var(--popover-foreground);
+  --color-primary:                        var(--primary);
+  --color-primary-foreground:             var(--primary-foreground);
+  --color-secondary:                      var(--secondary);
+  --color-secondary-foreground:           var(--secondary-foreground);
+  --color-muted:                          var(--muted);
+  --color-muted-foreground:               var(--muted-foreground);
+  --color-accent:                         var(--accent);
+  --color-accent-foreground:              var(--accent-foreground);
+  --color-destructive:                    var(--destructive);
+  --color-destructive-foreground:         var(--destructive-foreground);
+  --color-success:                        var(--success);
+  --color-success-foreground:             var(--success-foreground);
+  --color-warning:                        var(--warning);
+  --color-warning-foreground:             var(--warning-foreground);
+  --color-warning-strong:                 var(--warning-strong);
+  --color-info:                           var(--info);
+  --color-info-foreground:                var(--info-foreground);
+  --color-border:                         var(--border);
+  --color-input:                          var(--input);
+  --color-ring:                           var(--ring);
+  --color-chart-1:                        var(--chart-1);
+  --color-chart-2:                        var(--chart-2);
+  --color-chart-3:                        var(--chart-3);
+  --color-chart-4:                        var(--chart-4);
+  --color-chart-5:                        var(--chart-5);
+  --color-sidebar:                        var(--sidebar);
+  --color-sidebar-foreground:             var(--sidebar-foreground);
+  --color-sidebar-primary:                var(--sidebar-primary);
+  --color-sidebar-primary-foreground:     var(--sidebar-primary-foreground);
+  --color-sidebar-accent:                 var(--sidebar-accent);
+  --color-sidebar-accent-foreground:      var(--sidebar-accent-foreground);
+  --color-sidebar-border:                 var(--sidebar-border);
+  --color-sidebar-ring:                   var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}

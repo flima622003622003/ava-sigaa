@@ -112,6 +112,36 @@ final class DestaqueSigaaGateway implements SigaaGateway
         $this->sigaa->lancarNota(Destaque::limpar($turmaId), Destaque::limpar($avaliacaoId), Destaque::limpar($matricula), Destaque::limpar($nota), Destaque::limpar($comentario), Destaque::limpar($docente));
     }
 
+    public function questoes(string $turmaId, string $atividadeId): array
+    {
+        return $this->sigaa->questoes(Destaque::limpar($turmaId), Destaque::limpar($atividadeId));
+    }
+
+    public function arquivoDoMaterial(string $turmaId, string $topicoId, string $itemId): ?array
+    {
+        return $this->sigaa->arquivoDoMaterial(Destaque::limpar($turmaId), Destaque::limpar($topicoId), Destaque::limpar($itemId));
+    }
+
+    public function arquivoDaEntrega(string $turmaId, string $atividadeId, string $matricula): ?array
+    {
+        return $this->sigaa->arquivoDaEntrega(Destaque::limpar($turmaId), Destaque::limpar($atividadeId), Destaque::limpar($matricula));
+    }
+
+    public function entregarTarefa(string $turmaId, string $atividadeId, string $matricula, ?string $texto, ?array $arquivo): void
+    {
+        $this->sigaa->entregarTarefa(Destaque::limpar($turmaId), Destaque::limpar($atividadeId), Destaque::limpar($matricula), Destaque::limpar($texto), $arquivo);
+    }
+
+    public function responderQuestionario(string $turmaId, string $atividadeId, string $matricula, array $respostas): void
+    {
+        $this->sigaa->responderQuestionario(Destaque::limpar($turmaId), Destaque::limpar($atividadeId), Destaque::limpar($matricula), Destaque::limpar($respostas));
+    }
+
+    public function lancarNotaDaAtividade(string $turmaId, string $atividadeId, string $matricula, float $nota, array $autor): void
+    {
+        $this->sigaa->lancarNotaDaAtividade(Destaque::limpar($turmaId), Destaque::limpar($atividadeId), Destaque::limpar($matricula), $nota, Destaque::limpar($autor));
+    }
+
     public function registrarFrequenciaPercentual(string $turmaId, array $percentuais, array $registradoPor): void
     {
         $this->sigaa->registrarFrequenciaPercentual(Destaque::limpar($turmaId), Destaque::limpar($percentuais), Destaque::limpar($registradoPor));

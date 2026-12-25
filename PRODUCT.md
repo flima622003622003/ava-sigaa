@@ -31,14 +31,14 @@ Sucesso significa:
 
 O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 - Turma, alunos, aulas, materiais, atividades e notas são cadastrados no SIGAA. O professor monta a disciplina na Turma Virtual.
-- O AVA lê esses dados e grava no SIGAA só o que o usuário faz nele: resposta no fórum, lançamento de nota e registro de presença.
+- O AVA lê esses dados e grava no SIGAA só o que o usuário faz nele: resposta no fórum, nota de avaliação e de atividade (fórum e tarefa), presença e % de frequência da EaD. O aluno faz tudo no AVA (material, fórum, tarefa e questionário) e nunca precisa abrir o SIGAA. A nota do questionário é calculada pelo SIGAA e o AVA só mostra.
 - O mesmo frontend atende presencial e EaD. O que muda é configurado por curso no painel: tipo de oferta, nomes dos papéis, polos e critérios de acompanhamento.
 - **Elimina as integrações que o Moodle exige hoje:** o envio de notas do Moodle para o SIGAA e a importação de turmas, grupos e alunos do SIGAA para o Moodle. Turmas, grupos (polos) e alunos já são montados no SIGAA, e o AVA lê direto de lá. A nota digitada no AVA é só uma entrada gravada direto no SIGAA. Depois, o professor consolida as notas no próprio SIGAA.
 
 ## Operating Context
 
 - **Login:** institucional pelo LDAP, com o mesmo usuário e senha do SIGAA. Ainda não está ligado; hoje há perfis de demonstração.
-- **Acesso a dados:** um único gateway (`SigaaGateway`). Hoje o driver é mock, porque a API ou as views do SIGAA dependem da TI (ver `../email_TI_integracao_SIGAA_V3.md`).
+- **Acesso a dados:** um único gateway (`SigaaGateway`). Hoje o driver é mock, porque a API ou as views do SIGAA dependem da TI (ver `../email_TI_integracao_SIGAA_V7.md`).
 - **Papéis por função:**
   - professor e mediação vêm do SIGAA;
   - coordenações, pedagogia, supervisão, secretaria, intérprete e monitoria são vinculados no painel do AVA, uma exceção aceita pela STED.
@@ -52,7 +52,7 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 
 ## Capabilities and Constraints
 
-- **Stack:** Laravel 13 (PHP 8.4), Inertia, Vue 3, PrimeVue 4 (licença MIT; a 5 virou comercial e não deve ser usada), Tailwind 4, Vite.
+- **Stack:** Laravel 13 (PHP 8.4), Inertia, Vue 3, design system STED 0.1.0 (shadcn-vue, Reka UI, ícones Lucide, fonte Rawline), Tailwind 4, Vite.
 - **Banco próprio do AVA:** guarda só a configuração e o que o SIGAA não tem:
   - configuração por curso;
   - links de apoio;
@@ -79,16 +79,16 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 ## Brand Commitments
 
 - Nome do produto: **Ambiente Virtual da UFMA** (AVA UFMA). Só muda por decisão da STED.
-- Marca: assinatura **UFMA/STED** (Superintendência de Tecnologias na Educação), a mesma do painel Tutoria UAB, com versões clara e escura em `public/img/marca-sted*.png`.
-- Cor institucional: o vermelho da UFMA.
+- Marca: assinatura **UFMA/STED** (Superintendência de Tecnologias na Educação), a mesma do painel Tutoria UAB, com versões clara e escura em `public/brand` e `public/img`.
+- Cor institucional: o vinho da STED (`primary` do design system STED).
 - Idioma: português do Brasil, com os termos da UFMA e do Decreto (discente, professor regente, mediador pedagógico, polo, Turma Virtual).
 
 ## Evidence on Hand
 
 - Instrumento de avaliação do INEP e a transcrição da orientação da coordenação (mirar o conceito 5): `../indicadores/`.
-- Proposta de UX/UI V3: `../proposta_ux_ui_AVA_SIGAA_V3.html`.
+- Proposta de UX/UI V4: `../proposta_ux_ui_AVA_SIGAA_V4.html`.
 - Análise dos papéis e das disciplinas nos Moodles da UAB e do presencial: `../analise_papeis_moodle_V2.md`.
-- E-mail à TI sobre a integração: `../email_TI_integracao_SIGAA_V3.md`.
+- E-mail à TI sobre a integração: `../email_TI_integracao_SIGAA_V7.md`.
 - Todos os dados das telas são fictícios. Não há usuários reais, depoimentos, métricas de uso nem resultados de avaliação reais, e nada disso pode ser inventado.
 
 ## Product Principles

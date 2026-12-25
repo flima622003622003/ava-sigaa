@@ -12,8 +12,15 @@ use Illuminate\Support\Carbon;
  */
 class Pendencias
 {
-    /** Atividades que recebem correção (o fórum conta pela participação). */
-    private const CORRIGE = ['tarefa', 'questionario'];
+    /**
+     * O que espera nota de uma pessoa: tarefa, fórum que vale nota (depois do prazo, quando a conversa termina) e
+     * questionário que o SIGAA não conseguiu corrigir sozinho (questão discursiva).
+     */
+    private static function recebeCorrecao(array $a): bool
+    {
+        return in_array($a['tipo'], ['tarefa', 'questionario'], true)
+            || ($a['tipo'] === 'forum' && $a['avaliacao'] && Carbon::parse($a['prazo'])->isPast());
+    }
 
     private array $memo = [];
 
@@ -33,7 +40,7 @@ class Pendencias
             $nomes = collect($this->sigaa->participantes($t['id']))->keyBy('matricula');
 
             return collect($this->sigaa->atividades($t['id']))
-                ->whereIn('tipo', self::CORRIGE)
+                ->filter(fn ($a) => self::recebeCorrecao($a))
                 ->map(function ($a) use ($t, $visiveis, $nomes) {
                     $alunos = collect($this->conclusao->enviosDe($t['id'], $a['id']))
                         ->filter(fn ($e, $m) => $e['nota'] === null && ($visiveis === null || in_array((string) $m, $visiveis, true)))

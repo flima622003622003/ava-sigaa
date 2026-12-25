@@ -1,9 +1,9 @@
 <script setup>
 import { computed, useAttrs } from 'vue';
 import { router } from '@inertiajs/vue3';
-import Button from 'primevue/button';
+import Button from '@/Components/ds/Button.vue';
 
-// Link com aparência de botão PrimeVue em um único elemento <a>.
+// Link com aparência de botão em um único elemento <a>.
 // Evita <a><button> aninhados, que o leitor de tela anuncia duas vezes e o Tab visita duas vezes.
 defineOptions({ inheritAttrs: false });
 

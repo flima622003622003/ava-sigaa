@@ -1,6 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import Tag from 'primevue/tag';
+import Tag from '@/Components/ds/Tag.vue';
 import { dataExtenso, diaMes, diaSemana, hora, modalidadeRotulo, modalidadeSeveridade, situacaoTag } from '@/formato';
 
 defineProps({
@@ -10,7 +10,7 @@ defineProps({
 </script>
 
 <template>
-    <Link :href="`/disciplinas/${atividade.turma_id}/aulas/${atividade.topico_id}`" class="prazo">
+    <Link :href="`/disciplinas/${atividade.turma_id}/aulas/${atividade.topico_id}?atividade=${atividade.id}`" class="prazo">
         <span class="data" :class="{ atrasada: atividade.situacao === 'atrasada' }" aria-hidden="true">
             <small>{{ diaSemana(atividade.prazo) }}</small>
             <b class="numero">{{ diaMes(atividade.prazo) }}</b>
@@ -19,7 +19,7 @@ defineProps({
             <span class="flex items-center gap-2 font-semibold">
                 <span class="truncate">{{ atividade.titulo }}</span>
             </span>
-            <span class="block text-xs texto-3 truncate">
+            <span class="block text-xs text-muted-foreground truncate">
                 <!-- A caixa de data é só visual; quem usa leitor de tela ouve a data completa aqui. -->
                 <span class="sr-only">{{ dataExtenso(atividade.prazo) }}, </span>
                 <template v-if="mostrarTurma">{{ atividade.turma?.codigo }} · </template>
@@ -31,7 +31,7 @@ defineProps({
         </span>
         <span class="flex flex-wrap justify-end gap-1.5 shrink-0 ml-auto">
             <span class="hidden sm:inline"><Tag :value="modalidadeRotulo[atividade.modalidade]" :severity="modalidadeSeveridade[atividade.modalidade]" /></span>
-            <Tag v-if="atividade.bloqueio" value="Bloqueada" severity="secondary" icon="pi pi-lock" />
+            <Tag v-if="atividade.bloqueio" value="Bloqueada" severity="secondary" icon="lock" />
             <Tag v-else :value="situacaoTag[atividade.situacao].rotulo" :severity="situacaoTag[atividade.situacao].severidade" />
         </span>
     </Link>
@@ -46,10 +46,9 @@ defineProps({
     padding: 0.7rem 0.25rem;
     color: inherit;
     text-decoration: none;
-    border-radius: 0.5rem;
 }
 .prazo:hover {
-    background: var(--ava-suave);
+    background: var(--muted);
 }
 .data {
     display: grid;
@@ -57,24 +56,24 @@ defineProps({
     flex: none;
     text-align: center;
     line-height: 1.1;
-    border: 1px solid var(--ava-borda);
-    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     padding: 0.25rem 0;
 }
 .data small {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
-    color: var(--ava-texto-3);
+    color: var(--muted-foreground);
 }
 .data b {
     font-size: 1rem;
 }
 .data .mes {
-    font-size: 0.7rem;
-    color: var(--ava-texto-3);
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
 }
 .data.atrasada {
-    border-color: var(--p-red-400);
-    color: var(--ava-perigo);
+    border-color: var(--destructive);
+    color: var(--destructive);
 }
 </style>

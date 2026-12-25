@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue';
+import Icone from '@/Components/ds/Icone.vue';
 import { router, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Dialog from 'primevue/dialog';
-import InputNumber from 'primevue/inputnumber';
-import Message from 'primevue/message';
-import RadioButton from 'primevue/radiobutton';
-import Select from 'primevue/select';
+import Button from '@/Components/ds/Button.vue';
+import Dialog from '@/Components/ds/Dialog.vue';
+import InputNumber from '@/Components/ds/InputNumber.vue';
+import Message from '@/Components/ds/Message.vue';
+import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
+import Select from '@/Components/ds/Select.vue';
 
 // Liberação por regra: o SIGAA só tem data de liberação no questionário; "concluir a anterior" e
 // "nota mínima" ficam no AVA. O AVA esconde o conteúdo e o botão; no SIGAA a atividade continua acessível.
@@ -46,7 +47,7 @@ const remover = (r) => router.delete(`/turmas/${props.turmaId}/restricoes/${r.id
 
 <template>
     <div class="space-y-4">
-        <p class="text-sm texto-2 max-w-prose">
+        <p class="text-sm text-muted-foreground max-w-prose">
             Defina quando uma unidade ou atividade aparece para o aluno: depois de concluir outra atividade, ou com nota mínima numa avaliação.
             O AVA esconde o conteúdo e o botão de entrega até a condição ser cumprida. Na Turma Virtual do SIGAA a atividade continua acessível.
         </p>
@@ -54,38 +55,40 @@ const remover = (r) => router.delete(`/turmas/${props.turmaId}/restricoes/${r.id
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-semibold">{{ t.titulo }}</h3>
                 <div class="flex items-center gap-2">
-                    <span v-if="regra('topico', t.id)" class="etiqueta-modalidade"><i class="pi pi-lock text-[0.7rem] mr-1" aria-hidden="true" />{{ regra('topico', t.id).texto }}</span>
+                    <span v-if="regra('topico', t.id)" class="etiqueta-modalidade"><Icone nome="lock" class="size-3 mr-1" />{{ regra('topico', t.id).texto }}</span>
                     <template v-if="podeEditar">
                         <Button :label="regra('topico', t.id) ? 'Alterar' : 'Definir regra'" size="small" text :aria-label="`${regra('topico', t.id) ? 'Alterar' : 'Definir'} regra da unidade ${t.titulo}`" @click="abrir('topico', t)" />
-                        <Button v-if="regra('topico', t.id)" icon="pi pi-times" size="small" text severity="secondary" :aria-label="`Remover regra da unidade ${t.titulo}`" @click="remover(regra('topico', t.id))" />
+                        <Button v-if="regra('topico', t.id)" icon="times" size="small" text severity="secondary" :aria-label="`Remover regra da unidade ${t.titulo}`" @click="remover(regra('topico', t.id))" />
                     </template>
                 </div>
             </div>
             <ul v-if="t.atividades.length" class="divisoria">
                 <li v-for="a in t.atividades" :key="a.id" class="flex flex-wrap items-center gap-2 py-2.5 text-sm">
                     <span class="flex-1 min-w-[12rem]">{{ a.titulo }}</span>
-                    <span v-if="regra('atividade', a.id)" class="etiqueta-modalidade"><i class="pi pi-lock text-[0.7rem] mr-1" aria-hidden="true" />{{ regra('atividade', a.id).texto }}</span>
-                    <span v-else class="text-xs texto-3">sempre liberada</span>
+                    <span v-if="regra('atividade', a.id)" class="etiqueta-modalidade"><Icone nome="lock" class="size-3 mr-1" />{{ regra('atividade', a.id).texto }}</span>
+                    <span v-else class="text-xs text-muted-foreground">sempre liberada</span>
                     <template v-if="podeEditar">
                         <Button :label="regra('atividade', a.id) ? 'Alterar' : 'Definir regra'" size="small" text :aria-label="`${regra('atividade', a.id) ? 'Alterar' : 'Definir'} regra de ${a.titulo}`" @click="abrir('atividade', a)" />
-                        <Button v-if="regra('atividade', a.id)" icon="pi pi-times" size="small" text severity="secondary" :aria-label="`Remover regra de ${a.titulo}`" @click="remover(regra('atividade', a.id))" />
+                        <Button v-if="regra('atividade', a.id)" icon="times" size="small" text severity="secondary" :aria-label="`Remover regra de ${a.titulo}`" @click="remover(regra('atividade', a.id))" />
                     </template>
                 </li>
             </ul>
         </section>
-        <p v-if="!podeEditar" class="text-xs texto-3">Só o professor define as regras de liberação.</p>
+        <p v-if="!podeEditar" class="text-xs text-muted-foreground">Só o professor define as regras de liberação.</p>
 
-        <Dialog v-model:visible="dialogo" modal :header="`Liberar: ${alvo?.titulo ?? ''}`" class="w-[min(30rem,calc(100vw-2rem))]">
+        <Dialog v-model:visible="dialogo" :header="`Liberar: ${alvo?.titulo ?? ''}`" class="w-[min(30rem,calc(100vw-2rem))]">
             <form class="space-y-4" @submit.prevent="salvar">
                 <fieldset class="space-y-2">
                     <legend class="font-medium mb-1">Aparece para o aluno depois de</legend>
-                    <label class="flex items-center gap-2"><RadioButton v-model="form.condicao" value="concluir" name="condicao" /> Concluir outra atividade</label>
-                    <label class="flex items-center gap-2"><RadioButton v-model="form.condicao" value="nota" name="condicao" /> Tirar nota mínima numa avaliação</label>
+                    <RadioGroup v-model="form.condicao" name="condicao" aria-label="Aparece para o aluno depois de">
+                        <div class="flex items-center gap-2"><RadioGroupItem id="cond-concluir" value="concluir" /><label for="cond-concluir">Concluir outra atividade</label></div>
+                        <div class="flex items-center gap-2"><RadioGroupItem id="cond-nota" value="nota" /><label for="cond-nota">Tirar nota mínima numa avaliação</label></div>
+                    </RadioGroup>
                 </fieldset>
                 <div v-if="form.condicao === 'concluir'" class="space-y-1">
                     <label for="ref-atividade" class="font-medium">Atividade a concluir</label>
                     <Select input-id="ref-atividade" v-model="form.ref_id" :options="opcoesAtividade" option-label="rotulo" option-value="valor" placeholder="Escolha a atividade" fluid :invalid="!!form.errors.ref_id" />
-                    <p class="text-xs texto-3">Concluir = entrega registrada no SIGAA, ou presença na aula on-line ou no encontro.</p>
+                    <p class="text-xs text-muted-foreground">Concluir = entrega registrada no SIGAA, ou presença na aula on-line ou no encontro.</p>
                 </div>
                 <div v-else class="grid gap-3 sm:grid-cols-[1fr_8rem]">
                     <div class="space-y-1">
@@ -94,7 +97,7 @@ const remover = (r) => router.delete(`/turmas/${props.turmaId}/restricoes/${r.id
                     </div>
                     <div class="space-y-1">
                         <label for="nota-minima" class="font-medium">Nota mínima</label>
-                        <InputNumber input-id="nota-minima" v-model="form.nota_minima" :min="0" :max="10" :min-fraction-digits="1" :max-fraction-digits="1" locale="pt-BR" fluid :invalid="!!form.errors.nota_minima" />
+                        <InputNumber input-id="nota-minima" v-model="form.nota_minima" :min="0" :max="10" :min-fraction-digits="1" :max-fraction-digits="1" fluid :invalid="!!form.errors.nota_minima" />
                     </div>
                 </div>
                 <Message v-if="form.errors.ref_id || form.errors.nota_minima" severity="error" size="small" variant="simple">{{ form.errors.ref_id ?? form.errors.nota_minima }}</Message>

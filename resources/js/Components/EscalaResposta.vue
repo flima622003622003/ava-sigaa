@@ -52,32 +52,32 @@ const opcoes = computed(() => [...opcoesEscala(props.escala), { valor: 0, rotulo
     justify-content: center;
     min-height: 2.75rem;
     padding: 0.4rem 0.6rem;
-    border: 1px solid var(--ava-borda);
-    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     font-size: 0.78rem;
     line-height: 1.2;
     text-align: center;
-    color: var(--ava-texto-2);
+    color: var(--muted-foreground);
 }
 .escala.dez span {
     font-variant-numeric: tabular-nums;
     font-size: 0.85rem;
 }
 .escala label:hover span {
-    background: var(--ava-suave);
+    background: var(--muted);
 }
 .escala .na span {
     border-style: dashed;
-    color: var(--ava-texto-3);
+    color: var(--muted-foreground);
 }
 .escala input:checked + span {
-    background: var(--ava-marca-suave);
-    border-color: var(--ava-marca);
-    color: var(--ava-marca-texto);
+    background: var(--accent);
+    border-color: var(--primary);
+    color: var(--accent-foreground);
     font-weight: 600;
 }
 .escala input:focus-visible + span {
-    outline: 2px solid var(--ava-marca);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
 </style>

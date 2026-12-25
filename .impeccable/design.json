@@ -1,44 +1,134 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-20T21:30:00Z",
+  "generatedAt": "2026-12-25T21:00:00Z",
   "title": "Design System: Ambiente Virtual da UFMA",
   "extensions": {
     "colorMeta": {
-      "vermelho-ufma": { "role": "primary", "displayName": "Vermelho UFMA", "canonical": "#c8161d", "tonalRamp": ["#3f0709", "#74161a", "#8b1419", "#a81219", "#c8161d", "#e5424a", "#f8a5a7", "#fef2f2"] },
-      "vermelho-ufma-hover": { "role": "primary", "displayName": "Vermelho UFMA Hover", "canonical": "#a81219" },
-      "vermelho-ufma-ativo": { "role": "primary", "displayName": "Vermelho UFMA Ativo", "canonical": "#8b1419" },
-      "vermelho-ufma-suave": { "role": "primary", "displayName": "Vermelho UFMA Suave", "canonical": "#fef2f2" },
-      "vermelho-ufma-texto": { "role": "primary", "displayName": "Vermelho UFMA Texto", "canonical": "#a81219" },
-      "vermelho-ufma-noturno": { "role": "primary", "displayName": "Vermelho UFMA Noturno (tema escuro)", "canonical": "#f17074" },
-      "papel-de-oficio": { "role": "neutral", "displayName": "Papel de Ofício", "canonical": "#f8fafc", "tonalRamp": ["#020617", "#0f172a", "#334155", "#475569", "#64748b", "#cbd5e1", "#e2e8f0", "#f8fafc"] },
-      "painel": { "role": "neutral", "displayName": "Painel", "canonical": "#ffffff" },
-      "borda-ardosia": { "role": "neutral", "displayName": "Borda Ardósia", "canonical": "#e2e8f0" },
-      "realce-ardosia": { "role": "neutral", "displayName": "Realce Ardósia", "canonical": "#f1f5f9" },
-      "tinta": { "role": "neutral", "displayName": "Tinta", "canonical": "#0f172a" },
-      "tinta-secundaria": { "role": "neutral", "displayName": "Tinta Secundária", "canonical": "#475569" },
-      "tinta-terciaria": { "role": "neutral", "displayName": "Tinta Terciária", "canonical": "#64748b" },
-      "noite-fundo": { "role": "neutral", "displayName": "Noite Fundo", "canonical": "#09090b", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#e4e4e7"] },
-      "noite-painel": { "role": "neutral", "displayName": "Noite Painel", "canonical": "#18181b" },
-      "noite-borda": { "role": "neutral", "displayName": "Noite Borda", "canonical": "#3f3f46" }
+      "vinho-sted": {
+        "role": "primary",
+        "displayName": "Vinho STED",
+        "canonical": "#822133"
+      },
+      "vinho-suave": {
+        "role": "primary",
+        "displayName": "Vinho Suave",
+        "canonical": "#f3e8ea"
+      },
+      "fundo": {
+        "role": "neutral",
+        "displayName": "Fundo",
+        "canonical": "#ffffff"
+      },
+      "painel": {
+        "role": "neutral",
+        "displayName": "Painel",
+        "canonical": "#ffffff"
+      },
+      "borda": {
+        "role": "neutral",
+        "displayName": "Borda",
+        "canonical": "#adadad"
+      },
+      "borda-campo": {
+        "role": "neutral",
+        "displayName": "Borda de campo",
+        "canonical": "#8d9297"
+      },
+      "realce": {
+        "role": "neutral",
+        "displayName": "Realce",
+        "canonical": "#f6f6f6"
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#2e2e2a"
+      },
+      "tinta-secundaria": {
+        "role": "neutral",
+        "displayName": "Tinta Secundária",
+        "canonical": "#555555"
+      },
+      "sucesso": {
+        "role": "semantic",
+        "displayName": "Sucesso",
+        "canonical": "#168821"
+      },
+      "aviso": {
+        "role": "semantic",
+        "displayName": "Aviso",
+        "canonical": "#ffcd07"
+      },
+      "aviso-forte": {
+        "role": "semantic",
+        "displayName": "Aviso forte (ícones e barras)",
+        "canonical": "#b38c00"
+      },
+      "perigo": {
+        "role": "semantic",
+        "displayName": "Perigo",
+        "canonical": "#c62828"
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Informação",
+        "canonical": "#155bcb"
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Título da página (disciplina, saudação, área do painel)." },
-      "numero": { "displayName": "Número", "purpose": "Indicadores de resumo, sempre tabulares." },
-      "title": { "displayName": "Title", "purpose": "Título de painel e de seção." },
-      "body": { "displayName": "Body", "purpose": "Texto corrido, listas e tabelas (14px)." },
-      "label": { "displayName": "Label", "purpose": "Metadados, ajudas, legendas, cabeçalhos de tabela e etiquetas." },
-      "rotulo-secao": { "displayName": "Rótulo de Seção", "purpose": "Separadores do menu lateral, em caixa alta." }
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título da página (disciplina, saudação, área do painel)."
+      },
+      "numero": {
+        "displayName": "Número",
+        "purpose": "Indicadores de resumo, sempre tabulares."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título de painel e de seção."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido, listas e tabelas (14px)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadados, ajudas, legendas, cabeçalhos de tabela e etiquetas."
+      }
     },
     "shadows": [
-      { "name": "popover", "value": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)", "purpose": "Menus suspensos, tooltips e listas de seleção (PrimeVue Aura)." },
-      { "name": "modal", "value": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)", "purpose": "Diálogos e gaveta do celular. Painéis em repouso nunca têm sombra." }
+      {
+        "name": "popover",
+        "value": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)",
+        "purpose": "Menus suspensos, tooltips e listas de seleção."
+      },
+      {
+        "name": "modal",
+        "value": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+        "purpose": "Diálogos e gaveta do celular. Painéis em repouso nunca têm sombra."
+      }
     ],
     "motion": [
-      { "name": "transicao-padrao", "value": "0.2s", "purpose": "Duração das transições de estado do PrimeVue (hover, foco, abertura). Desligada com prefers-reduced-motion." }
+      {
+        "name": "transicao-padrao",
+        "value": "0.2s",
+        "purpose": "Duração das transições de estado (hover, foco, abertura). Desligada com prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "lg", "value": "1024px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
     ]
   },
   "components": [
@@ -48,7 +138,7 @@
       "refersTo": "button-primary",
       "description": "Ação principal da área; um por área.",
       "html": "<button class=\"ds-btn-primary\">Lançar no SIGAA</button>",
-      "css": ".ds-btn-primary { background: #c8161d; color: #fff; border: 1px solid #c8161d; border-radius: 6px; padding: 8px 12px; font: 600 14px/1.25 Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background .2s, border-color .2s; } .ds-btn-primary:hover { background: #a81219; border-color: #a81219; } .ds-btn-primary:active { background: #8b1419; } .ds-btn-primary:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { background: #822133; color: #fff; border: 1px solid #822133; border-radius: 8px; padding: 8px 12px; font: 600 14px/1.25 Rawline, ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background .2s, border-color .2s; } .ds-btn-primary:hover { background: #6f1c2c; border-color: #6f1c2c; } .ds-btn-primary:active { background: #6f1c2c; } .ds-btn-primary:focus-visible { outline: 2px solid #822133; outline-offset: 2px; }"
     },
     {
       "name": "Botão contornado",
@@ -56,7 +146,7 @@
       "refersTo": "button-outlined",
       "description": "Ação secundária que ainda pede atenção.",
       "html": "<button class=\"ds-btn-outlined\">Corrigir presença</button>",
-      "css": ".ds-btn-outlined { background: #fff; color: #c8161d; border: 1px solid #c8161d; border-radius: 6px; padding: 8px 12px; font: 600 14px/1.25 Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background .2s; } .ds-btn-outlined:hover { background: #fef2f2; } .ds-btn-outlined:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; }"
+      "css": ".ds-btn-outlined { background: #fff; color: #2e2e2a; border: 1px solid #adadad; border-radius: 8px; padding: 8px 12px; font: 600 14px/1.25 Rawline, ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background .2s; } .ds-btn-outlined:hover { background: #f3e8ea; } .ds-btn-outlined:focus-visible { outline: 2px solid #822133; outline-offset: 2px; }"
     },
     {
       "name": "Botão secundário",
@@ -64,7 +154,7 @@
       "refersTo": "button-secondary",
       "description": "Navegação e utilitários, como abrir o SIGAA ou imprimir.",
       "html": "<button class=\"ds-btn-secondary\">Imprimir ou salvar PDF</button>",
-      "css": ".ds-btn-secondary { background: #fff; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font: 600 14px/1.25 Inter, ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background .2s; } .ds-btn-secondary:hover { background: #f1f5f9; } .ds-btn-secondary:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { background: #fff; color: #555555; border: 1px solid #8d9297; border-radius: 8px; padding: 8px 12px; font: 600 14px/1.25 Rawline, ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background .2s; } .ds-btn-secondary:hover { background: #f6f6f6; } .ds-btn-secondary:focus-visible { outline: 2px solid #822133; outline-offset: 2px; }"
     },
     {
       "name": "Campo de texto",
@@ -72,15 +162,15 @@
       "refersTo": "input",
       "description": "Campo com rótulo sempre visível acima.",
       "html": "<label class=\"ds-field\"><span>Login institucional</span><input class=\"ds-input\" placeholder=\"o mesmo usado no SIGAA\"></label>",
-      "css": ".ds-field { display: grid; gap: 6px; font: 500 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; color: #0f172a; } .ds-input { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font: 400 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; transition: border-color .2s; } .ds-input::placeholder { color: #64748b; } .ds-input:hover { border-color: #94a3b8; } .ds-input:focus-visible { border-color: #c8161d; outline: 2px solid #c8161d; outline-offset: 2px; }"
+      "css": ".ds-field { display: grid; gap: 6px; font: 500 14px/1.5 Rawline, ui-sans-serif, system-ui, sans-serif; color: #2e2e2a; } .ds-input { background: #fff; color: #2e2e2a; border: 1px solid #8d9297; border-radius: 8px; padding: 8px 12px; font: 400 14px/1.5 Rawline, ui-sans-serif, system-ui, sans-serif; transition: border-color .2s; } .ds-input::placeholder { color: #555555; } .ds-input:hover { border-color: #2e2e2a; } .ds-input:focus-visible { border-color: #822133; outline: 2px solid #822133; outline-offset: 2px; }"
     },
     {
       "name": "Item de menu lateral",
       "kind": "nav",
       "refersTo": "nav-item",
-      "description": "Item do menu lateral; o ativo usa o Vermelho UFMA Suave.",
+      "description": "Item do menu lateral; o ativo usa o Vinho Suave.",
       "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-secao\">Disciplinas 2026.2</span><a class=\"ds-nav-item ds-ativo\" href=\"#\"><b>COMP-301</b>Desenvolvimento de Software</a><a class=\"ds-nav-item\" href=\"#\"><b>MAT-204</b>Probabilidade e Estatística</a></nav>",
-      "css": ".ds-nav { display: grid; gap: 2px; width: 232px; font: 500 14px/1.4 Inter, ui-sans-serif, system-ui, sans-serif; } .ds-nav-secao { padding: 12px 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #64748b; } .ds-nav-item { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border-radius: 8px; color: #475569; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-nav-item b { width: 72px; flex: none; font-size: 11px; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: #64748b; } .ds-nav-item:hover { background: #f1f5f9; color: #0f172a; } .ds-nav-item.ds-ativo { background: #fef2f2; color: #a81219; font-weight: 600; } .ds-nav-item.ds-ativo b { color: inherit; } .ds-nav-item:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; }"
+      "css": ".ds-nav { display: grid; gap: 2px; width: 232px; font: 500 14px/1.4 Rawline, ui-sans-serif, system-ui, sans-serif; } .ds-nav-secao { padding: 12px 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; color: #555555; } .ds-nav-item { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border-radius: 8px; color: #555555; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-nav-item b { width: 72px; flex: none; font-size: 11px; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: #555555; } .ds-nav-item:hover { background: #f6f6f6; color: #2e2e2a; } .ds-nav-item.ds-ativo { background: #f3e8ea; color: #6f1c2c; font-weight: 600; } .ds-nav-item.ds-ativo b { color: inherit; } .ds-nav-item:focus-visible { outline: 2px solid #822133; outline-offset: 2px; }"
     },
     {
       "name": "Etiqueta de situação",
@@ -88,15 +178,15 @@
       "refersTo": "tag",
       "description": "Estado da atividade ou do aluno; sempre com texto, nunca clicável.",
       "html": "<span class=\"ds-tag ds-ok\">Em dia</span> <span class=\"ds-tag ds-aviso\">Atenção</span> <span class=\"ds-tag ds-perigo\">Risco</span>",
-      "css": ".ds-tag { display: inline-block; padding: 4px 8px; border-radius: 6px; font: 700 12px/1 Inter, ui-sans-serif, system-ui, sans-serif; } .ds-ok { background: #dcfce7; color: #15803d; } .ds-aviso { background: #ffedd5; color: #c2410c; } .ds-perigo { background: #fee2e2; color: #b91c1c; }"
+      "css": ".ds-tag { display: inline-block; padding: 4px 8px; border-radius: 9999px; font: 500 12px/1 Rawline, ui-sans-serif, system-ui, sans-serif; } .ds-ok { background: #168821; color: #ffffff; } .ds-aviso { background: #ffcd07; color: #000000; } .ds-perigo { background: #c62828; color: #ffffff; }"
     },
     {
       "name": "Painel com resumo",
       "kind": "card",
       "refersTo": "painel",
-      "description": "Superfície plana com borda; cartões clicáveis ganham borda vermelha no hover.",
+      "description": "Superfície plana com borda; cartões clicáveis ganham borda vinho no hover.",
       "html": "<a class=\"ds-painel\" href=\"#\"><span class=\"ds-rotulo\">Precisam de atenção</span><strong>3 alunos</strong><span class=\"ds-rotulo\">frequência, entregas atrasadas ou média abaixo de 7,0</span></a>",
-      "css": ".ds-painel { display: grid; gap: 2px; width: 260px; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; color: #0f172a; text-decoration: none; font-family: Inter, ui-sans-serif, system-ui, sans-serif; transition: border-color .2s; } .ds-painel:hover { border-color: #c8161d; } .ds-painel:focus-visible { outline: 2px solid #c8161d; outline-offset: 2px; } .ds-painel strong { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: #dc2626; } .ds-rotulo { font-size: 12px; color: #64748b; }"
+      "css": ".ds-painel { display: grid; gap: 2px; width: 260px; padding: 16px; background: #fff; border: 1px solid #adadad; border-radius: 14px; color: #2e2e2a; text-decoration: none; font-family: Rawline, ui-sans-serif, system-ui, sans-serif; transition: border-color .2s; } .ds-painel:hover { border-color: #822133; } .ds-painel:focus-visible { outline: 2px solid #822133; outline-offset: 2px; } .ds-painel strong { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: #c62828; } .ds-rotulo { font-size: 12px; color: #555555; }"
     },
     {
       "name": "Item de prazo",
@@ -104,40 +194,61 @@
       "refersTo": "lista-de-prazos",
       "description": "Assinatura do sistema: caixa de data, título, metadados e situação.",
       "html": "<div class=\"ds-prazo\"><span class=\"ds-data\"><small>DOM</small><b>25</b></span><span class=\"ds-corpo\"><strong>Tarefa: meu plano de estudos</strong><small>LC-110 · até 23h59 · Vale 3,0 na 1ª avaliação</small></span><span class=\"ds-tag ds-aviso\">Pendente</span></div>",
-      "css": ".ds-prazo { display: flex; align-items: center; gap: 12px; width: 520px; padding: 11px 4px; border-radius: 8px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #0f172a; } .ds-prazo:hover { background: #f1f5f9; } .ds-data { display: grid; width: 44px; flex: none; text-align: center; line-height: 1.1; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 0; } .ds-data small { font-size: 10px; text-transform: uppercase; color: #64748b; } .ds-data b { font-size: 16px; font-variant-numeric: tabular-nums; } .ds-corpo { display: grid; flex: 1; min-width: 0; } .ds-corpo strong { font-size: 14px; font-weight: 500; } .ds-corpo small { font-size: 12px; color: #64748b; } .ds-tag { padding: 4px 8px; border-radius: 6px; font: 700 12px/1 Inter, sans-serif; } .ds-aviso { background: #ffedd5; color: #c2410c; }"
+      "css": ".ds-prazo { display: flex; align-items: center; gap: 12px; width: 520px; padding: 11px 4px; border-radius: 8px; font-family: Rawline, ui-sans-serif, system-ui, sans-serif; color: #2e2e2a; } .ds-prazo:hover { background: #f6f6f6; } .ds-data { display: grid; width: 44px; flex: none; text-align: center; line-height: 1.1; border: 1px solid #adadad; border-radius: 8px; padding: 4px 0; } .ds-data small { font-size: 10px; color: #555555; } .ds-data b { font-size: 16px; font-variant-numeric: tabular-nums; } .ds-corpo { display: grid; flex: 1; min-width: 0; } .ds-corpo strong { font-size: 14px; font-weight: 500; } .ds-corpo small { font-size: 12px; color: #555555; } .ds-tag { padding: 4px 8px; border-radius: 8px; font: 700 12px/1 Rawline, sans-serif; } .ds-aviso { background: #ffcd07; color: #000000; }"
     }
   ],
   "narrative": {
     "northStar": "A Secretaria Bem Organizada",
-    "overview": "O AVA funciona como um bom atendimento público. Quem chega encontra o que precisa no lugar esperado: o prazo da semana, a situação na disciplina, a dúvida que espera resposta. Ninguém precisa decifrar a interface. O clima é claro, sereno e institucional:\n- muito papel claro, painéis brancos com borda fina e hierarquia evidente;\n- o vermelho da UFMA aparece onde há uma ação a tomar ou um lugar onde você está, nunca como decoração.\n\nA densidade é moderada. As telas do aluno respiram; as telas da equipe (turma, relatório, painel) mostram mais dados por vez, mas com a mesma gramática: painéis, listas com divisórias finas, números tabulares e etiquetas de situação. Tudo é feito com PrimeVue 4 (preset Aura) e Tailwind 4 sobre tokens próprios (`--ava-*`). Por isso o tema escuro e o alto contraste trocam só os tokens, nunca o desenho da tela.\n\nA marca é a assinatura UFMA/STED, com o selo e \"sted\". Ela aparece no topo do menu lateral e na tela de entrada, em versão clara ou escura conforme o tema.",
+    "overview": "O AVA funciona como um bom atendimento público. Quem chega encontra o que precisa no lugar esperado: o prazo da semana, a situação na disciplina, a dúvida que espera resposta. Ninguém precisa decifrar a interface. O clima é claro, sereno e institucional:\n- muito papel claro, painéis brancos com borda fina e hierarquia evidente;\n- o vinho da STED aparece onde há uma ação a tomar ou um lugar onde você está, nunca como decoração.\n\nA densidade é moderada. As telas do aluno respiram; as telas da equipe (turma, relatório, painel) mostram mais dados por vez, mas com a mesma gramática: painéis, listas com divisórias finas, números tabulares e etiquetas de situação. Tudo é feito com os componentes do design system STED (shadcn-vue e Reka UI) e Tailwind 4, sobre os tokens do DS. Por isso o tema escuro e o alto contraste trocam só os tokens, nunca o desenho da tela.\n\nA marca é a logo oficial da STED (`StedLogo`, do DS). Ela aparece na barra do topo, na gaveta do celular e na tela de entrada. O DS não tem versão para fundo escuro; no tema escuro fica a marca clara que o AVA já usava (componente `Marca`).",
     "keyCharacteristics": [
-      "Plano, com profundidade feita por borda e tom, não por sombra.",
-      "Um único acento: o Vermelho UFMA, reservado para ação principal, item ativo e foco.",
-      "Inter em todo o sistema; números sempre tabulares.",
+      "Quase plano: borda fina e a sombra leve do Card; sombra forte só no que flutua.",
+      "Um único acento: o Vinho STED, reservado para ação principal, item ativo e foco.",
+      "Rawline em todo o sistema; números sempre tabulares.",
       "Etiquetas de situação (Em dia, Atenção, Risco, Pendente, Enviado) como linguagem de cor funcional.",
       "Três modos de leitura com o mesmo desenho: claro, escuro e alto contraste."
     ],
     "rules": [
-      { "name": "A Regra do Vermelho Raro", "body": "Cada área tem no máximo um botão cheio em Vermelho UFMA. As demais ações ficam contornadas ou só em texto. Se uma tela tem dois botões vermelhos disputando, um deles está errado.", "section": "colors" },
-      { "name": "A Regra do Token, Não da Cor", "body": "Telas não usam cores literais. Usam `--ava-*` ou as variáveis do PrimeVue (`--p-*`), para que tema escuro e alto contraste funcionem sem tocar na tela.", "section": "colors" },
-      { "name": "A Regra do Número Alinhado", "body": "Toda nota, frequência, contagem, data e matrícula usa algarismos tabulares. Códigos de disciplina (COMP-301, LC-110) usam o estilo de código: tabular, levemente espaçado, peso médio e na Tinta Terciária.", "section": "typography" },
-      { "name": "A Regra do Agora Primeiro", "body": "O topo de cada tela responde \"o que eu faço agora\": prazos da semana, alunos que precisam de atenção, dúvidas sem resposta, avaliação pendente. Detalhes e histórico ficam abaixo ou em abas.", "section": "layout" },
-      { "name": "A Regra do Plano com Bordas", "body": "Se não flutua, não tem sombra. Para destacar um painel, use borda, fundo Realce Ardósia ou o Vermelho UFMA Suave, nunca sombra.", "section": "elevation" }
+      {
+        "name": "A Regra do Vinho Raro",
+        "body": "Cada área tem no máximo um botão cheio em Vinho STED. As demais ações ficam contornadas ou só em texto. Se uma tela tem dois botões vinho disputando, um deles está errado.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Token, Não da Cor",
+        "body": "Telas não usam cores literais, só as classes dos tokens (`bg-card`, `text-muted-foreground`, `border-border`). Confira com `npm run ds:verificar`.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Número Alinhado",
+        "body": "Toda nota, frequência, contagem, data e matrícula usa algarismos tabulares. Códigos de disciplina (COMP-301, LC-110) usam o estilo de código: tabular, levemente espaçado, peso médio e na Tinta Secundária.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Agora Primeiro",
+        "body": "O topo de cada tela responde \"o que eu faço agora\": prazos da semana, alunos que precisam de atenção, dúvidas sem resposta, avaliação pendente. Detalhes e histórico ficam abaixo ou em abas.",
+        "section": "layout"
+      },
+      {
+        "name": "A Regra da Sombra do DS",
+        "body": "Nenhuma tela cria sombra própria. Para destacar um painel, use borda, fundo Realce ou o Vinho Suave.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do usar os tokens `--ava-*` (fundo, painel, borda, texto, texto-2, texto-3, suave, marca, marca-suave, marca-texto) e as variáveis `--p-*` do PrimeVue em vez de cores literais.",
-      "Do manter um único botão primário vermelho por área e usar contornado ou texto para o resto.",
+      "Do usar os componentes de `resources/js/Components/ui` e `sted` (cópia do DS) e os adaptadores de `Components/ds`; cor, só por token.",
+      "Do manter um único botão primário vinho por área e usar contornado ou texto para o resto.",
       "Do separar itens de lista com divisória de 1px em vez de cartões empilhados.",
+      "Do usar a cor semântica só para o que pede atenção: \"Em andamento\" é informação (azul), não aviso; a barra de frequência é verde com folga, aviso perto do mínimo e perigo abaixo dele. A nota recebida mantém verde (acima da média de aprovação) ou aviso (abaixo), por decisão do produto.",
       "Do usar algarismos tabulares em notas, frequências, datas, matrículas e contagens.",
       "Do testar cada tela nos três modos (claro, escuro, alto contraste), no celular a 390px e no desktop.",
-      "Do manter o anel de foco de 2px em Vermelho UFMA visível em tudo que é interativo.",
-      "Do usar a marca UFMA/STED em `public/img/marca-sted*.png`, na versão clara ou escura conforme o tema."
+      "Do manter o anel de foco de 2px em Vinho STED visível em tudo que é interativo.",
+      "Do usar a logo pelo componente `Marca`."
     ],
     "donts": [
-      "Don't pôr sombra em painéis, cartões ou tabelas; sombra só no que flutua.",
-      "Don't usar o Vermelho UFMA como decoração, fundo de seção ou cor de texto corrido.",
-      "Don't trocar a família Inter nem introduzir uma segunda fonte.",
-      "Don't usar o PrimeVue 5 (licença comercial); o sistema é PrimeVue 4 com o preset Aura.",
+      "Don't criar sombra própria em painéis, cartões ou tabelas; vale a do Card.",
+      "Don't usar o Vinho STED como decoração, fundo de seção ou cor de texto corrido.",
+      "Don't trocar a Rawline nem introduzir uma segunda fonte.",
+      "Don't editar `Components/ui` e `Components/sted` por conta própria: a mudança é feita no DS e copiada. O que for só do AVA leva o comentário `LOCAL`.",
       "Don't depender só da cor para comunicar situação; toda etiqueta tem texto (\"Risco\", \"Atrasada\").",
       "Don't criar telas separadas para presencial e EaD; as diferenças vêm de rótulos e configuração."
     ]

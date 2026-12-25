@@ -55,11 +55,11 @@ const atual = computed(() => (ativo.value === null ? null : lista.value[ativo.va
             <div v-if="atual" :id="`${id}-cartao`" class="cartao" :style="{ left: `${centro}%` }" role="tooltip">
                 <b class="block leading-snug">{{ atual.titulo }}</b>
                 <span class="flex items-center gap-1.5"><span :class="`ponto seg-${atual.estado}`" aria-hidden="true" />{{ estados[atual.estado] }}</span>
-                <span class="texto-3">Peso: <b class="numero texto-2">{{ pct(atual.peso) }}</b></span>
+                <span class="text-muted-foreground">Peso: <b class="numero text-muted-foreground">{{ pct(atual.peso) }}</b></span>
             </div>
         </div>
-        <p v-if="!compacta" class="text-xs texto-3">Progresso: <b class="texto-2 numero">{{ pct(percentual) }}</b></p>
-        <ul v-if="legenda" class="legenda text-xs texto-2" aria-hidden="true">
+        <p v-if="!compacta" class="text-xs text-muted-foreground">Progresso: <b class="text-foreground numero">{{ pct(percentual) }}</b></p>
+        <ul v-if="legenda" class="legenda text-xs text-muted-foreground" aria-hidden="true">
             <li v-for="(r, e) in estados" :key="e"><span :class="`ponto seg-${e}`" />{{ r }}</li>
         </ul>
     </div>
@@ -74,9 +74,9 @@ const atual = computed(() => (ativo.value === null ? null : lista.value[ativo.va
     margin: 0;
     padding: 0;
     list-style: none;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md);
     overflow: hidden;
-    background: var(--ava-suave);
+    background: var(--muted);
 }
 .barra-moodle.compacta {
     height: 0.9rem;
@@ -90,14 +90,14 @@ const atual = computed(() => (ativo.value === null ? null : lista.value[ativo.va
     filter: brightness(1.15);
 }
 .barra-moodle li:focus-visible {
-    outline: 2px solid var(--ava-texto);
+    outline: 2px solid var(--foreground);
     outline-offset: -2px;
 }
-.seg-nao_iniciado { background: #6b7280; }
-.seg-visualizado { background: #f5b800; }
-.seg-concluido { background: #5d9b2f; }
-.seg-atrasado { background: #c8161d; }
-.seg-com_nota { background: #0b5394; }
+.seg-nao_iniciado { background: var(--input); }
+.seg-visualizado { background: var(--warning); }
+.seg-concluido { background: var(--success); }
+.seg-atrasado { background: var(--destructive); }
+.seg-com_nota { background: var(--info); }
 .seg-vazio { background: transparent; }
 /* Cartão do item, logo abaixo da barra (como o do Moodle). */
 .cartao {
@@ -110,11 +110,11 @@ const atual = computed(() => (ativo.value === null ? null : lista.value[ativo.va
     min-width: 12rem;
     max-width: 18rem;
     padding: 0.5rem 0.65rem;
-    border: 1px solid var(--ava-borda);
-    border-top: 3px solid var(--ava-texto-2);
-    border-radius: 0.5rem;
-    background: var(--ava-painel);
-    box-shadow: var(--ava-sombra);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--muted-foreground);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--foreground) 15%, transparent);
     font-size: 0.75rem;
     pointer-events: none;
 }

@@ -1,12 +1,12 @@
 <script setup>
 import { computed, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import DatePicker from 'primevue/datepicker';
-import InputText from 'primevue/inputtext';
-import Message from 'primevue/message';
-import Select from 'primevue/select';
-import SelectButton from 'primevue/selectbutton';
+import Button from '@/Components/ds/Button.vue';
+import { DatePicker } from '@/Components/sted/date-picker';
+import InputText from '@/Components/ds/InputText.vue';
+import Message from '@/Components/ds/Message.vue';
+import Select from '@/Components/ds/Select.vue';
+import SelectButton from '@/Components/ds/SelectButton.vue';
 import BotaoLink from '@/Components/BotaoLink.vue';
 
 const props = defineProps({ modelos: Object, blocos: Object, indicadores: Object, cursos: Array });
@@ -21,8 +21,8 @@ const form = useForm({
     publico: 'discentes',
     escala: props.modelos.discentes.escala,
     curso_codigo: null,
-    abre_em: hoje,
-    fecha_em: emDias(14),
+    abre_em: iso(hoje),
+    fecha_em: iso(emDias(14)),
     perguntas: copiar('discentes'),
 });
 
@@ -45,15 +45,15 @@ const incluir = () => form.perguntas.push({ id: null, bloco: 'ava', tipo: 'escal
 const remover = (i) => form.perguntas.splice(i, 1);
 
 const salvar = () => form
-    .transform((d) => ({ ...d, abre_em: iso(d.abre_em), fecha_em: iso(d.fecha_em) }))
+    .transform((d) => ({ ...d, abre_em: d.abre_em ?? null, fecha_em: d.fecha_em ?? null }))
     .post('/admin/avaliacoes');
 </script>
 
 <template>
     <Head title="Nova avaliação" />
 
-    <nav class="text-xs texto-3 mb-3" aria-label="Caminho">
-        <Link href="/admin" class="texto-3">Administração</Link> / <Link href="/admin/avaliacoes" class="texto-3">Avaliação periódica</Link> / <span class="texto-2">Nova</span>
+    <nav class="text-xs text-muted-foreground mb-3" aria-label="Caminho">
+        <Link href="/admin" class="text-muted-foreground">Administração</Link> / <Link href="/admin/avaliacoes" class="text-muted-foreground">Avaliação periódica</Link> / <span class="text-muted-foreground">Nova</span>
     </nav>
 
     <h1 class="text-2xl font-semibold tracking-tight mb-6">Nova avaliação</h1>
@@ -67,11 +67,11 @@ const salvar = () => form
             </div>
             <div class="space-y-1">
                 <span id="publico-rotulo" class="font-medium block">Quem responde</span>
-                <SelectButton v-model="form.publico" :options="publicos" option-label="rotulo" option-value="valor" :allow-empty="false" aria-labelledby="publico-rotulo" />
+                <SelectButton v-model="form.publico" :options="publicos" option-label="rotulo" option-value="valor" aria-labelledby="publico-rotulo" />
             </div>
             <div class="space-y-1">
                 <span id="escala-rotulo" class="font-medium block">Escala</span>
-                <SelectButton v-model="form.escala" :options="escalas" option-label="rotulo" option-value="valor" :allow-empty="false" aria-labelledby="escala-rotulo" />
+                <SelectButton v-model="form.escala" :options="escalas" option-label="rotulo" option-value="valor" aria-labelledby="escala-rotulo" />
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="space-y-1">
@@ -79,12 +79,12 @@ const salvar = () => form
                     <Select input-id="curso" v-model="form.curso_codigo" :options="opcoesCurso" option-label="nome" option-value="codigo" placeholder="Todos os cursos" show-clear fluid />
                 </div>
                 <div class="space-y-1">
-                    <label for="abre" class="font-medium">Abre em</label>
-                    <DatePicker input-id="abre" v-model="form.abre_em" date-format="dd/mm/yy" fluid />
+                    <label id="abre-rotulo" for="abre" class="font-medium">Abre em</label>
+                    <DatePicker id="abre" v-model="form.abre_em" aria-labelledby="abre-rotulo" />
                 </div>
                 <div class="space-y-1">
-                    <label for="fecha" class="font-medium">Encerra em</label>
-                    <DatePicker input-id="fecha" v-model="form.fecha_em" date-format="dd/mm/yy" fluid :invalid="!!form.errors.fecha_em" />
+                    <label id="fecha-rotulo" for="fecha" class="font-medium">Encerra em</label>
+                    <DatePicker id="fecha" v-model="form.fecha_em" aria-labelledby="fecha-rotulo" :aria-invalid="!!form.errors.fecha_em || undefined" />
                     <Message v-if="form.errors.fecha_em" severity="error" size="small" variant="simple">{{ form.errors.fecha_em }}</Message>
                 </div>
             </div>
@@ -93,14 +93,14 @@ const salvar = () => form
         <section class="painel p-5 space-y-4" aria-labelledby="perguntas">
             <div>
                 <h2 id="perguntas" class="font-semibold">Perguntas</h2>
-                <p class="text-xs texto-3">Já vem com o modelo da STED, ligado aos indicadores. {{ form.publico === 'discentes' ? 'As perguntas dos blocos "Professor" e "Mediação pedagógica" se repetem para cada professor e cada mediador das disciplinas do aluno. Modelo baseado no formulário que a UAB já aplica.' : '' }}</p>
+                <p class="text-xs text-muted-foreground">Já vem com o modelo da STED, ligado aos indicadores. {{ form.publico === 'discentes' ? 'As perguntas dos blocos "Professor" e "Mediação pedagógica" se repetem para cada professor e cada mediador das disciplinas do aluno. Modelo baseado no formulário que a UAB já aplica.' : '' }}</p>
             </div>
             <ol class="space-y-3">
-                <li v-for="(p, i) in form.perguntas" :key="i" class="rounded-lg border border-[var(--ava-borda)] p-3 space-y-2">
+                <li v-for="(p, i) in form.perguntas" :key="i" class="rounded-lg border border-border p-3 space-y-2">
                     <div class="flex items-start gap-2">
-                        <span class="numero texto-3 pt-2 w-5 shrink-0">{{ i + 1 }}.</span>
+                        <span class="numero text-muted-foreground pt-2 w-5 shrink-0">{{ i + 1 }}.</span>
                         <InputText v-model="p.texto" fluid :aria-label="`Texto da pergunta ${i + 1}`" :invalid="!!form.errors[`perguntas.${i}.texto`]" />
-                        <Button icon="pi pi-trash" text severity="danger" :aria-label="`Remover pergunta ${i + 1}`" @click="remover(i)" />
+                        <Button icon="trash" text severity="danger" :aria-label="`Remover pergunta ${i + 1}`" @click="remover(i)" />
                     </div>
                     <!-- min-w-0 + fluid: no celular o rótulo longo encurta em vez de empurrar a página para o lado. -->
                     <div class="grid gap-2 sm:grid-cols-3 pl-7 [&>*]:min-w-0">
@@ -110,7 +110,7 @@ const salvar = () => form
                     </div>
                 </li>
             </ol>
-            <Button label="Incluir pergunta" icon="pi pi-plus" size="small" outlined @click="incluir" />
+            <Button label="Incluir pergunta" icon="plus" size="small" outlined @click="incluir" />
             <Message v-if="form.errors.perguntas" severity="error" size="small" variant="simple">{{ form.errors.perguntas }}</Message>
         </section>
 

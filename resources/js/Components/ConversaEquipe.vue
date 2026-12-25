@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import Button from 'primevue/button';
-import Message from 'primevue/message';
-import Textarea from 'primevue/textarea';
+import Button from '@/Components/ds/Button.vue';
+import Message from '@/Components/ds/Message.vue';
+import Textarea from '@/Components/ds/Textarea.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 import { relativo } from '@/formato';
 
@@ -37,31 +37,31 @@ const responder = (fio) => {
     <section class="painel p-5 space-y-4" aria-labelledby="conversa-equipe">
         <div>
             <h2 id="conversa-equipe" class="font-semibold">Conversa da equipe</h2>
-            <p class="text-xs texto-3 max-w-prose">Os alunos não veem. Fica registrada no AVA como evidência da interação da equipe.</p>
+            <p class="text-xs text-muted-foreground max-w-prose">Os alunos não veem. Fica registrada no AVA como evidência da interação da equipe.</p>
         </div>
 
         <form class="space-y-2" @submit.prevent="enviar">
             <label for="msg-equipe" class="sr-only">Nova mensagem para a equipe</label>
-            <Textarea id="msg-equipe" v-model="nova.texto" rows="2" auto-resize fluid placeholder="Combine encaminhamentos, avise sobre alunos, peça apoio..." :invalid="!!nova.errors.texto" />
+            <Textarea id="msg-equipe" v-model="nova.texto" rows="2" fluid placeholder="Combine encaminhamentos, avise sobre alunos, peça apoio..." :invalid="!!nova.errors.texto" />
             <Message v-if="nova.errors.texto" severity="error" size="small" variant="simple">{{ nova.errors.texto }}</Message>
             <Button type="submit" label="Enviar à equipe" size="small" :loading="nova.processing" />
         </form>
 
         <ul v-if="fios.length" class="divisoria">
             <li v-for="f in fios" :key="f.id" class="py-4 space-y-2">
-                <div class="flex flex-wrap items-center gap-2"><Pessoa :nome="f.autor_nome" :rotulo="f.autor_papel" pequeno /><span class="text-xs texto-3">· {{ relativo(f.created_at) }}</span></div>
-                <p class="texto-2 pl-9 max-w-prose">{{ f.texto }}</p>
-                <ul v-if="f.respostas.length" class="ml-9 space-y-3 border-l-2 border-[var(--ava-borda)] pl-4">
+                <div class="flex flex-wrap items-center gap-2"><Pessoa :nome="f.autor_nome" :rotulo="f.autor_papel" pequeno /><span class="text-xs text-muted-foreground">· {{ relativo(f.created_at) }}</span></div>
+                <p class="text-muted-foreground pl-9 max-w-prose">{{ f.texto }}</p>
+                <ul v-if="f.respostas.length" class="ml-9 space-y-3 border-l-2 border-border pl-4">
                     <li v-for="r in f.respostas" :key="r.id" class="space-y-1">
-                        <div class="flex flex-wrap items-center gap-2"><Pessoa :nome="r.autor_nome" :rotulo="r.autor_papel" pequeno /><span class="text-xs texto-3">· {{ relativo(r.created_at) }}</span></div>
-                        <p class="texto-2 pl-9 max-w-prose">{{ r.texto }}</p>
+                        <div class="flex flex-wrap items-center gap-2"><Pessoa :nome="r.autor_nome" :rotulo="r.autor_papel" pequeno /><span class="text-xs text-muted-foreground">· {{ relativo(r.created_at) }}</span></div>
+                        <p class="text-muted-foreground pl-9 max-w-prose">{{ r.texto }}</p>
                     </li>
                 </ul>
                 <div class="pl-9">
                     <Button v-if="respondendo !== f.id" label="Responder" :aria-label="`Responder a ${f.autor_nome}`" size="small" text @click="respondendo = f.id; resposta.clearErrors()" />
                     <form v-else class="space-y-2" @submit.prevent="responder(f)">
                         <label :for="`resp-${f.id}`" class="sr-only">Resposta</label>
-                        <Textarea :id="`resp-${f.id}`" v-model="resposta.texto" rows="2" auto-resize fluid :invalid="!!resposta.errors.texto" />
+                        <Textarea :id="`resp-${f.id}`" v-model="resposta.texto" rows="2" fluid :invalid="!!resposta.errors.texto" />
                         <Message v-if="resposta.errors.texto" severity="error" size="small" variant="simple">{{ resposta.errors.texto }}</Message>
                         <div class="flex gap-2">
                             <Button type="submit" label="Responder" size="small" :loading="resposta.processing" />
@@ -71,6 +71,6 @@ const responder = (fio) => {
                 </div>
             </li>
         </ul>
-        <p v-else class="py-4 text-center texto-3">Nenhuma mensagem da equipe ainda.</p>
+        <p v-else class="py-4 text-center text-muted-foreground">Nenhuma mensagem da equipe ainda.</p>
     </section>
 </template>

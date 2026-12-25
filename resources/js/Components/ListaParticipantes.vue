@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import InputText from 'primevue/inputtext';
-import Paginator from 'primevue/paginator';
-import Select from 'primevue/select';
-import Tag from 'primevue/tag';
+import InputText from '@/Components/ds/InputText.vue';
+import Paginator from '@/Components/ds/Paginator.vue';
+import Select from '@/Components/ds/Select.vue';
+import Tag from '@/Components/ds/Tag.vue';
 import Pessoa from '@/Components/Pessoa.vue';
 import { plural } from '@/formato';
 
@@ -77,41 +77,38 @@ const mudarPagina = (e) => {
             <InputText id="busca-participante" v-model="busca" type="search" placeholder="Buscar aluno pelo nome" fluid />
         </div>
         <div v-if="opcoesGrupo.length" class="grid gap-1">
-            <label for="filtro-grupo" class="text-xs font-medium texto-2">Grupo</label>
+            <label for="filtro-grupo" class="text-xs font-medium text-muted-foreground">Grupo</label>
             <Select input-id="filtro-grupo" v-model="filtroGrupo" :options="opcoesGrupo" option-label="rotulo" option-value="valor" placeholder="Todos os grupos" show-clear class="w-56 max-w-full" />
         </div>
     </div>
 
     <!-- De onde vêm os grupos: o polo de quem vê e os grupos de atividade montados no SIGAA. -->
-    <ul class="mb-4 space-y-1 text-sm texto-2">
+    <ul class="mb-4 space-y-1 text-sm text-muted-foreground">
         <li v-if="grupo">
             Seu polo: <b class="font-medium">{{ grupo }}</b><template v-if="subgrupo"> · {{ discente ? 'seu grupo' : 'subgrupo' }}: <b class="font-medium">{{ subgrupo }}</b></template>
-            <span class="texto-3"> · {{ discente ? `você vê os colegas do seu ${subgrupo ? 'grupo' : 'polo'}` : `você vê os alunos do seu ${subgrupo ? 'subgrupo' : 'polo'}` }}</span>
+            <span class="text-muted-foreground"> · {{ discente ? `você vê os colegas do seu ${subgrupo ? 'grupo' : 'polo'}` : `você vê os alunos do seu ${subgrupo ? 'subgrupo' : 'polo'}` }}</span>
         </li>
         <li v-if="temPolos && !grupo">Polos: {{ polos.join(', ') }}</li>
         <li v-for="ag in agrupamentos" :key="ag.nome">
             <b class="font-medium">{{ ag.nome }}</b>: {{ ag.grupos.join(', ') }}
-            <span v-if="ag.atividades.length" class="texto-3"> · {{ ag.atividades.length === 1 ? 'na atividade' : 'nas atividades' }} {{ ag.atividades.map((t) => `“${t}”`).join(', ') }}</span>
+            <span v-if="ag.atividades.length" class="text-muted-foreground"> · {{ ag.atividades.length === 1 ? 'na atividade' : 'nas atividades' }} {{ ag.atividades.map((t) => `“${t}”`).join(', ') }}</span>
             <template v-if="discente && meus_grupos.length"> · <b class="font-medium">seu grupo: {{ meus_grupos.join(', ') }}</b></template>
         </li>
-        <li v-if="!discente && !grupo && !temPolos && !temGruposAtividade" class="texto-3">Turma sem grupos: todos os alunos trabalham juntos.</li>
+        <li v-if="!discente && !grupo && !temPolos && !temGruposAtividade" class="text-muted-foreground">Turma sem grupos: todos os alunos trabalham juntos.</li>
     </ul>
 
     <section class="painel" aria-labelledby="titulo-alunos">
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 pt-4 pb-2">
-            <h2 id="titulo-alunos" class="font-semibold">{{ tituloLista }} <span class="font-normal texto-3 numero">· {{ alunosVisiveis.length }}</span></h2>
+            <h2 id="titulo-alunos" class="font-semibold">{{ tituloLista }} <span class="font-normal text-muted-foreground numero">· {{ alunosVisiveis.length }}</span></h2>
             <!-- Navegação no topo da lista: troca de página sem rolar até o fim. -->
             <div v-if="alunosVisiveis.length > 10" class="flex flex-wrap items-center gap-x-2">
-                <span class="text-xs texto-3 numero" aria-live="polite">Página {{ paginaAtual }} de {{ paginas }} · {{ inicio + 1 }}–{{ Math.min(inicio + porPagina, alunosVisiveis.length) }}</span>
+                <span class="text-xs text-muted-foreground numero" aria-live="polite">Página {{ paginaAtual }} de {{ paginas }} · {{ inicio + 1 }}–{{ Math.min(inicio + porPagina, alunosVisiveis.length) }}</span>
                 <Paginator
                     :first="inicio"
                     :rows="porPagina"
                     :total-records="alunosVisiveis.length"
                     :rows-per-page-options="[10, 25, 50]"
-                    template="PrevPageLink PageLinks NextPageLink RowsPerPageDropdown"
-                    :page-link-size="3"
-                    class="paginador-compacto"
-                    :pt="{ root: { 'aria-label': 'Páginas da lista de alunos' } }"
+                    rotulo="Páginas da lista de alunos"
                     @page="mudarPagina"
                 />
             </div>
@@ -120,13 +117,13 @@ const mudarPagina = (e) => {
             <li v-for="a in alunosDaPagina" :key="a.matricula ?? a.nome" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5">
                 <Pessoa :nome="a.nome" papel="discente" :rotulo="a.matricula ?? ''" pequeno class="flex-1 min-w-[12rem]" />
                 <!-- O polo só aparece quando a lista mistura polos (quem vê a turma toda). -->
-                <span v-if="temPolos && !grupo && a.polo" class="text-xs texto-2 shrink-0">Polo {{ a.polo }}</span>
+                <span v-if="temPolos && !grupo && a.polo" class="text-xs text-muted-foreground shrink-0">Polo {{ a.polo }}</span>
                 <span v-for="g in a.grupos" :key="g" class="etiqueta-grupo shrink-0">{{ g }}</span>
                 <Tag v-if="a.voce" value="Você" severity="secondary" class="shrink-0" />
             </li>
         </ul>
-        <p v-else class="px-5 pb-5 text-sm texto-3">Nenhum aluno com esse nome neste grupo.</p>
-        <p class="px-5 py-3 text-xs texto-3 border-t border-[var(--ava-borda)]">
+        <p v-else class="px-5 pb-5 text-sm text-muted-foreground">Nenhum aluno com esse nome neste grupo.</p>
+        <p class="px-5 py-3 text-xs text-muted-foreground border-t border-border">
             {{ plural(alunos.length, 'aluno', 'alunos') }}<template v-if="grupo"> no polo {{ grupo }}</template>. <template v-if="discente">A turma e os grupos vêm do SIGAA.</template><template v-else>Turma, alunos e grupos são montados no SIGAA; quem muda alguém de grupo faz isso lá, e o AVA mostra no próximo acesso.</template>
         </p>
     </section>
@@ -135,10 +132,10 @@ const mudarPagina = (e) => {
 <style scoped>
 .etiqueta-grupo {
     padding: 0.0625rem 0.5rem;
-    border: 1px solid var(--ava-borda);
+    border: 1px solid var(--border);
     border-radius: 999px;
     font-size: 0.75rem;
-    color: var(--ava-texto-2);
+    color: var(--muted-foreground);
 }
 .paginador-compacto {
     padding: 0;

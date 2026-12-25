@@ -17,13 +17,13 @@ const lido = (() => {
     }
 })();
 
-export const pref = reactive({ escuro: document.documentElement.classList.contains('app-dark'), ...PADRAO, ...lido });
+export const pref = reactive({ escuro: document.documentElement.classList.contains('dark'), ...PADRAO, ...lido });
 // Quem usava o antigo A−/A+ cai no tamanho mais próximo.
 pref.fonte = TAMANHOS.reduce((m, t) => (Math.abs(t.valor - pref.fonte) < Math.abs(m - pref.fonte) ? t.valor : m), 100);
 
 watch(pref, (p) => {
     const html = document.documentElement;
-    html.classList.toggle('app-dark', p.escuro);
+    html.classList.toggle('dark', p.escuro);
     html.classList.toggle('alto-contraste', p.contraste);
     html.classList.toggle('mais-espaco', p.espaco);
     html.classList.toggle('links-sublinhados', p.links);

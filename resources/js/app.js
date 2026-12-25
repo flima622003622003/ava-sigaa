@@ -1,13 +1,7 @@
-import 'primeicons/primeicons.css';
-
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
-import PrimeVue from 'primevue/config';
-import ToastService from 'primevue/toastservice';
-import Tooltip from 'primevue/tooltip';
 
-import TemaUfma from './tema';
-import { ptBR } from './locale';
+import { StedConfig } from '@/Components/sted/config';
 import AppLayout from './Layouts/AppLayout.vue';
 import { iniciarDestaqueSigaa } from './destaqueSigaa';
 
@@ -21,17 +15,12 @@ createInertiaApp({
         return pagina;
     },
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) })
+        // StedConfig: idioma pt-BR, textos de leitor de tela em português e tempo das dicas.
+        createApp({ render: () => h(StedConfig, null, { default: () => h(App, props) }) })
             .use(plugin)
-            .use(PrimeVue, {
-                theme: { preset: TemaUfma, options: { darkModeSelector: '.app-dark' } },
-                locale: ptBR,
-            })
-            .use(ToastService)
-            .directive('tooltip', Tooltip)
             .mount(el);
     },
-    progress: { color: '#C8161D' },
+    progress: { color: 'var(--primary)' },
 });
 
 // TEMPORÁRIO: de-para com o SIGAA (sem marcas na página, não faz nada).

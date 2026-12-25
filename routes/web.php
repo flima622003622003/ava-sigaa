@@ -34,10 +34,15 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::get('/correcoes', [\App\Http\Controllers\GeralController::class, 'correcoes'])->name('correcoes');
     Route::get('/duvidas', [\App\Http\Controllers\GeralController::class, 'duvidas'])->name('duvidas');
 
+    Route::get('/sala', [SalaDeAulaController::class, 'entrar'])->name('sala.entrar');
     Route::get('/disciplinas/{turma}', [DisciplinaController::class, 'show'])->name('disciplina');
     Route::get('/disciplinas/{turma}/participantes', [ParticipantesController::class, 'show'])->name('participantes');
     Route::get('/disciplinas/{turma}/aulas/{topico}', [SalaDeAulaController::class, 'show'])->name('sala');
     Route::post('/disciplinas/{turma}/itens/{item}/feito', [SalaDeAulaController::class, 'feito'])->middleware('envio.unico')->name('sala.feito');
+    // Tudo o que o aluno faz acontece no AVA: material, entrega de tarefa e questionário.
+    Route::get('/disciplinas/{turma}/aulas/{topico}/itens/{item}/arquivo', [\App\Http\Controllers\EntregaController::class, 'material'])->name('material');
+    Route::post('/disciplinas/{turma}/atividades/{atividade}/entrega', [\App\Http\Controllers\EntregaController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('entrega.store');
+    Route::get('/disciplinas/{turma}/atividades/{atividade}/entregas/{matricula}/arquivo', [\App\Http\Controllers\EntregaController::class, 'arquivo'])->name('entrega.arquivo');
     Route::post('/disciplinas/{turma}/aulas/{topico}/forum', [ForumController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.store');
     Route::get('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'show'])->name('forum.avaliativo');
     Route::post('/disciplinas/{turma}/atividades/{atividade}/forum', [\App\Http\Controllers\ForumAvaliativoController::class, 'store'])->middleware(['envio.unico', 'throttle:escrita'])->name('forum.avaliativo.store');
@@ -53,6 +58,7 @@ Route::middleware(Autenticado::class)->group(function () {
     Route::post('/turmas/{turma}/equipe', [TurmaController::class, 'mensagem'])->middleware(['envio.unico', 'throttle:escrita'])->name('docente.equipe');
     Route::post('/turmas/{turma}/restricoes', [TurmaController::class, 'salvarRestricao'])->name('docente.restricoes');
     Route::get('/turmas/{turma}/atividades/{atividade}', [TurmaController::class, 'atividade'])->name('docente.atividade');
+    Route::post('/turmas/{turma}/atividades/{atividade}/notas', [TurmaController::class, 'lancarNotasDaAtividade'])->middleware('envio.unico')->name('docente.atividade.notas');
     Route::post('/turmas/{turma}/mensagens', [TurmaController::class, 'mensagemAoGrupo'])->middleware(['envio.unico', 'throttle:mensagens'])->name('docente.mensagens');
     Route::post('/turmas/{turma}/conclusao', [TurmaController::class, 'salvarConclusao'])->name('docente.conclusao');
     Route::post('/turmas/{turma}/frequencia/pesos', [TurmaController::class, 'salvarPesos'])->name('docente.pesos');

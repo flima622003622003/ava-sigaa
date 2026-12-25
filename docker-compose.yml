@@ -1,5 +1,5 @@
 # Ambiente local: PHP 8.4 em container; o Vite roda no Windows (npm run dev).
-# Porta 8090: a 8088 é do painel AVA Tutoria e a 8000 é de um serviço do Windows.
+# Porta 8091: a 8088 é do painel AVA Tutoria, a 8090 é da cópia ava-tutoria-ds e a 8000 é de um serviço do Windows.
 services:
   app:
     build:
@@ -11,7 +11,7 @@ services:
       - ./:/var/www
     ports:
       # Só nesta máquina: sem acesso pela rede (PHP2Shell, 21/10/2026).
-      - "127.0.0.1:8090:8000"
+      - "127.0.0.1:8091:8000"
     restart: unless-stopped
 
   # Fila: e-mails dos avisos (EnviarAvisoPorEmail), com 3 tentativas; o que falhar fica em failed_jobs.

@@ -36,7 +36,7 @@ class AvisarPrazos extends Command
                             'prazo',
                             'Prazo chegando: '.$a['titulo'],
                             $turma['codigo'].' · até '.$prazo->timezone('America/Sao_Paulo')->format('d/m \à\s H\hi'),
-                            "/disciplinas/{$turma['id']}/aulas/{$a['topico_id']}",
+                            "/disciplinas/{$turma['id']}/aulas/{$a['topico_id']}?atividade={$a['id']}",
                             $turma['id'],
                             fn ($d) => "prazo:{$turma['id']}:{$a['id']}:{$d}",
                         );

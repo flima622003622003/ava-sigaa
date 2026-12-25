@@ -125,6 +125,12 @@ class Conclusao
         return $this->foruns["{$turmaId}:{$atividadeId}"] ??= $this->sigaa->forumDaAtividade($turmaId, $atividadeId);
     }
 
+    /** Depois de uma entrega ou nota, a próxima leitura precisa ver o que foi gravado. */
+    public function esquecerEnvios(string $turmaId, string $atividadeId): void
+    {
+        unset($this->envios["{$turmaId}:{$atividadeId}"]);
+    }
+
     /** Depois de postar no fórum avaliativo, a próxima leitura precisa ver a postagem nova. */
     public function esquecerForum(string $turmaId, string $atividadeId): void
     {
