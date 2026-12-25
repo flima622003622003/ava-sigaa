@@ -24,6 +24,8 @@ presenciais com carga a distância e, com a mesma base, nos cursos a distância 
 
 Stack: Laravel 13 (PHP 8.4) + Inertia + Vue 3 + design system STED + Tailwind 4, banco SQLite.
 
+Proposta de UX/UI (V4): https://flima622003622003.github.io/ava-sigaa/proposta_ux_ui_AVA_SIGAA_V4.html
+
 ## Rodar localmente
 
 Precisa de Docker e de Node 20.19+ (ou 22.12+). O PHP roda no container; o build do front-end, na máquina.
