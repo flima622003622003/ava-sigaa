@@ -86,7 +86,7 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 ## Evidence on Hand
 
 - Instrumento de avaliação do INEP e a transcrição da orientação da coordenação (mirar o conceito 5): `../indicadores/`.
-- Proposta de UX/UI V4: `../proposta_ux_ui_AVA_SIGAA_V4.html`.
+- Proposta de UX/UI V5: `docs/proposta_ux_ui_AVA_SIGAA_V5.html`.
 - Análise dos papéis e das disciplinas nos Moodles da UAB e do presencial: `../analise_papeis_moodle_V2.md`.
 - E-mail à TI sobre a integração: `../email_TI_integracao_SIGAA_V7.md`.
 - Todos os dados das telas são fictícios. Não há usuários reais, depoimentos, métricas de uso nem resultados de avaliação reais, e nada disso pode ser inventado.

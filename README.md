@@ -24,7 +24,7 @@ presenciais com carga a distância e, com a mesma base, nos cursos a distância 
 
 Stack: Laravel 13 (PHP 8.4) + Inertia + Vue 3 + design system STED + Tailwind 4, banco SQLite.
 
-Proposta de UX/UI (V4): https://flima622003622003.github.io/ava-sigaa/proposta_ux_ui_AVA_SIGAA_V4.html
+Proposta de UX/UI (V5): https://flima622003622003.github.io/ava-sigaa/proposta_ux_ui_AVA_SIGAA_V5.html
 
 ## Ver funcionando no navegador (sem instalar nada)
 
