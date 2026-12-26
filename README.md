@@ -26,6 +26,16 @@ Stack: Laravel 13 (PHP 8.4) + Inertia + Vue 3 + design system STED + Tailwind 4,
 
 Proposta de UX/UI (V4): https://flima622003622003.github.io/ava-sigaa/proposta_ux_ui_AVA_SIGAA_V4.html
 
+## Ver funcionando no navegador (sem instalar nada)
+
+[Abrir a demonstração no GitHub Codespaces](https://codespaces.new/flima622003622003/ava-sigaa?quickstart=1)
+
+1. Entre com a sua conta do GitHub e clique em **Create codespace**. A primeira vez leva alguns minutos.
+2. O AVA abre em outra aba. Se não abrir, vá na aba **Ports** e clique no endereço da porta 8000.
+3. Escolha um perfil de demonstração (tabela abaixo). Os dados são fictícios e cada pessoa tem a sua própria cópia.
+
+O ambiente usa a cota gratuita do Codespaces de quem abre; apague-o depois em github.com/codespaces.
+
 ## Rodar localmente
 
 Precisa de Docker e de Node 20.19+ (ou 22.12+). O PHP roda no container; o build do front-end, na máquina.

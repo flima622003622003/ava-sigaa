@@ -1,0 +1,9 @@
+{
+    "name": "AVA UFMA (demonstração)",
+    "build": { "dockerfile": "../docker/Dockerfile", "context": "../docker" },
+    "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+    "onCreateCommand": "bash .devcontainer/preparar.sh",
+    "postStartCommand": "bash .devcontainer/iniciar.sh",
+    "forwardPorts": [8000],
+    "portsAttributes": { "8000": { "label": "AVA", "onAutoForward": "openBrowser" } }
+}

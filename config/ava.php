@@ -7,6 +7,9 @@
 */
 return [
 
+    // Endereço público quando o site fica atrás de um proxy que não repassa o Host (.devcontainer). Vazio: usa o do pedido.
+    'url_publica' => env('AVA_URL_PUBLICA'),
+
     // TEMPORÁRIO: de-para com o SIGAA. Texto vindo do SIGAA aparece em vermelho e negrito (App\Sigaa\Destaque).
     'destacar_sigaa' => (bool) env('AVA_DESTACAR_SIGAA', false),
 

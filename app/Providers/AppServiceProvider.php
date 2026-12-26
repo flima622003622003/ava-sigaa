@@ -51,6 +51,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('escrita', fn (Request $r) => Limit::perMinute(20)->by('escrita:'.$quem($r)));
         RateLimiter::for('mensagens', fn (Request $r) => Limit::perHour(15)->by('mensagens:'.$quem($r)));
 
+        // Atrás de um endereço público que não chega no Host (GitHub Codespaces): links e arquivos usam esse endereço.
+        if ($publica = config('ava.url_publica')) {
+            \Illuminate\Support\Facades\URL::forceRootUrl($publica);
+            \Illuminate\Support\Facades\URL::forceScheme(parse_url($publica, PHP_URL_SCHEME));
+        }
+
         // E-mail de saída configurado no painel (Administração › E-mail de saída), quando ligado.
         \App\Models\ConfigEmail::aplicar();
 
