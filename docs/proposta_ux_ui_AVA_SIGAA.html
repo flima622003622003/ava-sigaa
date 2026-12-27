@@ -196,10 +196,10 @@ table.matrix{border-collapse:collapse;width:100%;min-width:860px;font-size:.92re
 .who b{color:var(--muted-foreground)}
 
 .next{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px;counter-reset:n}
-.next li{display:grid;grid-template-columns:32px 1fr;gap:12px;counter-increment:n}
-.next li::before{content:counter(n);width:28px;height:28px;border-radius:50%;border:1.5px solid var(--foreground);display:grid;place-items:center;font:600 .85rem/1 var(--font)}
-.next b{display:block}
-.next span{color:var(--muted-foreground);font-size:.95rem}
+.next>li{display:grid;grid-template-columns:32px 1fr;gap:12px;counter-increment:n}
+.next>li::before{content:counter(n);width:28px;height:28px;border-radius:50%;border:1.5px solid var(--foreground);display:grid;place-items:center;font:600 .85rem/1 var(--font)}
+.next>li>div>b{display:block}
+.next>li>div>span{color:var(--muted-foreground);font-size:.95rem}
 
 .legend-note{font-size:.85rem;color:var(--muted-foreground)}
 footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted-foreground);font-size:.85rem}
@@ -326,8 +326,7 @@ button.tag:hover{text-decoration:underline}
 #base .prose>*{margin:0}
 #base .legend-note{grid-column:1/-1}
 
-.gaps{grid-auto-flow:dense}
-.gap.larga{grid-column:1/-1;gap:14px;min-width:0;scroll-margin-top:64px}
+.gap.larga{margin-top:14px;gap:14px;min-width:0;scroll-margin-top:64px}
 .gap.larga p strong,.gap.larga li strong{color:var(--foreground)}
 .gap.larga h4{font-size:1rem;margin:4px 0 -4px}
 .gap.larga ol{margin:0;padding-left:1.4em;display:grid;gap:6px;color:var(--muted-foreground);font-size:.94rem}
@@ -336,6 +335,13 @@ button.tag:hover{text-decoration:underline}
 .matrix.q tbody th{white-space:nowrap;font-weight:600}
 .matrix.q tbody tr:last-child th{border-bottom:0}
 @media (max-width:640px){.matrix.q{min-width:0;font-size:.84rem}.matrix.q th,.matrix.q td{padding:8px}.matrix.q tbody th{white-space:normal}}
+.next>li>div{min-width:0}
+.todas{border:1px solid var(--border);border-radius:var(--radius);padding:0 16px}
+.todas summary{padding:12px 0;font-weight:600;color:var(--primary);cursor:pointer}
+.todas[open]{padding-bottom:16px}
+.todas .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:14px}
+.todas h5{font-size:.94rem;font-weight:600;margin:14px 0 6px}
+.todas ul{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--muted-foreground);font-size:.94rem}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Telas com números de cima para baixo */
@@ -1037,7 +1043,19 @@ button.tag:hover{text-decoration:underline}
   <div class="gaps">
     <div class="gap"><h3>Escrita no SIGAA</h3><p>O aluno faz tudo no AVA: entrega de tarefa, questionário e fórum são gravados no SIGAA. Nota de atividade (fórum e tarefa), nota da avaliação e presença são gravadas pelo AVA no SIGAA; a nota do questionário é calculada lá. Tudo isso depende de uma API (ou rotina) de leitura e escrita.</p><span class="who"><b>Depende de:</b> TI (pergunta 7 do e-mail V7)</span></div>
     <div class="gap"><h3>Mediação, tutoria e polos</h3><p>O SIGAA precisa informar quem é o mediador de cada turma presencial e, na UAB, os tutores a distância e presenciais e o polo de cada aluno. Também falta saber como o SIGAA liga a turma ao curso, para aplicar a configuração certa. Se algo não existir no SIGAA, o vínculo teria de ser cadastrado no AVA, o que abriria uma exceção ao "tudo no SIGAA".</p><span class="who"><b>Depende de:</b> TI (perguntas 3 e 4 do e-mail V7)</span></div>
-    <div class="gap"><h3>Questionários da avaliação periódica</h3><p>A avaliação agora roda no próprio AVA, com relatório e ações de melhoria. Falta validar as perguntas, a periodicidade e quem decide as ações, e alinhar com a autoavaliação da CPA para não duplicar questionários.</p><span class="who"><b>Depende de:</b> equipe, CPA</span></div>
+    <div class="gap"><h3>Questionários da avaliação periódica</h3><p>A avaliação agora roda no próprio AVA, com relatório e ações de melhoria. Falta validar as perguntas, a periodicidade e quem decide as ações, e alinhar com a autoavaliação da CPA para não duplicar questionários. <a href="#questionarios">Ver a explicação e as perguntas</a>.</p><span class="who"><b>Depende de:</b> equipe, CPA</span></div>
+    <div class="gap"><h3>Carga presencial e a distância por disciplina</h3><p>Para mostrar a divisão de carga horária prevista no PPC, o SIGAA precisa registrá-la. Se não registrar, a disciplina mostra só a carga total.</p><span class="who"><b>Depende de:</b> TI, coordenações</span></div>
+    <div class="gap"><h3>Transcrição e acessibilidade dos vídeos</h3><p>O AVA reserva o lugar, mas a transcrição e a legenda precisam ser produzidas e cadastradas. Vale definir quem faz e como, antes da implantação.</p><span class="who"><b>Depende de:</b> STED, docentes</span></div>
+    <div class="gap"><h3>Dados de acesso ao LDAP e ao SMTP</h3><p>O login LDAP e o e-mail de saída já estão prontos no código e configuráveis no painel. Falta a TI liberar o acesso e passar servidor, contextos e a conta de serviço, e o SMTP aceitar o servidor do AVA.</p><span class="who"><b>Depende de:</b> TI (e-mail V7)</span></div>
+    <div class="gap"><h3>Quem administra o AVA</h3><p>O acesso ao painel hoje é por lista de logins. Com o LDAP, o ideal é um grupo institucional. Falta definir quem faz parte: só a STED ou também coordenações de curso.</p><span class="who"><b>Depende de:</b> STED, TI (pergunta 5)</span></div>
+    <div class="gap"><h3>Visão da coordenação</h3><p>Fica para a próxima fase: acompanhamento das turmas do curso, tempo de resposta da mediação e relatório para o NDE.</p><span class="who"><b>Fase:</b> 2</span></div>
+  </div>
+
+  <h2 style="margin-top:56px">Próximos passos</h2>
+  <ol class="next">
+    <li><div><b>Revisar esta proposta com a equipe</b><span>Confirmar a leitura dos indicadores e a separação entre Meu painel e Sala de Aula.</span></div></li>
+    <li><div><b>Enviar o e-mail V7 à TI</b><span>Respostas sobre API, views, curso e modalidade, polos e tutores, LDAP e escrita definem o que sai de "a confirmar".</span></div></li>
+    <li><div><b>Validar os questionários da avaliação do AVA com a equipe e a CPA</b><span>O de alunos e o da equipe: definir as perguntas, de quanto em quanto tempo aplicar e quem decide as melhorias.</span>
     <div class="gap larga" id="questionarios">
       <h3>Que questionários são esses?</h3>
       <p>São os dois questionários da <strong>avaliação periódica do AVA</strong>. Não têm relação com os questionários das disciplinas, que valem nota. Já existem no protótipo: o aluno responde pelo cartão "Como está sendo usar o AVA?", no Meu painel.</p>
@@ -1051,6 +1069,69 @@ button.tag:hover{text-decoration:underline}
       </table></div>
       <p>As notas vão de 1 a 10. As perguntas sobre professor e mediação vieram do formulário que a UAB já aplica no Moodle. As do bloco sobre o AVA e as da equipe foram escritas para esta proposta, e por isso precisam de validação.</p>
       <p><strong>Por que existem:</strong> o IACG/INEP pede avaliação periódica do AVA que gere melhorias. É isso que leva ao conceito 5 no indicador 1.17. Eles também ajudam nos indicadores 1.14, 1.15, 1.16, 1.19 e 2.15.</p>
+      <details class="todas">
+        <summary>Ver todas as perguntas</summary>
+        <p>A etiqueta mostra o indicador do IACG que cada pergunta ajuda a comprovar.</p>
+        <div class="duas">
+          <div>
+            <h4>Alunos: 20 perguntas</h4>
+            <h5>O ambiente virtual</h5>
+            <ul>
+              <li>Encontro com facilidade os materiais, as atividades e os prazos das disciplinas. <span class="tag">1.17</span></li>
+              <li>Consigo usar o AVA bem no celular e no computador, em qualquer horário. <span class="tag">1.16</span></li>
+              <li>Os recursos de acessibilidade (Libras, contraste, tamanho do texto, transcrições) atendem às minhas necessidades. <span class="tag">1.17</span></li>
+              <li>Os fóruns e encontros me ajudam a refletir sobre o conteúdo e a trocar com colegas e professores. <span class="tag">1.17</span></li>
+            </ul>
+            <h5>Professor (repete para cada professor)</h5>
+            <ul>
+              <li>Estímulo à interação, à troca de conhecimentos e de experiências nas aulas on-line e nos chats. <span class="tag">1.17</span></li>
+              <li>Organização e distribuição equilibrada dos conteúdos ao longo da disciplina. <span class="tag">1.19</span></li>
+              <li>Domínio dos conteúdos e exposição didática nas aulas e nos chats. <span class="tag">1.19</span></li>
+              <li>Planejamento e uso diversificado de tecnologias para apoiar o ensino e a aprendizagem. <span class="tag">1.16</span></li>
+              <li>Regularidade, pontualidade nas aulas e cumprimento da carga horária. <span class="tag">1.19</span></li>
+              <li>Estímulo ao raciocínio e ao senso crítico dos estudantes. <span class="tag">1.19</span></li>
+              <li>Planejamento, apresentação e cumprimento dos objetivos da disciplina. <span class="tag">1.19</span></li>
+            </ul>
+            <h5>Mediação pedagógica (repete para cada mediador)</h5>
+            <ul>
+              <li>Estratégias alternativas para apoiar os estudantes de acordo com as dificuldades. <span class="tag">1.14</span></li>
+              <li>Estímulo ao raciocínio e ao senso crítico dos estudantes. <span class="tag">1.14</span></li>
+              <li>Responde às dúvidas com clareza e no prazo combinado. <span class="tag">1.14</span></li>
+              <li>Incentivo à participação e à interação nos encontros, aulas e chats. <span class="tag">1.14</span></li>
+              <li>Coerência nas correções e notas lançadas no prazo. <span class="tag">1.19</span></li>
+              <li>Retorno sobre os critérios de avaliação das atividades. <span class="tag">1.19</span></li>
+              <li>Comparecimento regular e pontual aos encontros. <span class="tag">1.14</span></li>
+              <li>O trabalho junto ao aluno, de modo geral. <span class="tag">1.14</span></li>
+            </ul>
+            <h5>Comentários</h5>
+            <ul>
+              <li>Você gostaria de fazer alguma observação? <em>(resposta escrita)</em> <span class="tag">1.17</span></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Equipe: 7 perguntas</h4>
+            <h5>O ambiente virtual</h5>
+            <ul>
+              <li>O AVA me dá as informações de que preciso para acompanhar os alunos. <span class="tag">1.19</span></li>
+              <li>Os recursos do AVA permitem cooperar com os alunos e com a equipe da disciplina. <span class="tag">1.17</span></li>
+            </ul>
+            <h5>Interação da equipe</h5>
+            <ul>
+              <li>A comunicação entre professores, mediação, tutoria e coordenação do curso funciona bem. <span class="tag">2.15</span></li>
+              <li>Sei a quem encaminhar as questões do curso e recebo retorno. <span class="tag">2.15</span></li>
+            </ul>
+            <h5>Formação</h5>
+            <ul>
+              <li>Me sinto preparado(a) para usar os recursos do AVA na mediação com os alunos. <span class="tag">1.15</span></li>
+              <li>Que formação ou apoio ajudaria no seu trabalho? <em>(resposta escrita)</em> <span class="tag">1.15</span></li>
+            </ul>
+            <h5>Comentários</h5>
+            <ul>
+              <li>O que mudaria no AVA? <em>(resposta escrita)</em> <span class="tag">1.17</span></li>
+            </ul>
+          </div>
+        </div>
+      </details>
       <h4>O que falta validar</h4>
       <ol>
         <li><strong>Perguntas:</strong> se estão boas e se falta ou sobra alguma.</li>
@@ -1058,19 +1139,7 @@ button.tag:hover{text-decoration:underline}
         <li><strong>Ações de melhoria:</strong> quem lê o resultado, decide o que mudar e acompanha o prazo.</li>
         <li><strong>Repetição:</strong> se a CPA (Comissão Própria de Avaliação), que cuida da autoavaliação da UFMA, já pergunta algo parecido, para o aluno não responder duas vezes.</li>
       </ol>
-    </div>
-    <div class="gap"><h3>Carga presencial e a distância por disciplina</h3><p>Para mostrar a divisão de carga horária prevista no PPC, o SIGAA precisa registrá-la. Se não registrar, a disciplina mostra só a carga total.</p><span class="who"><b>Depende de:</b> TI, coordenações</span></div>
-    <div class="gap"><h3>Transcrição e acessibilidade dos vídeos</h3><p>O AVA reserva o lugar, mas a transcrição e a legenda precisam ser produzidas e cadastradas. Vale definir quem faz e como, antes da implantação.</p><span class="who"><b>Depende de:</b> STED, docentes</span></div>
-    <div class="gap"><h3>Dados de acesso ao LDAP e ao SMTP</h3><p>O login LDAP e o e-mail de saída já estão prontos no código e configuráveis no painel. Falta a TI liberar o acesso e passar servidor, contextos e a conta de serviço, e o SMTP aceitar o servidor do AVA.</p><span class="who"><b>Depende de:</b> TI (e-mail V7)</span></div>
-    <div class="gap"><h3>Quem administra o AVA</h3><p>O acesso ao painel hoje é por lista de logins. Com o LDAP, o ideal é um grupo institucional. Falta definir quem faz parte: só a STED ou também coordenações de curso.</p><span class="who"><b>Depende de:</b> STED, TI (pergunta 5)</span></div>
-    <div class="gap"><h3>Visão da coordenação</h3><p>Fica para a próxima fase: acompanhamento das turmas do curso, tempo de resposta da mediação e relatório para o NDE.</p><span class="who"><b>Fase:</b> 2</span></div>
-  </div>
-
-  <h2 style="margin-top:56px">Próximos passos</h2>
-  <ol class="next">
-    <li><div><b>Revisar esta proposta com a equipe</b><span>Confirmar a leitura dos indicadores e a separação entre Meu painel e Sala de Aula.</span></div></li>
-    <li><div><b>Enviar o e-mail V7 à TI</b><span>Respostas sobre API, views, curso e modalidade, polos e tutores, LDAP e escrita definem o que sai de "a confirmar".</span></div></li>
-    <li><div><b>Validar os questionários da avaliação do AVA com a equipe e a CPA</b><span>O de alunos e o da equipe: definir as perguntas, de quanto em quanto tempo aplicar e quem decide as melhorias. <a href="#questionarios">Ver a explicação</a>.</span></div></li>
+    </div></div></li>
     <li><div><b>Ligar o LDAP e o SIGAA real</b><span>O esqueleto em Laravel e Vue já funciona com dados de exemplo, inclusive o painel de administração; falta trocar a camada de exemplo pela integração.</span></div></li>
   </ol>
 
