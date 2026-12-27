@@ -326,6 +326,18 @@ button.tag:hover{text-decoration:underline}
 #base .prose>*{margin:0}
 #base .legend-note{grid-column:1/-1}
 
+.gaps{grid-auto-flow:dense}
+.gap.larga{grid-column:1/-1;gap:14px;min-width:0;scroll-margin-top:64px}
+.gap.larga p strong,.gap.larga li strong{color:var(--foreground)}
+.gap.larga h4{font-size:1rem;margin:4px 0 -4px}
+.gap.larga ol{margin:0;padding-left:1.4em;display:grid;gap:6px;color:var(--muted-foreground);font-size:.94rem}
+.gap.larga .tbl-wrap{margin-top:0}
+.matrix.q{min-width:560px}
+.matrix.q tbody th{white-space:nowrap;font-weight:600}
+.matrix.q tbody tr:last-child th{border-bottom:0}
+@media (max-width:640px){.matrix.q{min-width:0;font-size:.84rem}.matrix.q th,.matrix.q td{padding:8px}.matrix.q tbody th{white-space:normal}}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
 /* Telas com números de cima para baixo */
 .pin{background:var(--primary);color:var(--primary-foreground)}
 .rola{overflow-x:auto;border:1px solid var(--border);border-radius:12px;padding:0}
@@ -1026,6 +1038,27 @@ button.tag:hover{text-decoration:underline}
     <div class="gap"><h3>Escrita no SIGAA</h3><p>O aluno faz tudo no AVA: entrega de tarefa, questionário e fórum são gravados no SIGAA. Nota de atividade (fórum e tarefa), nota da avaliação e presença são gravadas pelo AVA no SIGAA; a nota do questionário é calculada lá. Tudo isso depende de uma API (ou rotina) de leitura e escrita.</p><span class="who"><b>Depende de:</b> TI (pergunta 7 do e-mail V7)</span></div>
     <div class="gap"><h3>Mediação, tutoria e polos</h3><p>O SIGAA precisa informar quem é o mediador de cada turma presencial e, na UAB, os tutores a distância e presenciais e o polo de cada aluno. Também falta saber como o SIGAA liga a turma ao curso, para aplicar a configuração certa. Se algo não existir no SIGAA, o vínculo teria de ser cadastrado no AVA, o que abriria uma exceção ao "tudo no SIGAA".</p><span class="who"><b>Depende de:</b> TI (perguntas 3 e 4 do e-mail V7)</span></div>
     <div class="gap"><h3>Questionários da avaliação periódica</h3><p>A avaliação agora roda no próprio AVA, com relatório e ações de melhoria. Falta validar as perguntas, a periodicidade e quem decide as ações, e alinhar com a autoavaliação da CPA para não duplicar questionários.</p><span class="who"><b>Depende de:</b> equipe, CPA</span></div>
+    <div class="gap larga" id="questionarios">
+      <h3>Que questionários são esses?</h3>
+      <p>São os dois questionários da <strong>avaliação periódica do AVA</strong>. Não têm relação com os questionários das disciplinas, que valem nota. Já existem no protótipo: o aluno responde pelo cartão "Como está sendo usar o AVA?", no Meu painel.</p>
+      <div class="tbl-wrap" tabindex="0" role="group" aria-label="Tabela dos dois questionários"><table class="matrix q">
+        <thead><tr><th scope="col"><span class="oculto">Item</span></th><th scope="col">Alunos</th><th scope="col">Equipe (professores e mediação)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">O que avalia</th><td>O AVA, cada professor e cada mediador das suas disciplinas</td><td>O AVA, a comunicação da equipe e a formação que falta</td></tr>
+          <tr><th scope="row">Perguntas</th><td>4 sobre o AVA, 7 por professor, 8 por mediador e 1 comentário</td><td>5 com nota e 2 abertas</td></tr>
+          <tr><th scope="row">Exemplo</th><td>"Responde às dúvidas com clareza e no prazo combinado."</td><td>"Sei a quem encaminhar as questões do curso e recebo retorno."</td></tr>
+        </tbody>
+      </table></div>
+      <p>As notas vão de 1 a 10. As perguntas sobre professor e mediação vieram do formulário que a UAB já aplica no Moodle. As do bloco sobre o AVA e as da equipe foram escritas para esta proposta, e por isso precisam de validação.</p>
+      <p><strong>Por que existem:</strong> o IACG/INEP pede avaliação periódica do AVA que gere melhorias. É isso que leva ao conceito 5 no indicador 1.17. Eles também ajudam nos indicadores 1.14, 1.15, 1.16, 1.19 e 2.15.</p>
+      <h4>O que falta validar</h4>
+      <ol>
+        <li><strong>Perguntas:</strong> se estão boas e se falta ou sobra alguma.</li>
+        <li><strong>Periodicidade:</strong> hoje a proposta é uma vez por semestre.</li>
+        <li><strong>Ações de melhoria:</strong> quem lê o resultado, decide o que mudar e acompanha o prazo.</li>
+        <li><strong>Repetição:</strong> se a CPA (Comissão Própria de Avaliação), que cuida da autoavaliação da UFMA, já pergunta algo parecido, para o aluno não responder duas vezes.</li>
+      </ol>
+    </div>
     <div class="gap"><h3>Carga presencial e a distância por disciplina</h3><p>Para mostrar a divisão de carga horária prevista no PPC, o SIGAA precisa registrá-la. Se não registrar, a disciplina mostra só a carga total.</p><span class="who"><b>Depende de:</b> TI, coordenações</span></div>
     <div class="gap"><h3>Transcrição e acessibilidade dos vídeos</h3><p>O AVA reserva o lugar, mas a transcrição e a legenda precisam ser produzidas e cadastradas. Vale definir quem faz e como, antes da implantação.</p><span class="who"><b>Depende de:</b> STED, docentes</span></div>
     <div class="gap"><h3>Dados de acesso ao LDAP e ao SMTP</h3><p>O login LDAP e o e-mail de saída já estão prontos no código e configuráveis no painel. Falta a TI liberar o acesso e passar servidor, contextos e a conta de serviço, e o SMTP aceitar o servidor do AVA.</p><span class="who"><b>Depende de:</b> TI (e-mail V7)</span></div>
@@ -1037,7 +1070,7 @@ button.tag:hover{text-decoration:underline}
   <ol class="next">
     <li><div><b>Revisar esta proposta com a equipe</b><span>Confirmar a leitura dos indicadores e a separação entre Meu painel e Sala de Aula.</span></div></li>
     <li><div><b>Enviar o e-mail V7 à TI</b><span>Respostas sobre API, views, curso e modalidade, polos e tutores, LDAP e escrita definem o que sai de "a confirmar".</span></div></li>
-    <li><div><b>Validar os questionários com a equipe e a CPA</b><span>Perguntas, periodicidade e fluxo das ações de melhoria.</span></div></li>
+    <li><div><b>Validar os questionários da avaliação do AVA com a equipe e a CPA</b><span>O de alunos e o da equipe: definir as perguntas, de quanto em quanto tempo aplicar e quem decide as melhorias. <a href="#questionarios">Ver a explicação</a>.</span></div></li>
     <li><div><b>Ligar o LDAP e o SIGAA real</b><span>O esqueleto em Laravel e Vue já funciona com dados de exemplo, inclusive o painel de administração; falta trocar a camada de exemplo pela integração.</span></div></li>
   </ol>
 
