@@ -194,3 +194,18 @@
 .destaque-exemplo {
     @apply text-destructive;
 }
+
+/* Guia da tela aberto: a página abre espaço para o painel (à direita no computador, embaixo no celular). */
+html.guia-aberto body {
+    padding-bottom: 45svh;
+}
+@media (min-width: 1024px) {
+    html.guia-aberto body {
+        padding: 0 19rem 0 0;
+    }
+}
+@media print {
+    html.guia-aberto body {
+        padding: 0;
+    }
+}

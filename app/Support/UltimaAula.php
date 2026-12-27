@@ -4,7 +4,7 @@ namespace App\Support;
 
 /**
  * Onde o aluno parou: a última disciplina e, em cada uma, a última aula aberta. Fica só na sessão, por matrícula
- * (no "ver como", cada aluno tem o seu), para voltar das notas ou do Dashboard à mesma aula.
+ * (no "ver como", cada aluno tem o seu), para voltar das notas ou do Meu painel à mesma aula.
  */
 class UltimaAula
 {

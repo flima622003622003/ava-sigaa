@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import {
     ArrowLeft, ArrowRight, Bell, Book, Briefcase, Calendar, ChartColumn, Check, ChevronDown, ChevronRight, Circle, CircleCheck,
-    CircleExclamationPoint, CirclePlay, CircleX, ClipboardList, Clock, Download, ExternalLink, Eye, File, FileCheck, FilePenLine,
+    CircleExclamationPoint, CirclePlay, CircleQuestionMark, CircleX, ClipboardList, Clock, Download, ExternalLink, Eye, File, FileCheck, FilePenLine,
     Flag, Folder, FunnelX, Globe, Heart, House, Info, Key, Link, List, ListChecks, LockKeyhole, LogOut, Mail, MapPin, MessageCircle,
     MessagesSquare, Minus, Moon, Network, Pencil, Play, Plus, Printer, Reply, Search, Send, Shield, Sparkles, Star, Sun, TextAlignStart,
     Trash, TriangleExclamationPoint, Undo2, Upload, Users, Video, X,
@@ -16,7 +16,7 @@ const icones = {
     download: Download, 'external-link': ExternalLink, eye: Eye, file: File, 'file-check': FileCheck, 'file-edit': FilePenLine, flag: Flag,
     folder: Folder, 'filter-slash': FunnelX, globe: Globe, heart: Heart, home: House, 'info-circle': Info, key: Key, link: Link, list: List,
     'list-check': ListChecks, lock: LockKeyhole, 'sign-out': LogOut, envelope: Mail, 'map-marker': MapPin, comment: MessageCircle,
-    comments: MessagesSquare, minus: Minus, moon: Moon, sitemap: Network, pencil: Pencil, play: Play, plus: Plus, print: Printer, reply: Reply,
+    comments: MessagesSquare, minus: Minus, moon: Moon, sitemap: Network, pencil: Pencil, play: Play, plus: Plus, print: Printer, question: CircleQuestionMark, reply: Reply,
     search: Search, send: Send, shield: Shield, sparkles: Sparkles, star: Star, sun: Sun, 'align-left': TextAlignStart, trash: Trash,
     'exclamation-triangle': TriangleExclamationPoint, undo: Undo2, upload: Upload, users: Users, video: Video, times: X,
 };

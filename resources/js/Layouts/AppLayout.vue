@@ -9,6 +9,7 @@ import Button from '@/Components/ds/Button.vue';
 import Dica from '@/Components/ds/Dica.vue';
 import Icone from '@/Components/ds/Icone.vue';
 import Marca from '@/Components/Marca.vue';
+import GuiaTela from '@/Components/GuiaTela.vue';
 import MenuAcessibilidade from '@/Components/MenuAcessibilidade.vue';
 import Sininho from '@/Components/Sininho.vue';
 import AbasCelular from './AbasCelular.vue';
@@ -71,8 +72,8 @@ const menuPrincipal = computed(() => (docente.value
         { url: '/notas', rotulo: 'Notas e frequência', icone: 'clipboard', curto: 'Notas' },
         // Avisos ficam no sininho do topo (decisão de 22/10): sem item repetido no menu.
     ]));
-// Aluno: dois ambientes. Dashboard reúne tudo dele; Sala de Aula é uma disciplina, com as outras no menu.
-const ambiente = computed(() => (docente.value ? null : /^\/disciplinas\//.test(urlAtual.value) ? 'sala' : 'dashboard'));
+// Aluno: dois ambientes. Meu painel reúne tudo dele; Sala de Aula é uma disciplina, com as outras no menu.
+const ambiente = computed(() => (docente.value ? null : /^\/disciplinas\//.test(urlAtual.value) ? 'sala' : 'painel'));
 // Para a equipe, a Sala de Aula ocupa a tela toda, sem o menu lateral.
 const telaCheia = computed(() => docente.value && /^\/disciplinas\/[^/]+\/aulas\//.test(urlAtual.value));
 const papelUsuario = computed(() => {
@@ -136,11 +137,12 @@ const menu = computed({
                 </Dica>
             </template>
             <nav v-if="ambiente && temTurmas" class="ambientes ml-auto" aria-label="Ambientes">
-                <Link href="/" :class="{ ativo: ambiente === 'dashboard' }" :aria-current="ambiente === 'dashboard' ? 'true' : undefined">Dashboard</Link>
+                <Link href="/" :class="{ ativo: ambiente === 'painel' }" :aria-current="ambiente === 'painel' ? 'true' : undefined">Meu painel</Link>
                 <Link href="/sala" :class="{ ativo: ambiente === 'sala' }" :aria-current="ambiente === 'sala' ? 'true' : undefined">Sala de Aula</Link>
             </nav>
             <div class="flex shrink-0 items-center gap-1" :class="ambiente && temTurmas ? 'max-md:ml-auto md:ml-2' : 'ml-auto'">
                 <Sininho />
+                <GuiaTela :perfil="urlAtual.startsWith('/admin') ? 'admin' : docente ? 'equipe' : 'aluno'" />
                 <MenuAcessibilidade />
                 <!-- No "ver como", sai-se pela faixa ("Voltar ao meu papel"), não da conta de quem dá suporte. -->
                 <Button v-if="!verComo" size="small" text severity="secondary" aria-label="Sair" class="max-sm:px-2" @click="sair"><Icone nome="sign-out" /><span class="max-sm:hidden">Sair</span></Button>

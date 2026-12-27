@@ -23,7 +23,7 @@ defineProps({
     usuario: Object,
     papel: String,
     telaCheia: Boolean,
-    ambiente: String, // aluno: dashboard (páginas gerais) ou sala (as disciplinas); equipe: vazio, mostra tudo
+    ambiente: String, // aluno: painel (páginas gerais) ou sala (as disciplinas); equipe: vazio, mostra tudo
 });
 const { isMobile, setOpenMobile } = useSidebar();
 onUnmounted(router.on('navigate', () => setOpenMobile(false)));
@@ -37,7 +37,7 @@ onUnmounted(router.on('navigate', () => setOpenMobile(false)));
         </SidebarHeader>
         <SidebarContent>
             <nav aria-label="Menu principal" class="contents">
-                <SidebarGroup v-if="turmas.length && ambiente !== 'sala'">
+                <SidebarGroup data-guia="menu" v-if="turmas.length && ambiente !== 'sala'">
                     <SidebarGroupContent>
                         <SidebarMenu>
                             <SidebarMenuItem v-for="m in principal" :key="m.url">
@@ -52,12 +52,12 @@ onUnmounted(router.on('navigate', () => setOpenMobile(false)));
                     </SidebarGroupContent>
                 </SidebarGroup>
                 <!-- Curso › período › disciplina, em cascata. -->
-                <SidebarGroup v-if="turmas.length && ambiente !== 'dashboard'" class="group-data-[collapsible=icon]:hidden">
+                <SidebarGroup data-guia="menu" v-if="turmas.length && ambiente !== 'painel'" class="group-data-[collapsible=icon]:hidden">
                     <SidebarGroupLabel>{{ docente ? 'Minhas turmas' : 'Disciplinas' }}</SidebarGroupLabel>
                     <SidebarGroupContent><MenuTurmas :turmas="turmas" :url-turma="urlTurma" :ativo="ativo" :com-turma="docente" /></SidebarGroupContent>
                 </SidebarGroup>
                 <!-- Ajuda/Apoio ao estudante fica no cartão do Início (decisão de 22/10), não no menu. -->
-                <SidebarGroup v-if="usuario.admin">
+                <SidebarGroup data-guia="menu" v-if="usuario.admin">
                     <SidebarGroupLabel>Administração</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>

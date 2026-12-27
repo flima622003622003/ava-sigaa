@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-/** Dashboard (tudo do aluno) separado da Sala de Aula (uma disciplina). */
+/** Meu painel (tudo do aluno) separado da Sala de Aula (uma disciplina). */
 class NavegacaoAlunoTest extends TestCase
 {
     use RefreshDatabase;
