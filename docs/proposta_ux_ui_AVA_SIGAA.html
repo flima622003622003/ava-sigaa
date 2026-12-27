@@ -321,7 +321,7 @@ button.tag:hover{text-decoration:underline}
 @media print{.abre-lista,.toc button{display:none}}
 
 /* Abertura, Base e Mapa: o texto ocupa a largura toda, com margens iguais dos dois lados */
-.masthead h1,.masthead .lede,#mapa .prose{max-width:none}
+.masthead h1,.masthead .lede,.sub.prose,#docente .screen-head p{max-width:none}
 #base .prose{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 32px}
 #base .prose>*{margin:0}
 #base .legend-note{grid-column:1/-1}
@@ -424,7 +424,7 @@ button.tag:hover{text-decoration:underline}
   <h2>Base da proposta</h2>
   <div class="prose">
     <p><strong>O SIGAA é a única fonte.</strong> Tópicos de aula, materiais, links de vídeo, atividades, fóruns, notas e frequência são cadastrados na Turma Virtual do SIGAA. Toda a configuração (turma, disciplina, alunos, aulas e atividades) é feita no SIGAA. O AVA lê esses dados e grava no SIGAA só o que o usuário faz nele, como entrega de tarefa, resposta no fórum e lançamento de notas. Não guarda conteúdo próprio, e o login usa o LDAP institucional, com o mesmo usuário e senha do SIGAA.</p>
-    <p><strong>O critério de qualidade é o nível 5 do IACG/INEP.</strong> Como os cursos presenciais da UFMA ofertam parte da carga a distância, os indicadores 1.14, 1.15, 1.17 e 2.15 do Instrumento de Avaliação de Cursos de Graduação se aplicam a eles. A proposta mira o nível 5 de cada um e aproveita outros indicadores que o AVA também ajuda a cumprir (1.12, 1.16, 1.18, 1.19, 3.6 e 3.7).</p>
+    <p><strong>O critério de qualidade é o nível 5 do IACG/INEP.</strong> Como os cursos presenciais da UFMA ofertam parte da carga a distância, os indicadores 1.14, 1.15, 1.17 e 2.15 do Instrumento de Avaliação de Cursos de Graduação se aplicam a eles. A proposta mira o nível 5 de cada um e aproveita outros indicadores que o AVA também ajuda a cumprir (1.12, 1.16, 1.18, 1.19, 3.6 e 3.7). <a href="https://download.inep.gov.br/educacao_superior/avaliacao_cursos_graduacao/instrumentos/2017/curso_reconhecimento.pdf" target="_blank" rel="noopener">Abrir o documento original do INEP (PDF, outubro de 2017)</a>.</p>
     <p><strong>A norma vigente é o Decreto nº 12.456/2025.</strong> Pelo decreto, o curso presencial pode ter até 30% da carga a distância, prevista no PPC (art. 10). Cada unidade curricular precisa de um professor regente (art. 18), que pode ter apoio de mediadores pedagógicos e tutores (arts. 19 a 21). As avaliações presenciais têm peso majoritário (art. 23).</p>
     <p class="legend-note">Os números nas telas vão de cima para baixo, e a explicação de cada um vem logo abaixo. A etiqueta <span class="tag">1.17</span> indica um indicador do IACG e <span class="tag dec">Dec. art. 10</span> um artigo do Decreto. Nomes, disciplinas e notas são fictícios. Onde está escrito "a confirmar", ainda não se sabe se o SIGAA fornece o dado: depende da resposta da TI.</p>
   </div>
@@ -1143,7 +1143,7 @@ button.tag:hover{text-decoration:underline}
     <li><div><b>Ligar o LDAP e o SIGAA real</b><span>O esqueleto em Laravel e Vue já funciona com dados de exemplo, inclusive o painel de administração; falta trocar a camada de exemplo pela integração.</span></div></li>
   </ol>
 
-  <footer>Proposta AVA SIGAA · STED/UFMA. Fontes: IACG/INEP (Reconhecimento e Renovação de Reconhecimento), Decreto nº 12.456/2025, Figma AVA_SIGAA. Dados das telas são fictícios.</footer>
+  <footer>Proposta AVA SIGAA · STED/UFMA. Fontes: <a href="https://download.inep.gov.br/educacao_superior/avaliacao_cursos_graduacao/instrumentos/2017/curso_reconhecimento.pdf" target="_blank" rel="noopener">IACG/INEP (Reconhecimento e Renovação de Reconhecimento)</a>, Decreto nº 12.456/2025, Figma AVA_SIGAA. Dados das telas são fictícios.</footer>
 </div></section>
 </main>
 
@@ -1151,6 +1151,7 @@ button.tag:hover{text-decoration:underline}
   <div class="ind-topo"><h2 id="ind-tit">Indicadores do IACG/INEP</h2><button type="button" class="btn" data-fechar>Fechar</button></div>
   <div class="ind-lista">
     <p>Os 10 indicadores em que a interface se baseou. Cada um recebe um conceito de 1 a 5, e o 5 é o mais alto; a proposta mira nele. Quem atribui o conceito são os avaliadores do INEP: a interface ajuda, mas não garante o resultado sozinha.</p>
+    <p>Fonte: <a href="https://download.inep.gov.br/educacao_superior/avaliacao_cursos_graduacao/instrumentos/2017/curso_reconhecimento.pdf" target="_blank" rel="noopener">Instrumento de Avaliação de Cursos de Graduação, Reconhecimento e Renovação de Reconhecimento (PDF do INEP, outubro de 2017)</a>.</p>
     <h3>Dimensão 1: Organização didático-pedagógica</h3>
     <details id="ind-1-12">
       <summary><span class="num">1.12</span><span>Apoio ao discente</span></summary>
