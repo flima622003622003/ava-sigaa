@@ -342,6 +342,7 @@ button.tag:hover{text-decoration:underline}
 .todas .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:14px}
 .todas h5{font-size:.94rem;font-weight:600;margin:14px 0 6px}
 .todas ul{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--muted-foreground);font-size:.94rem}
+.who a{color:inherit}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nota-sigla{display:block;margin-top:8px;font-size:.9rem;color:var(--muted-foreground)}
 
@@ -427,7 +428,7 @@ button.tag:hover{text-decoration:underline}
     <p><strong>O SIGAA é a única fonte.</strong> Tópicos de aula, materiais, links de vídeo, atividades, fóruns, notas e frequência são cadastrados na Turma Virtual do SIGAA. Toda a configuração (turma, disciplina, alunos, aulas e atividades) é feita no SIGAA. O AVA lê esses dados e grava no SIGAA só o que o usuário faz nele, como entrega de tarefa, resposta no fórum e lançamento de notas. Não guarda conteúdo próprio, e o login usa o LDAP institucional, com o mesmo usuário e senha do SIGAA.</p>
     <p><strong>O critério de qualidade é o nível 5 do IACG/INEP.</strong> Como os cursos presenciais da UFMA ofertam parte da carga a distância, os indicadores 1.14, 1.15, 1.17 e 2.15 do Instrumento de Avaliação de Cursos de Graduação se aplicam a eles. A proposta mira o nível 5 de cada um e aproveita outros indicadores que o AVA também ajuda a cumprir (1.12, 1.16, 1.18, 1.19, 3.6 e 3.7). <a href="https://download.inep.gov.br/educacao_superior/avaliacao_cursos_graduacao/instrumentos/2017/curso_reconhecimento.pdf" target="_blank" rel="noopener">Abrir o documento original do INEP (PDF, outubro de 2017)</a>.</p>
     <p><strong>A norma vigente é o Decreto nº 12.456/2025.</strong> Pelo decreto, o curso presencial pode ter até 30% da carga a distância, prevista no PPC (art. 10). Cada unidade curricular precisa de um professor regente (art. 18), que pode ter apoio de mediadores pedagógicos e tutores (arts. 19 a 21). As avaliações presenciais têm peso majoritário (art. 23).</p>
-    <p class="legend-note">Os números nas telas vão de cima para baixo, e a explicação de cada um vem logo abaixo. A etiqueta <span class="tag">1.17</span> indica um indicador do IACG e <span class="tag dec">Dec. art. 10</span> um artigo do Decreto. Nomes, disciplinas e notas são fictícios. Onde está escrito "a confirmar", ainda não se sabe se o SIGAA fornece o dado: depende da resposta da TI.</p>
+    <p class="legend-note">Os números nas telas vão de cima para baixo, e a explicação de cada um vem logo abaixo. A etiqueta <span class="tag">1.17</span> indica um indicador do IACG e <span class="tag dec">Dec. art. 10</span> um artigo do Decreto. Nomes, disciplinas e notas são fictícios. Onde está escrito "a confirmar", ainda não se sabe se o SIGAA fornece o dado: depende das <a href="#perguntas-ti">perguntas para a TI</a>.</p>
   </div>
 </div></section>
 
@@ -1042,15 +1043,36 @@ button.tag:hover{text-decoration:underline}
 <section id="pendencias"><div class="wrap">
   <h2>Pendências e decisões em aberto</h2>
   <div class="gaps">
-    <div class="gap"><h3>Escrita no SIGAA</h3><p>O aluno faz tudo no AVA: entrega de tarefa, questionário e fórum são gravados no SIGAA. Nota de atividade (fórum e tarefa), nota da avaliação e presença são gravadas pelo AVA no SIGAA; a nota do questionário é calculada lá. Tudo isso depende de uma API (ou rotina) de leitura e escrita.</p><span class="who"><b>Depende de:</b> TI (pergunta 7 do e-mail V7)</span></div>
-    <div class="gap"><h3>Mediação, tutoria e polos</h3><p>O SIGAA precisa informar quem é o mediador de cada turma presencial e, na UAB, os tutores a distância e presenciais e o polo de cada aluno. Também falta saber como o SIGAA liga a turma ao curso, para aplicar a configuração certa. Se algo não existir no SIGAA, o vínculo teria de ser cadastrado no AVA, o que abriria uma exceção ao "tudo no SIGAA".</p><span class="who"><b>Depende de:</b> TI (perguntas 3 e 4 do e-mail V7)</span></div>
+    <div class="gap"><h3>Escrita no SIGAA</h3><p>O aluno faz tudo no AVA: entrega de tarefa, questionário e fórum são gravados no SIGAA. Nota de atividade (fórum e tarefa), nota da avaliação e presença são gravadas pelo AVA no SIGAA; a nota do questionário é calculada lá. Tudo isso depende de uma API (ou rotina) de leitura e escrita.</p><span class="who"><b>Depende de:</b> TI (<a href="#perguntas-ti">pergunta 7</a>)</span></div>
+    <div class="gap"><h3>Mediação, tutoria e polos</h3><p>O SIGAA precisa informar quem é o mediador de cada turma presencial e, na UAB, os tutores a distância e presenciais e o polo de cada aluno. Também falta saber como o SIGAA liga a turma ao curso, para aplicar a configuração certa. Se algo não existir no SIGAA, o vínculo teria de ser cadastrado no AVA, o que abriria uma exceção ao "tudo no SIGAA".</p><span class="who"><b>Depende de:</b> TI (<a href="#perguntas-ti">perguntas 3 e 4</a>)</span></div>
     <div class="gap"><h3>Questionários da avaliação periódica</h3><p>A avaliação agora roda no próprio AVA, com relatório e ações de melhoria. Falta validar as perguntas, a periodicidade e quem decide as ações, e alinhar com a autoavaliação da CPA para não duplicar questionários. <a href="#questionarios">Ver a explicação e as perguntas</a>.</p><span class="who"><b>Depende de:</b> direção da STED, CPA</span></div>
     <div class="gap"><h3>Instrumento do INEP em vigor</h3><p>Falta confirmar se o instrumento usado ainda é o vigente. A proposta usa o <a href="https://download.inep.gov.br/educacao_superior/avaliacao_cursos_graduacao/instrumentos/2017/curso_reconhecimento.pdf" target="_blank" rel="noopener">documento de outubro de 2017</a>, anterior ao Decreto nº 12.456/2025. Se houver um mais novo, revisar os indicadores antes de usar a proposta numa avaliação.</p><span class="who"><b>Depende de:</b> direção da STED, CPA</span></div>
     <div class="gap"><h3>Carga presencial e a distância por disciplina</h3><p>Para mostrar a divisão de carga horária prevista no PPC, o SIGAA precisa registrá-la. Se não registrar, a disciplina mostra só a carga total.</p><span class="who"><b>Depende de:</b> TI, coordenações</span></div>
     <div class="gap"><h3>Transcrição e acessibilidade dos vídeos</h3><p>O AVA reserva o lugar, mas a transcrição e a legenda precisam ser produzidas e cadastradas. Vale definir quem faz e como, antes da implantação.</p><span class="who"><b>Depende de:</b> STED, docentes</span></div>
-    <div class="gap"><h3>Dados de acesso ao LDAP e ao SMTP</h3><p>O login LDAP e o e-mail de saída já estão prontos no código e configuráveis no painel. Falta a TI liberar o acesso e passar servidor, contextos e a conta de serviço, e o SMTP aceitar o servidor do AVA.</p><span class="who"><b>Depende de:</b> TI (e-mail V7)</span></div>
-    <div class="gap"><h3>Quem administra o AVA</h3><p>O acesso ao painel hoje é por lista de logins. Com o LDAP, o ideal é um grupo institucional. Falta definir quem faz parte: só a STED ou também coordenações de curso.</p><span class="who"><b>Depende de:</b> STED, TI (pergunta 5)</span></div>
+    <div class="gap"><h3>Dados de acesso ao LDAP e ao SMTP</h3><p>O login LDAP e o e-mail de saída já estão prontos no código e configuráveis no painel. Falta a TI liberar o acesso e passar servidor, contextos e a conta de serviço, e o SMTP aceitar o servidor do AVA.</p><span class="who"><b>Depende de:</b> TI (<a href="#perguntas-ti">perguntas 6 e 12</a>)</span></div>
+    <div class="gap"><h3>Quem administra o AVA</h3><p>O acesso ao painel hoje é por lista de logins. Com o LDAP, o ideal é um grupo institucional. Falta definir quem faz parte: só a STED ou também coordenações de curso.</p><span class="who"><b>Depende de:</b> STED, TI (<a href="#perguntas-ti">pergunta 6</a>)</span></div>
     <div class="gap"><h3>Visão da coordenação</h3><p>Fica para a próxima fase: acompanhamento das turmas do curso, tempo de resposta da mediação e relatório para o NDE (Núcleo Docente Estruturante), o grupo de professores que cuida do projeto pedagógico do curso. <a href="#coordenacao">Ver a explicação</a>.</p><span class="who"><b>Fase:</b> 2</span></div>
+  </div>
+  <div class="gap larga" id="perguntas-ti" style="margin-top:20px">
+    <h3>Perguntas para a TI</h3>
+    <p>O AVA funciona hoje com <strong>dados de exemplo</strong>. Para usar turmas, alunos e notas de verdade, precisa se ligar ao SIGAA, e isso depende destas 12 respostas da TI, a equipe que cuida do SIGAA. Conforme elas chegarem, o que está "a confirmar" neste documento vira confirmado ou ganha outra solução.</p>
+    <div class="tbl-wrap" tabindex="0" role="group" aria-label="Tabela das perguntas para a TI"><table class="matrix q">
+      <thead><tr><th scope="col">Assunto</th><th scope="col">O que falta saber</th><th scope="col">Para que serve</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1. API</th><td>O SIGAA tem uma API, isto é, um caminho para outro sistema ler e gravar dados? Como se usa?</td><td>Ligar o AVA aos dados reais</td></tr>
+        <tr><th scope="row">2. Leitura do banco</th><td>Se não houver API, a TI pode liberar <em>views</em> (consultas prontas, só de leitura) de turmas, participantes, aulas, atividades, notas e frequência?</td><td>Mostrar no AVA o que está no SIGAA</td></tr>
+        <tr><th scope="row">3. Curso e modalidade</th><td>Dá para saber de que curso é cada turma e se ele é presencial ou a distância? E quando a turma tem alunos de vários cursos?</td><td>Aplicar a configuração certa de cada curso</td></tr>
+        <tr><th scope="row">4. Polos e tutores</th><td>O SIGAA registra o polo de cada aluno, a mediação de cada turma e a tutoria de cada polo? E a mediação no presencial?</td><td>Mostrar a cada pessoa só os seus alunos</td></tr>
+        <tr><th scope="row">5. Grupos de atividade</th><td>Onde ficam os grupos de alunos e as atividades que usam cada um?</td><td>Separar fóruns e trabalhos em grupo</td></tr>
+        <tr><th scope="row">6. Login (LDAP)</th><td>Quais são os dados de acesso ao cadastro de usuários da UFMA, e como saber se a pessoa é aluno, professor ou tutor? Pode haver um grupo para quem administra o AVA?</td><td>Entrar no AVA com o usuário e a senha do SIGAA</td></tr>
+        <tr><th scope="row">7. Gravação no SIGAA</th><td>O AVA pode gravar notas, presença, frequência da EaD, fóruns, tarefas e respostas de questionário? Quais os limites de tamanho e formato dos arquivos?</td><td>O aluno fazer tudo no AVA, e a equipe lançar as notas por ele</td></tr>
+        <tr><th scope="row">8. Montagem da disciplina</th><td>A Turma Virtual aceita unidades com período e carga horária, link da aula on-line e da gravação, encontros presenciais e material só para a equipe?</td><td>O professor montar tudo no SIGAA</td></tr>
+        <tr><th scope="row">9. Reposição e final</th><td>O SIGAA separa as avaliações regulares da reposição e da avaliação final?</td><td>Mostrar o tipo certo de cada avaliação</td></tr>
+        <tr><th scope="row">10. Conversa da equipe</th><td>A Turma Virtual tem um fórum só para docentes e tutores?</td><td>Decidir se a conversa fica no SIGAA ou no AVA</td></tr>
+        <tr><th scope="row">11. Ambiente de testes</th><td>Há uma cópia do SIGAA e do LDAP para testes?</td><td>Testar sem risco para os dados reais</td></tr>
+        <tr><th scope="row">12. Envio de e-mail (SMTP)</th><td>Quais são os dados do servidor de e-mail, e que remetente o AVA pode usar?</td><td>Mandar avisos de nota, dúvida e prazo por e-mail</td></tr>
+      </tbody>
+    </table></div>
   </div>
   <div class="gap larga" id="coordenacao" style="margin-top:20px">
     <h3>Como seria a visão da coordenação?</h3>
@@ -1070,7 +1092,6 @@ button.tag:hover{text-decoration:underline}
   <h2 style="margin-top:56px">Próximos passos</h2>
   <ol class="next">
     <li><div><b>Revisar esta proposta com a direção da STED</b><span>Confirmar a leitura dos indicadores e a separação entre Meu painel e Sala de Aula.</span></div></li>
-    <li><div><b>Enviar o e-mail V7 à TI</b><span>Respostas sobre API, views, curso e modalidade, polos e tutores, LDAP e escrita definem o que sai de "a confirmar".</span></div></li>
     <li><div><b>Validar os questionários da avaliação do AVA com a direção da STED e a CPA</b><span>O de alunos e o da equipe: definir as perguntas, de quanto em quanto tempo aplicar e quem decide as melhorias.</span>
     <div class="gap larga" id="questionarios">
       <h3>Que questionários são esses?</h3>
@@ -1156,7 +1177,7 @@ button.tag:hover{text-decoration:underline}
         <li><strong>Repetição:</strong> se a CPA (Comissão Própria de Avaliação), que cuida da autoavaliação da UFMA, já pergunta algo parecido, para o aluno não responder duas vezes.</li>
       </ol>
     </div></div></li>
-    <li><div><b>Ligar o LDAP e o SIGAA real</b><span>O esqueleto em Laravel e Vue já funciona com dados de exemplo, inclusive o painel de administração; falta trocar a camada de exemplo pela integração.</span></div></li>
+    <li><div><b>Ligar o LDAP e o SIGAA real</b><span>O esqueleto em Laravel e Vue já funciona com dados de exemplo, inclusive o painel de administração; falta trocar a camada de exemplo pela integração. Antes, é preciso ter as respostas das <a href="#perguntas-ti">perguntas para a TI</a>.</span></div></li>
   </ol>
 
   <footer>Proposta AVA SIGAA · STED/UFMA. Fontes: <a href="https://download.inep.gov.br/educacao_superior/avaliacao_cursos_graduacao/instrumentos/2017/curso_reconhecimento.pdf" target="_blank" rel="noopener">IACG/INEP (Reconhecimento e Renovação de Reconhecimento)</a>, Decreto nº 12.456/2025, Figma AVA_SIGAA. Dados das telas são fictícios.</footer>

@@ -38,7 +38,7 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 ## Operating Context
 
 - **Login:** institucional pelo LDAP, com o mesmo usuário e senha do SIGAA. Ainda não está ligado; hoje há perfis de demonstração.
-- **Acesso a dados:** um único gateway (`SigaaGateway`). Hoje o driver é mock, porque a API ou as views do SIGAA dependem da TI (ver `../email_TI_integracao_SIGAA_V7.md`).
+- **Acesso a dados:** um único gateway (`SigaaGateway`). Hoje o driver é mock, porque a API ou as views do SIGAA dependem da TI (ver `docs/proposta_ux_ui_AVA_SIGAA.html#perguntas-ti`).
 - **Papéis por função:**
   - professor e mediação vêm do SIGAA;
   - coordenações, pedagogia, supervisão, secretaria, intérprete e monitoria são vinculados no painel do AVA, uma exceção aceita pela STED.
@@ -88,7 +88,7 @@ O AVA é uma camada sobre o SIGAA, não um segundo sistema acadêmico.
 - Instrumento de avaliação do INEP e a transcrição da orientação da coordenação (mirar o conceito 5): `../indicadores/`.
 - Proposta de UX/UI: `docs/proposta_ux_ui_AVA_SIGAA.html`.
 - Análise dos papéis e das disciplinas nos Moodles da UAB e do presencial: `../analise_papeis_moodle_V2.md`.
-- E-mail à TI sobre a integração: `../email_TI_integracao_SIGAA_V7.md`.
+- Perguntas em aberto para a TI: `docs/proposta_ux_ui_AVA_SIGAA.html#perguntas-ti`.
 - Todos os dados das telas são fictícios. Não há usuários reais, depoimentos, métricas de uso nem resultados de avaliação reais, e nada disso pode ser inventado.
 
 ## Product Principles
