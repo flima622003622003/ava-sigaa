@@ -1,7 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import Button from '@/Components/ds/Button.vue';
-import { useSidebar } from '@/Components/ui/sidebar';
+import SeletorDisciplina from '@/Components/SeletorDisciplina.vue';
 
 // Topo da Sala de Aula do aluno: em que disciplina estou e as três opções dela. Igual em todas as telas da disciplina.
 defineProps({
@@ -9,7 +8,6 @@ defineProps({
     aba: String, // aulas, notas ou sobre
     titulo: Boolean, // nas aulas, o título da página é o da aula; nas outras, o nome da disciplina
 });
-const { setOpenMobile } = useSidebar();
 const abas = [
     { valor: 'aulas', rotulo: 'Aulas', busca: '' },
     { valor: 'notas', rotulo: 'Notas', resto: ' e frequência', busca: '?aba=notas' },
@@ -19,13 +17,9 @@ const abas = [
 
 <template>
     <header class="mb-5 space-y-3">
-        <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-xs text-muted-foreground"><span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }} · {{ turma.periodo }}</span></p>
-                <component :is="titulo ? 'h1' : 'p'" class="text-xl font-semibold leading-snug tracking-tight">{{ turma.nome }}</component>
-            </div>
-            <!-- No computador as disciplinas estão no menu ao lado; no celular, abrem daqui. -->
-            <Button label="Trocar" aria-label="Trocar de disciplina" icon="book" size="small" severity="secondary" outlined class="shrink-0 md:hidden" @click="setOpenMobile(true)" />
+        <div class="min-w-0">
+            <p class="text-xs text-muted-foreground"><span class="codigo">{{ turma.codigo }} · Turma {{ turma.turma }} · {{ turma.periodo }}</span></p>
+            <component :is="titulo ? 'h1' : 'p'" class="text-xl font-semibold leading-snug tracking-tight"><SeletorDisciplina :turma="turma" /></component>
         </div>
         <nav class="opcoes" aria-label="Nesta disciplina">
             <Link v-for="a in abas" :key="a.valor" :href="`/disciplinas/${turma.id}${a.busca}`" :class="{ ativa: aba === a.valor }" :aria-current="aba === a.valor ? 'page' : undefined"><span>{{ a.rotulo }}<span v-if="a.resto" class="max-sm:sr-only">{{ a.resto }}</span></span></Link>

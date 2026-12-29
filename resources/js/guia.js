@@ -15,6 +15,7 @@ const casca = {
     ],
 };
 
+const trocarDisciplina = ['.seletor', 'Disciplina', 'Mostra em qual você está. Tocar no nome abre a lista das outras.'];
 const opcoesDisciplina = ['.opcoes', 'Opções da disciplina', 'Abre as aulas, as notas e a frequência, ou os dados da disciplina.'];
 
 const paginas = {
@@ -51,6 +52,7 @@ const paginas = {
         ['main ul.painel', 'Resultados', 'Clicar abre a aula, o material ou a atividade.'],
     ],
     'Disciplina/Show': [
+        trocarDisciplina,
         opcoesDisciplina,
         ['h:avaliacoes', 'Avaliações', 'Mostra como cada nota é formada e o comentário do professor.'],
         ['h:freq', 'Frequência', 'Mostra o percentual e o registro de cada aula.'],
@@ -61,6 +63,7 @@ const paginas = {
         ['h:titulo-alunos', 'Participantes', 'Lista os colegas da turma.'],
     ],
     'SalaDeAula/Show': [
+        trocarDisciplina,
         opcoesDisciplina,
         ['texto:Anterior, texto:Unidade anterior', 'Anterior', 'Volta ao item anterior da unidade.'],
         ['main [aria-label^="Próxim"], texto:Próxima', 'Próxima', 'Passa para o próximo vídeo, material ou atividade.'],
@@ -73,6 +76,7 @@ const paginas = {
         ['h:roteiro', 'Aulas e atividades', 'Lista as unidades, com o que foi entregue, está pendente ou bloqueado.'],
     ],
     'ForumAvaliativo/Show': [
+        trocarDisciplina,
         opcoesDisciplina,
         ['h:forum-titulo', 'Conversa', 'Reúne as postagens e as respostas de quem participa.'],
         ['texto:Responder', 'Responder', 'Responde à postagem de um colega.'],

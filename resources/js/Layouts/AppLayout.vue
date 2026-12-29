@@ -9,6 +9,7 @@ import Button from '@/Components/ds/Button.vue';
 import Dica from '@/Components/ds/Dica.vue';
 import Icone from '@/Components/ds/Icone.vue';
 import Marca from '@/Components/Marca.vue';
+import Ambientes from '@/Components/Ambientes.vue';
 import GuiaTela from '@/Components/GuiaTela.vue';
 import MenuAcessibilidade from '@/Components/MenuAcessibilidade.vue';
 import Sininho from '@/Components/Sininho.vue';
@@ -136,10 +137,7 @@ const menu = computed({
                     </p>
                 </Dica>
             </template>
-            <nav v-if="ambiente && temTurmas" class="ambientes ml-auto" aria-label="Ambientes">
-                <Link href="/" :class="{ ativo: ambiente === 'painel' }" :aria-current="ambiente === 'painel' ? 'true' : undefined">Meu painel</Link>
-                <Link href="/sala" :class="{ ativo: ambiente === 'sala' }" :aria-current="ambiente === 'sala' ? 'true' : undefined">Sala de Aula</Link>
-            </nav>
+            <div v-if="ambiente && temTurmas" class="ml-auto max-md:hidden"><Ambientes :ambiente="ambiente" /></div>
             <div class="flex shrink-0 items-center gap-1" :class="ambiente && temTurmas ? 'max-md:ml-auto md:ml-2' : 'ml-auto'">
                 <Sininho />
                 <GuiaTela :perfil="urlAtual.startsWith('/admin') ? 'admin' : docente ? 'equipe' : 'aluno'" />
@@ -165,6 +163,7 @@ const menu = computed({
 
                 <main id="conteudo" tabindex="-1" class="min-w-0 px-4 py-5 pb-24 outline-none md:p-6">
                     <div class="mx-auto" :class="telaCheia || ambiente === 'sala' ? 'max-w-7xl' : 'max-w-6xl'">
+                        <div v-if="ambiente && temTurmas" class="mb-4 md:hidden"><Ambientes :ambiente="ambiente" /></div>
                         <slot />
                     </div>
                 </main>
@@ -175,40 +174,3 @@ const menu = computed({
         <Toaster position="bottom-right" close-button />
     </SidebarProvider>
 </template>
-
-<style scoped>
-/* Troca de ambiente do aluno, sempre no mesmo lugar do topo. */
-.ambientes {
-    display: flex;
-    flex: none;
-    padding: 0.1875rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-}
-.ambientes a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.75rem;
-    padding: 0 0.75rem;
-    border-radius: var(--radius-md);
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--foreground);
-    text-decoration: none;
-    white-space: nowrap;
-}
-/* Celular: a barra de baixo faz a troca (Início e Sala de Aula). */
-@media (max-width: 767px) {
-    .ambientes {
-        display: none;
-    }
-}
-.ambientes a:hover {
-    background: var(--muted);
-}
-.ambientes a.ativo {
-    background: var(--accent);
-    color: var(--accent-foreground);
-    font-weight: 600;
-}
-</style>
