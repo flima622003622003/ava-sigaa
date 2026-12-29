@@ -1277,15 +1277,24 @@ a.tag:hover{text-decoration:underline}
   const menu = document.querySelector('.toc');
   new ResizeObserver(() => document.documentElement.style.setProperty('--menu', `${menu.offsetHeight}px`)).observe(menu);
   const barra = document.getElementById('volta'), texto = barra.querySelector('span'), botao = barra.querySelector('[data-voltar]');
-  let origem = null, relogio = 0;
+  let origem = null;
   const ir = (el, bloco) => el.scrollIntoView({ block: bloco, behavior: calmo.matches ? 'auto' : 'smooth' });
+  // Com o botão de voltar na tela, a marca fica até voltar ou fechar o aviso. Sem ele (na volta), sai quando a pessoa rola
+  // a tela; a rolagem do próprio clique e pequenos ajustes (até 150 px) não contam.
+  let limpar = () => {};
   const destacar = (...els) => {
-    clearTimeout(relogio);
-    document.querySelectorAll('.alvo').forEach((x) => x.classList.remove('alvo'));
-    els.filter(Boolean).forEach((x) => x.classList.add('alvo'));
-    relogio = setTimeout(() => els.forEach((x) => x?.classList.remove('alvo')), 6000);
+    limpar();
+    const alvos = els.filter(Boolean), topo = () => alvos[0].getBoundingClientRect().top;
+    let base = null, relogio = 0;
+    const parou = (ms) => { clearTimeout(relogio); relogio = setTimeout(() => { base = topo(); }, ms); };
+    const rolou = () => { if (base === null) parou(200); else if (Math.abs(topo() - base) > 150) limpar(); };
+    limpar = () => { clearTimeout(relogio); removeEventListener('scroll', rolou); alvos.forEach((x) => x.classList.remove('alvo')); };
+    alvos.forEach((x) => x.classList.add('alvo'));
+    if (!barra.hidden) return;
+    addEventListener('scroll', rolou, { passive: true });
+    parou(500);
   };
-  const fechar = () => { barra.hidden = true; origem = null; };
+  const fechar = () => { limpar(); barra.hidden = true; origem = null; };
   const chegar = (el) => {
     // Item de tela: mostra o número no desenho, e não só a legenda abaixo dele.
     const n = el.matches('.notes li') && el.querySelector('.pin').textContent;
