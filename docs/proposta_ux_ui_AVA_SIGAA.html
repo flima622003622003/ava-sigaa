@@ -328,11 +328,12 @@ a.tag:hover{text-decoration:underline}
 .matrix.inds{table-layout:fixed;min-width:1080px}
 .inds th:nth-child(1){width:16%}.inds th:nth-child(2){width:22%}.inds th:nth-child(3){width:23%}.inds th:nth-child(4){width:23%}
 .inds tbody th{font-weight:500}
+.matrix.inds thead th{background:color-mix(in srgb,var(--foreground) 11%,var(--background));color:var(--foreground);font-weight:600}
 /* Cabeçalho preso abaixo do menu enquanto a tabela rola */
 @media screen and (min-width:1180px){
   .tbl-wrap:has(> .inds){overflow:visible}
   .matrix.inds{border-collapse:separate;border-spacing:0}
-  .inds thead th{position:sticky;top:var(--menu,52px);z-index:2;background:var(--muted);box-shadow:0 1px 0 var(--border)}
+  .inds thead th{position:sticky;top:var(--menu,52px);z-index:2}
   .inds thead th:first-child{border-top-left-radius:11px}.inds thead th:last-child{border-top-right-radius:11px}
 }
 .inds .num{display:block;font-weight:700;color:var(--accent-foreground);font-variant-numeric:tabular-nums}
