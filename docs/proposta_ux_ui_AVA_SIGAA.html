@@ -293,7 +293,7 @@ body{margin:0}
 
 /* Lista dos indicadores do IACG/INEP */
 section[id]:focus{outline:0}
-section[id]{scroll-margin-top:52px}
+section[id]{scroll-margin-top:0}
 a.tag{text-decoration:none}
 .matrix a.ind{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 a.tag:hover{text-decoration:underline}
@@ -328,8 +328,15 @@ a.tag:hover{text-decoration:underline}
 .matrix.inds{table-layout:fixed;min-width:1080px}
 .inds th:nth-child(1){width:16%}.inds th:nth-child(2){width:22%}.inds th:nth-child(3){width:23%}.inds th:nth-child(4){width:23%}
 .inds tbody th{font-weight:500}
+/* Cabeçalho preso abaixo do menu enquanto a tabela rola */
+@media screen and (min-width:1180px){
+  .tbl-wrap:has(> .inds){overflow:visible}
+  .matrix.inds{border-collapse:separate;border-spacing:0}
+  .inds thead th{position:sticky;top:var(--menu,52px);z-index:2;background:var(--muted);box-shadow:0 1px 0 var(--border)}
+  .inds thead th:first-child{border-top-left-radius:11px}.inds thead th:last-child{border-top-right-radius:11px}
+}
 .inds .num{display:block;font-weight:700;color:var(--accent-foreground);font-variant-numeric:tabular-nums}
-.inds .dim th{background:var(--muted);font-size:.85rem;font-weight:600;padding-block:8px}
+.inds .dim th{background:var(--primary);color:var(--primary-foreground);font-size:1.05rem;font-weight:700;padding-block:12px}
 .inds .st{display:flex;align-items:flex-start;white-space:normal}
 .inds td br{display:none}
 .inds .st ~ .st{margin-top:6px}
@@ -1223,6 +1230,8 @@ a.tag:hover{text-decoration:underline}
 // Indicadores: ida ao item exato da tela e volta ao ponto de partida.
 (() => {
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const menu = document.querySelector('.toc');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--menu', `${menu.offsetHeight}px`)).observe(menu);
   const barra = document.getElementById('volta'), texto = barra.querySelector('span'), botao = barra.querySelector('[data-voltar]');
   let origem = null, relogio = 0;
   const ir = (el, bloco) => el.scrollIntoView({ block: bloco, behavior: calmo.matches ? 'auto' : 'smooth' });
